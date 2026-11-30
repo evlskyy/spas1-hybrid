@@ -14551,6 +14551,13 @@ element.className = state === 'error'
 : 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800';
 element.textContent = message;
 }
+function sppgTestimonialErrorText(error) {
+const detail = String(error && error.message || 'Kesalahan tidak diketahui.');
+if (/networkerror|failed to fetch/i.test(detail)) {
+return 'Server testimoni tidak terjangkau. Ini bisa karena koneksi, Edge Function sppg-testimonials belum dideploy, atau APP_ALLOWED_ORIGINS belum mengizinkan https://spas1.my.id.';
+}
+return detail;
+}
 function loadSppgTestimonial(forceReload) {
 if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
 if (sppgTestimonialLoading || (sppgTestimonialLoaded && !forceReload)) return;
@@ -14595,7 +14602,7 @@ showSppgTestimonialMessage('Tulis testimoni dan setujui publikasi untuk menerbit
 }
 }, function(error) {
 sppgTestimonialLoading = false;
-showSppgTestimonialMessage('Gagal memuat testimoni SPPG: ' + error.message, 'error');
+showSppgTestimonialMessage('Gagal memuat testimoni SPPG: ' + sppgTestimonialErrorText(error), 'error');
 });
 }
 function saveSppgTestimonial() {

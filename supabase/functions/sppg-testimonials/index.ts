@@ -14,10 +14,12 @@ const jsonResponse = (body: unknown, status: number, origin: string) =>
   });
 
 function allowedOrigins() {
-  return (Deno.env.get("APP_ALLOWED_ORIGINS") || "https://spas1-hybrid.pages.dev")
+  const builtInOrigins = ["https://spas1-hybrid.pages.dev", "https://spas1.my.id"];
+  const configuredOrigins = (Deno.env.get("APP_ALLOWED_ORIGINS") || "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
+  return Array.from(new Set(builtInOrigins.concat(configuredOrigins)));
 }
 
 function isLocalDevelopmentOrigin(origin: string) {

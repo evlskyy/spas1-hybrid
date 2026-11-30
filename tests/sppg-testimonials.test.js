@@ -106,6 +106,7 @@ test('database and server enforce verification, active membership, and consent b
   assert.match(functionSource, /membership\.status !== "active" \|\| membership\.member_role !== "admin"/);
   assert.match(functionSource, /organization\.status !== "active"/);
   assert.match(functionSource, /input\.publicConsent !== true/);
+  assert.match(functionSource, /"https:\/\/spas1\.my\.id"/);
   assert.match(config, /\[functions\.sppg-testimonials\]\s+verify_jwt = false/);
 });
 

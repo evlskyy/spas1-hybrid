@@ -5688,13 +5688,6 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 <div><button id="siteSettingsSubmit" type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button></div>
 </form>
-<form id="siteWhatsappSettingsForm" class="light-card admin-news-form p-4 sm:p-5 rounded-2xl shadow-sm space-y-3" onsubmit="event.preventDefault(); saveAdminWhatsappSettings();">
-<div><h3 class="text-sm font-bold text-gray-900">Pengaturan Tombol WhatsApp</h3><p class="mt-1 text-[11px] text-gray-500">Atur tombol WhatsApp mengambang yang tampil pada situs.</p></div>
-<div id="adminWhatsappSettingsMessage" class="hidden rounded-lg border px-3 py-2 text-xs" role="status" aria-live="polite"></div>
-<label class="admin-checkbox-label text-xs font-semibold text-gray-700"><input id="settingsWhatsappEnabled" type="checkbox"><span>Tampilkan tombol WhatsApp mengambang</span></label>
-<label for="settingsWhatsappPhone" class="admin-about-label">Nomor WhatsApp (kode negara, angka saja; contoh 6281234567890)<input id="settingsWhatsappPhone" type="tel" inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" required></label>
-<div class="flex justify-end"><button id="siteWhatsappSettingsSubmit" type="submit" disabled class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan WhatsApp</button></div>
-</form>
 </section>
 <section id="tab-about" class="admin-tab space-y-4 hidden">
 <div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Pengelolaan Tentang Kami</h2><p class="mt-1 text-xs text-gray-500">Atur statistik penerima manfaat, rincian sekolah/Posyandu, struktur jabatan, tugas, nama, dan foto personel.</p></div>
@@ -8530,8 +8523,6 @@ let budgetStockLoadPromise = null;
 let adminAboutTeam = [];
 let adminAboutBeneficiaries = [];
 let adminAboutLoaded = false;
-let adminWhatsappSettingsLoaded = false;
-let adminWhatsappSettingsLoading = false;
 function bukaInfoProyek() {
 document.body.classList.remove('home-screen-active');
 document.getElementById('view-home').classList.add('hidden');
@@ -9105,8 +9096,6 @@ updatePlatformAdminControls();
 volunteerRegistrationPendingCount = null;
 updateVolunteerRegistrationBadge(0);
 adminAboutLoaded = false;
-adminWhatsappSettingsLoaded = false;
-adminWhatsappSettingsLoading = false;
 document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-home').classList.remove('hidden');
 document.body.classList.add('home-screen-active');
@@ -16970,6 +16959,13 @@ element.className = state === 'error'
 : 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800';
 element.textContent = message;
 }
+function sppgTestimonialErrorText(error) {
+const detail = String(error && error.message || 'Kesalahan tidak diketahui.');
+if (/networkerror|failed to fetch/i.test(detail)) {
+return 'Server testimoni tidak terjangkau. Ini bisa karena koneksi, Edge Function sppg-testimonials belum dideploy, atau APP_ALLOWED_ORIGINS belum mengizinkan https://spas1.my.id.';
+}
+return detail;
+}
 function loadSppgTestimonial(forceReload) {
 if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
 if (sppgTestimonialLoading || (sppgTestimonialLoaded && !forceReload)) return;
@@ -17014,7 +17010,7 @@ showSppgTestimonialMessage('Tulis testimoni dan setujui publikasi untuk menerbit
 }
 }, function(error) {
 sppgTestimonialLoading = false;
-showSppgTestimonialMessage('Gagal memuat testimoni SPPG: ' + error.message, 'error');
+showSppgTestimonialMessage('Gagal memuat testimoni SPPG: ' + sppgTestimonialErrorText(error), 'error');
 });
 }
 function saveSppgTestimonial() {
@@ -17593,73 +17589,6 @@ publishButton.innerHTML = isBusy && activeButton === publishButton
 ? '<i class="fa-solid fa-spinner fa-spin"></i> Menerbitkan...'
  : '<i class="fa-solid fa-paper-plane"></i> Terbitkan';
 }
-function showAdminWhatsappSettingsMessage(text, state) {
-const message = document.getElementById('adminWhatsappSettingsMessage');
-if (!message) return;
-message.className = state === 'error'
-? 'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900'
-: state === 'loading'
-? 'rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800'
-: 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800';
-message.textContent = text;
-}
-function loadAdminWhatsappSettings() {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN || adminWhatsappSettingsLoaded || adminWhatsappSettingsLoading) return;
-adminWhatsappSettingsLoading = true;
-const whatsappButton = document.getElementById('siteWhatsappSettingsSubmit');
-whatsappButton.disabled = true;
-showAdminWhatsappSettingsMessage('Memuat pengaturan WhatsApp...', 'loading');
-callSupabaseAction('fetchAdminSiteContent', {}, function(res) {
-if (!res || res.status !== 'success' || !res.data) {
-adminWhatsappSettingsLoading = false;
-const detail = res && res.message ? res.message : 'respons server tidak valid.';
-showAdminWhatsappSettingsMessage('Pengaturan WhatsApp gagal dimuat: ' + detail, 'error');
-return;
-}
-applySiteContent(res.data);
-document.getElementById('settingsWhatsappEnabled').checked = currentSiteContent.whatsappEnabled === true;
-document.getElementById('settingsWhatsappPhone').value = String(currentSiteContent.whatsappPhone || '');
-adminWhatsappSettingsLoaded = true;
-adminWhatsappSettingsLoading = false;
-whatsappButton.disabled = false;
-showAdminWhatsappSettingsMessage('Pengaturan WhatsApp termuat.', 'success');
-}, function(error) {
-adminWhatsappSettingsLoading = false;
-showAdminWhatsappSettingsMessage('Pengaturan WhatsApp gagal dimuat: ' + error.message, 'error');
-});
-}
-function saveAdminWhatsappSettings() {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
-alert('Sesi admin tidak valid. Silakan login kembali.');
-return;
-}
-const form = document.getElementById('siteWhatsappSettingsForm');
-if (!form.reportValidity()) return;
-const button = document.getElementById('siteWhatsappSettingsSubmit');
-if (button.disabled || !adminWhatsappSettingsLoaded) return;
-const payload = Object.assign({}, currentSiteContent, {
-whatsappEnabled: document.getElementById('settingsWhatsappEnabled').checked,
-whatsappPhone: document.getElementById('settingsWhatsappPhone').value.trim()
-});
-const buttonLabel = '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan WhatsApp';
-button.disabled = true;
-button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-callSupabaseAction('saveSiteContent', payload, function(res) {
-button.disabled = false;
-button.innerHTML = buttonLabel;
-if (!res || res.status !== 'success') {
-showAdminWhatsappSettingsMessage('Gagal menyimpan: ' + (res && res.message ? res.message : 'respons server tidak valid.'), 'error');
-return;
-}
-currentSiteContent = payload;
-applySiteContent(payload);
-showAdminWhatsappSettingsMessage(res.message || 'Pengaturan WhatsApp berhasil disimpan.', 'success');
-}, function(error) {
-button.disabled = false;
-button.innerHTML = buttonLabel;
-showAdminWhatsappSettingsMessage('Gagal menyimpan: ' + error.message, 'error');
-});
-}
 let currentSiteSettings = {
 foundationName: 'Nama Yayasan belum diatur',
 sppgName: '',
@@ -17750,7 +17679,6 @@ console.error('Gagal memuat pengaturan identitas publik:', error);
 }
 function loadAdminSiteSettings() {
 if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
-loadAdminWhatsappSettings();
 const message = document.getElementById('adminSettingsMessage');
 if (message) {
 message.className = 'rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800';

@@ -31,91 +31,17 @@ test('SUPER ADMIN site content editor is removed without deleting public content
   assert.ok(context.publicDefaults.socials.length > 0);
 });
 
-test('WhatsApp editor appears in Pengaturan, not in a site content tab', function() {
-  const start = html.indexOf('<section id="tab-settings"');
-  const end = html.indexOf('</section>', start);
-  const settingsSection = html.slice(start, end);
-  assert.match(settingsSection, /id="siteWhatsappSettingsForm"/);
-  assert.match(settingsSection, /id="settingsWhatsappEnabled"/);
-  assert.match(settingsSection, /id="settingsWhatsappPhone"/);
-  assert.match(settingsSection, /<label class="admin-checkbox-label[^"]*"><input id="settingsWhatsappEnabled" type="checkbox">/);
-  assert.match(html, /\.admin-news-form label\.admin-checkbox-label \{ display: flex;/);
-  assert.match(html, /\.admin-news-form label\.admin-checkbox-label input\[type="checkbox"\] \{ width: 16px; height: 16px;/);
-  assert.doesNotMatch(html, /id="contentWhatsappEnabled"|id="contentWhatsappPhone"/);
-});
-
-test('loading WhatsApp settings only populates its Pengaturan controls', function() {
-  const start = html.indexOf('function loadAdminWhatsappSettings()');
-  const end = html.indexOf('\nfunction saveAdminWhatsappSettings()', start);
-  const source = html.slice(start, end);
-  const nodes = {
-    siteWhatsappSettingsSubmit: { disabled: false },
-    settingsWhatsappEnabled: { checked: false },
-    settingsWhatsappPhone: { value: '' }
-  };
-  const context = {
-    window: { SPAS1_AUTH_ROLE: 'admin', SPAS1_AUTH_TOKEN: 'session' },
-    adminWhatsappSettingsLoaded: false,
-    adminWhatsappSettingsLoading: false,
-    document: { getElementById: function(id) { return nodes[id] || null; } },
-    currentSiteContent: {},
-    applySiteContent: function(content) { context.currentSiteContent = content; },
-    callSupabaseAction: function(action, payload, onSuccess) {
-      assert.equal(action, 'fetchAdminSiteContent');
-      onSuccess({
-        status: 'success',
-        data: { aboutTitle: 'Tentang Kami', whatsappEnabled: true, whatsappPhone: '6281378004808' }
-      });
-    },
-    showAdminWhatsappSettingsMessage: function() {}
-  };
-  vm.runInNewContext(source + '\nthis.run = loadAdminWhatsappSettings;', context);
-
-  context.run();
-
-  assert.equal(nodes.settingsWhatsappEnabled.checked, true);
-  assert.equal(nodes.settingsWhatsappPhone.value, '6281378004808');
-  assert.equal(nodes.siteWhatsappSettingsSubmit.disabled, false);
-  assert.equal(context.currentSiteContent.aboutTitle, 'Tentang Kami');
-  assert.equal(context.adminWhatsappSettingsLoaded, true);
-});
-
-test('saving WhatsApp settings preserves other site content', function() {
-  const start = html.indexOf('function saveAdminWhatsappSettings()');
-  const end = html.indexOf('\nlet currentSiteSettings', start);
-  const source = html.slice(start, end);
-  const nodes = {
-    siteWhatsappSettingsForm: { reportValidity: function() { return true; } },
-    siteWhatsappSettingsSubmit: { disabled: false, innerHTML: '' },
-    settingsWhatsappEnabled: { checked: false },
-    settingsWhatsappPhone: { value: '6281234567890' }
-  };
-  const existingContent = {
-    aboutTitle: 'Tentang Kami',
-    socials: [{ key: 'email', url: 'mailto:info@example.com' }]
-  };
-  let savedPayload;
-  const context = {
-    window: { SPAS1_AUTH_ROLE: 'admin', SPAS1_AUTH_TOKEN: 'session' },
-    document: { getElementById: function(id) { return nodes[id]; } },
-    currentSiteContent: existingContent,
-    adminWhatsappSettingsLoaded: true,
-    callSupabaseAction: function(action, payload, onSuccess) {
-      assert.equal(action, 'saveSiteContent');
-      savedPayload = payload;
-      onSuccess({ status: 'success' });
-    },
-    applySiteContent: function() {},
-    showAdminWhatsappSettingsMessage: function() {}
-  };
-  vm.runInNewContext(source + '\nthis.run = saveAdminWhatsappSettings;', context);
-
-  context.run();
-
-  assert.equal(savedPayload.whatsappEnabled, false);
-  assert.equal(savedPayload.whatsappPhone, '6281234567890');
-  assert.equal(savedPayload.aboutTitle, 'Tentang Kami');
-  assert.equal(savedPayload.socials[0].url, 'mailto:info@example.com');
+test('WhatsApp admin editor is removed while the public WhatsApp button remains supported', function() {
+  for (const relativePath of ['index.html', 'dist/index.html']) {
+    const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+    const start = appHtml.indexOf('<section id="tab-settings"');
+    const end = appHtml.indexOf('</section>', start);
+    const settingsSection = appHtml.slice(start, end);
+    assert.doesNotMatch(settingsSection, /WhatsApp|siteWhatsappSettings|settingsWhatsapp/, relativePath);
+    assert.doesNotMatch(appHtml, /loadAdminWhatsappSettings|saveAdminWhatsappSettings|adminWhatsappSettingsMessage/, relativePath);
+    assert.match(appHtml, /id="whatsappFloat"/, relativePath);
+    assert.match(appHtml, /whatsappEnabled: true/, relativePath);
+  }
 });
 
 test('global identity editor only exposes Yayasan branding and keeps SPAS1 mark fixed', function() {
@@ -220,7 +146,6 @@ test('loading incomplete identity settings never puts undefined in the admin inp
       getElementById: function(id) { return nodes[id] || null; },
       querySelectorAll: function() { return []; }
     },
-    loadAdminWhatsappSettings: function() {},
     callSupabaseAction: function(action, payload, onSuccess) {
       assert.equal(action, 'fetchAdminSettings');
       onSuccess({
