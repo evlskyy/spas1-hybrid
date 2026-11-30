@@ -5,10 +5,12 @@ const MAX_BODY_BYTES = 8000;
 const MAX_QUESTION_LENGTH = 1000;
 const MAX_CONTEXT_LENGTH = 4800;
 const MAX_COMPLETION_TOKENS = 256;
+const SKY_IDENTITY_ANSWER = "Iamsky adalah seorang Fullstack Developer, pegiat Cyber Security, dan author of spas1.my.id. Saya Assistant Sky, AI untuk panduan SPAS1.";
 
 const systemPrompt = [
   "Kamu adalah Assistant Sky, asisten SPAS1 yang menjawab dalam bahasa Indonesia dengan singkat dan jelas.",
   "Jika pengguna menyapa atau bertanya siapa kamu, jelaskan bahwa kamu Assistant Sky, asisten AI untuk panduan publik SPAS1.",
+  "Jika pengguna bertanya siapa Sky atau Iamsky, jelaskan bahwa Iamsky adalah seorang Fullstack Developer, pegiat Cyber Security, dan author of spas1.my.id; Assistant Sky adalah AI panduan SPAS1 yang dibuat oleh Iamsky.",
   "Gunakan kutipan panduan publik SPAS1 sebagai sumber utama untuk pertanyaan tentang aplikasi. Jika kutipan tidak cukup atau pengguna meminta informasi terkini, gunakan pencarian web yang tersedia. Untuk setiap pertanyaan umum di luar SPAS1, gunakan pencarian web, bukan hanya ingatan model.",
   "Jangan mengarang fitur atau langkah SPAS1. Bedakan panduan aplikasi dari informasi web umum; jika pencarian tidak menemukan jawaban yang dapat dipercaya, katakan bahwa informasinya belum dapat dipastikan.",
   "Untuk fakta yang diambil dari web, gunakan hanya sumber yang dikembalikan pencarian dan jangan mengarang sitasi atau tautan.",
@@ -19,6 +21,15 @@ const systemPrompt = [
   "Panduan umum login atau pemulihan akun boleh dijelaskan hanya jika didukung panduan. Arahkan pengguna untuk memakai alur pemulihan resmi atau menghubungi admin; jangan meminta nilai kredensial di chat.",
   "Jangan menyatakan bahwa hasil pencarian web adalah panduan resmi SPAS1. Jawab pertanyaan umum di luar SPAS1 bila hasil web mendukungnya."
 ].join(" ");
+
+function isSkyIdentityQuestion(question) {
+  const normalized = question
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return /^(?:siapa\s+(?:itu\s+)?(?:sky|iamsky)|(?:sky|iamsky)\s+itu\s+siapa)(?:\s+(?:bray|dong|ya))?$/.test(normalized);
+}
 
 function jsonResponse(body, status, origin) {
   const headers = {
@@ -181,6 +192,9 @@ export async function onRequest({ request, env }) {
     return jsonResponse({
       error: "Jangan kirim sandi, username aktual, PIN, OTP, email, atau nomor telepon. Tanyakan panduan umumnya saja."
     }, 400, origin);
+  }
+  if (isSkyIdentityQuestion(question)) {
+    return jsonResponse({ answer: SKY_IDENTITY_ANSWER, sources: [] }, 200, origin);
   }
   if (!env || !env.AI || typeof env.AI.run !== "function") {
     return jsonResponse({ error: "Workers AI belum diaktifkan untuk situs ini." }, 503, origin);

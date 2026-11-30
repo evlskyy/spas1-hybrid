@@ -85,6 +85,22 @@ test("Pages Function can generate the Assistant Sky identity response without a 
   });
 });
 
+test("Pages Function answers who Sky is without calling Workers AI", async () => {
+  const expectedAnswer = "Iamsky adalah seorang Fullstack Developer, pegiat Cyber Security, dan author of spas1.my.id. Saya Assistant Sky, AI untuk panduan SPAS1.";
+  for (const question of ["siapa sky", "siapa itu sky?", "siapa Iamsky dong"]) {
+    const response = await onRequest({
+      request: createRequest({
+        question,
+        context: "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini."
+      }),
+      env: {}
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { answer: expectedAnswer, sources: [] });
+  }
+});
+
 test("Pages Function reads nested Workers AI response formats", async () => {
   const response = await onRequest({
     request: createRequest({
