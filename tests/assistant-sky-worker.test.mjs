@@ -38,6 +38,7 @@ test("Pages Function uses the bounded Workers AI model and returns its answer", 
   assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
   assert.equal(model, "@cf/zai-org/glm-4.7-flash");
   assert.equal(options.max_completion_tokens, 256);
+  assert.equal(options.chat_template_kwargs.enable_thinking, false);
   assert.equal(options.messages[0].role, "system");
 });
 

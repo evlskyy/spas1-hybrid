@@ -134,6 +134,7 @@ export async function onRequest({ request, env }) {
         }
       ],
       max_completion_tokens: MAX_COMPLETION_TOKENS,
+      chat_template_kwargs: { enable_thinking: false },
       temperature: 0.2
     });
   } catch (error) {
