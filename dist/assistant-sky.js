@@ -204,6 +204,58 @@
       return message;
     }
 
+    function appendAssistantAnswer(answer, sources) {
+      const message = document.createElement("div");
+      message.className = "assistant-sky-message assistant-sky-message--bot";
+      const answerText = document.createElement("div");
+      answerText.textContent = answer;
+      message.appendChild(answerText);
+
+      const safeSources = [];
+      if (Array.isArray(sources)) {
+        for (const source of sources) {
+          if (!source || typeof source.url !== "string") continue;
+          try {
+            const url = new URL(source.url);
+            if (url.protocol !== "https:") continue;
+            safeSources.push({
+              title: typeof source.title === "string" && source.title.trim()
+                ? source.title.trim().slice(0, 200)
+                : url.hostname,
+              url: url.href
+            });
+          } catch {
+            continue;
+          }
+          if (safeSources.length === 5) break;
+        }
+      }
+
+      if (safeSources.length) {
+        const sourceList = document.createElement("div");
+        sourceList.className = "assistant-sky-sources";
+        const label = document.createElement("strong");
+        label.textContent = "Sumber web:";
+        sourceList.appendChild(label);
+        const list = document.createElement("ul");
+        for (const source of safeSources) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = source.title;
+          item.appendChild(link);
+          list.appendChild(item);
+        }
+        sourceList.appendChild(list);
+        message.appendChild(sourceList);
+      }
+
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
     async function requestAssistant(question, context) {
       const controller = new root.AbortController();
       const timeout = root.setTimeout(function () { controller.abort(); }, 15000);
@@ -231,7 +283,10 @@
         if (!result || typeof result.answer !== "string" || !result.answer.trim()) {
           throw new Error("Assistant Sky tidak menghasilkan jawaban.");
         }
-        return result.answer.trim();
+        return {
+          answer: result.answer.trim(),
+          sources: Array.isArray(result.sources) ? result.sources : []
+        };
       } catch (error) {
         if (error && error.name === "AbortError") {
           throw new Error("Permintaan AI melewati batas 15 detik. Coba lagi sebentar lagi.");
@@ -247,12 +302,12 @@
       const context = getRelevantContext(question, entries) ||
         "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini.";
 
-      const status = appendMessage("Sedang meminta bantuan AI dari panduan SPAS1...", "status");
+      const status = appendMessage("Sedang mencari jawaban dari panduan dan web...", "status");
       if (sendButton) sendButton.disabled = true;
       try {
-        const answer = await requestAssistant(question, context);
+        const result = await requestAssistant(question, context);
         status.remove();
-        appendMessage(answer, "bot");
+        appendAssistantAnswer(result.answer, result.sources);
       } catch (error) {
         status.remove();
         const reason = error instanceof Error ? error.message : "Kesalahan tidak diketahui.";

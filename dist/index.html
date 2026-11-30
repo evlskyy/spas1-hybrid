@@ -2192,7 +2192,7 @@ body.app-light-mode button:is(.app-back-button, .btn-kembali-animated, .mn-login
   color: #1E293B !important;
 }
 
-/* Assistant Sky searches the public in-app guide locally. */
+/* Assistant Sky uses the public in-app guide and web search. */
 .assistant-sky-float {
 position: fixed;
 top: 50%;
@@ -2321,6 +2321,14 @@ background: #075985;
 color: #f0f9ff;
 }
 .assistant-sky-message--status { color: #bae6fd; font-style: italic; }
+.assistant-sky-sources {
+margin-top: 8px;
+padding-top: 6px;
+border-top: 1px solid rgba(148,163,184,.25);
+font-size: 11px;
+}
+.assistant-sky-sources ul { margin: 4px 0 0; padding-left: 18px; }
+.assistant-sky-sources a { color: inherit; text-decoration: underline; }
 .assistant-sky-form {
 display: flex;
 align-items: flex-end;
@@ -3580,7 +3588,7 @@ gtag('config', 'G-4933FEDV2TW');
 <div class="assistant-sky-heading"><strong id="assistantSkyTitle">Assistant Sky</strong><span>AI generatif · panduan SPAS1</span></div>
 <button id="assistantSkyClose" class="assistant-sky-close" type="button" aria-label="Tutup Assistant Sky"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
 </header>
-<div class="assistant-sky-privacy">Pertanyaan dan kutipan panduan publik dikirim ke Cloudflare Workers AI; aplikasi tidak menyimpan chat. Cloudflare menyatakan isi prompt dan jawaban inferensi standar tidak disimpan atau dipakai untuk melatih model, tetapi metadata operasional dapat disimpan. Kuota gratis harian berlaku. Jangan masukkan sandi, username aktual, PIN, OTP, email, atau nomor telepon.</div>
+<div class="assistant-sky-privacy">Pertanyaan dan kutipan panduan publik diproses oleh Cloudflare Workers AI; pencarian web dapat digunakan untuk melengkapi jawaban dan menampilkan tautan sumber. Ini pencarian web, bukan pemindaian menyeluruh seluruh internet. Aplikasi tidak menyimpan chat. Penanganan data mengikuti ketentuan Cloudflare; metadata operasional dapat disimpan. Kuota dan biaya dapat berubah—cek harga Cloudflare. Jangan masukkan sandi, username aktual, PIN, OTP, email, atau nomor telepon.</div>
 <div id="assistantSkyMessages" class="assistant-sky-messages" role="log" aria-live="polite" aria-relevant="additions text">
 <div class="assistant-sky-message assistant-sky-message--bot">Halo! Saya Assistant Sky. Tanyakan langkah penggunaan modul SPAS1—misalnya absensi, menu &amp; gizi, stok, distribusi, atau laporan.</div>
 </div>

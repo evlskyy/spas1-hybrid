@@ -11,7 +11,7 @@ function createElement() {
     children: [],
     listeners: {},
     addEventListener(type, listener) { this.listeners[type] = listener; },
-    appendChild(child) { child.parent = this; this.children.push(child); },
+    appendChild(child) { child.parent = this; this.children.push(child); return child; },
     focus() {},
     remove() {
       if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this);
@@ -56,7 +56,16 @@ test("Enter submits the question and a successful AI answer replaces the pending
   const previousLocation = globalThis.location;
   globalThis.fetch = async () => ({
     ok: true,
-    async json() { return { answer: "Saya Assistant Sky." }; }
+    async json() {
+      return {
+        answer: "Saya Assistant Sky.",
+        sources: [
+          { title: "Dokumentasi", url: "https://example.com/docs" },
+          { title: "Insecure", url: "http://example.com/unsafe" },
+          { title: "Script", url: "javascript:alert(1)" }
+        ]
+      };
+    }
   });
   globalThis.location = { href: "https://spas1.my.id/" };
 
@@ -73,10 +82,15 @@ test("Enter submits the question and a successful AI answer replaces the pending
     await new Promise((resolve) => setImmediate(resolve));
 
     assert.equal(prevented, true);
-    assert.deepEqual(
-      elements.assistantSkyMessages.children.map((message) => message.textContent),
-      ["Kamu siapa?", "Saya Assistant Sky."]
-    );
+    assert.equal(elements.assistantSkyMessages.children.length, 2);
+    assert.equal(elements.assistantSkyMessages.children[0].textContent, "Kamu siapa?");
+    const answer = elements.assistantSkyMessages.children[1];
+    assert.equal(answer.children[0].textContent, "Saya Assistant Sky.");
+    const link = answer.children[1].children[1].children[0].children[0];
+    assert.equal(link.href, "https://example.com/docs");
+    assert.equal(link.target, "_blank");
+    assert.equal(link.rel, "noopener noreferrer");
+    assert.equal(link.textContent, "Dokumentasi");
     assert.equal(elements.assistantSkySend.disabled, false);
   } finally {
     globalThis.fetch = previousFetch;
@@ -122,7 +136,7 @@ test("source and published homepage both expose generative Assistant Sky and Wha
     assert.match(html, /src="\.\/assistant-sky\.js"/, file);
     assert.match(html, /id="assistantSkyToggle"/, file);
     assert.match(html, /id="assistantSkyWhatsapp"/, file);
-    assert.match(html, /Pertanyaan dan kutipan panduan publik dikirim ke Cloudflare Workers AI/, file);
+    assert.match(html, /pencarian web dapat digunakan/, file);
     assert.match(script, /\/api\/assistant-sky/, scriptFile);
     assert.match(script, /Tidak ditemukan kutipan panduan publik yang cocok/, scriptFile);
     assert.match(script, /setTimeout\(function \(\) \{ controller\.abort\(\); \}, 15000\)/, scriptFile);
@@ -142,6 +156,8 @@ test("Cloudflare Pages Function uses Workers AI without provider secrets or Supa
   assert.match(functionSource, /env\.AI\.run/);
   assert.match(functionSource, /containsSensitiveData\(question\) \|\| containsSensitiveData\(context\)/);
   assert.match(functionSource, /max_completion_tokens: MAX_COMPLETION_TOKENS/);
+  assert.match(functionSource, /web_search_options: \{ search_context_size: "medium" \}/);
+  assert.match(functionSource, /function getSources\(result\)/);
   assert.match(functionSource, /originMatches/);
   assert.doesNotMatch(functionSource, /AZURE_OPENAI|SUPABASE.*KEY/i);
   assert.doesNotMatch(config, /\[functions\.assistant-sky\]/);

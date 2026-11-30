@@ -28,17 +28,34 @@ test("Pages Function uses the bounded Workers AI model and returns its answer", 
         async run(modelName, modelOptions) {
           model = modelName;
           options = modelOptions;
-          return { choices: [{ message: { content: "Buka modul Stok." } }] };
+          return {
+            choices: [{
+              message: {
+                content: "Buka modul Stok.",
+                annotations: [{
+                  type: "url_citation",
+                  url_citation: {
+                    title: "Panduan stok",
+                    url: "https://example.com/stok"
+                  }
+                }]
+              }
+            }]
+          };
         }
       }
     }
   });
 
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
+  assert.deepEqual(await response.json(), {
+    answer: "Buka modul Stok.",
+    sources: [{ title: "Panduan stok", url: "https://example.com/stok" }]
+  });
   assert.equal(model, "@cf/zai-org/glm-4.7-flash");
   assert.equal(options.max_completion_tokens, 256);
   assert.equal(options.chat_template_kwargs.enable_thinking, false);
+  assert.deepEqual(options.web_search_options, { search_context_size: "medium" });
   assert.equal(options.messages[0].role, "system");
 });
 
@@ -63,7 +80,8 @@ test("Pages Function can generate the Assistant Sky identity response without a 
   assert.equal(response.status, 200);
   assert.equal(invoked, true);
   assert.deepEqual(await response.json(), {
-    answer: "Saya Assistant Sky, asisten AI untuk panduan publik SPAS1."
+    answer: "Saya Assistant Sky, asisten AI untuk panduan publik SPAS1.",
+    sources: []
   });
 });
 
@@ -83,7 +101,42 @@ test("Pages Function reads nested Workers AI response formats", async () => {
   });
 
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
+  assert.deepEqual(await response.json(), { answer: "Buka modul Stok.", sources: [] });
+});
+
+test("Pages Function ignores unsafe and duplicate web citations", async () => {
+  const response = await onRequest({
+    request: createRequest({
+      question: "Apa kabar terbaru?",
+      context: "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini."
+    }),
+    env: {
+      AI: {
+        async run() {
+          return {
+            choices: [{
+              message: {
+                content: "Berikut ringkasannya.",
+                annotations: [
+                  { type: "url_citation", url_citation: { title: "HTTPS", url: "https://example.com/news" } },
+                  { type: "url_citation", url_citation: { title: "Duplikat", url: "https://example.com/news" } },
+                  { type: "url_citation", url_citation: { title: "Insecure", url: "http://example.com/news" } },
+                  { type: "url_citation", url_citation: { title: "Script", url: "javascript:alert(1)" } },
+                  { type: "other", url_citation: { title: "Wrong annotation", url: "https://example.org/news" } }
+                ]
+              }
+            }]
+          };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    answer: "Berikut ringkasannya.",
+    sources: [{ title: "HTTPS", url: "https://example.com/news" }]
+  });
 });
 
 test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
