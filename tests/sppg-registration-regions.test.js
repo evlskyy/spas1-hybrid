@@ -41,6 +41,17 @@ test('SPPG form offers required cascading administrative regions and a generated
   assert.match(html, /districtName: district\.selectedOptions\[0\]\.textContent\.trim\(\)/);
 });
 
+test('SPPG registration dialog centers the fixed SPAS1 icon above its heading', function() {
+  for (const relativePath of ['index.html', 'dist/index.html']) {
+    const appHtml = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    const start = appHtml.indexOf('<div id="sppgApplicationOverlay"');
+    const end = appHtml.indexOf('<div id="invitePasswordOverlay"', start);
+    const overlay = appHtml.slice(start, end);
+    assert.match(overlay, /<img data-spas1-logo="true" src="assets\/spas1-mark\.png" alt="Ikon SPAS1" class="mx-auto mb-3 h-12 w-12/, relativePath);
+    assert.match(overlay, /<h2 id="sppgApplicationTitle" class="text-center text-xl font-black">Daftarkan SPPG<\/h2>/, relativePath);
+  }
+});
+
 test('same-origin region proxy rejects unsupported levels and malformed parent codes', async function() {
   let fetchCalls = 0;
   const onRequestGet = loadRegionsRoute(async function() {

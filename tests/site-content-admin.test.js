@@ -45,14 +45,22 @@ test('WhatsApp admin editor is removed while the public WhatsApp button remains 
 });
 
 test('global identity editor only exposes Yayasan branding and keeps SPAS1 mark fixed', function() {
-  const start = html.indexOf('<section id="tab-settings"');
-  const end = html.indexOf('</section>', start);
-  const section = html.slice(start, end);
-  assert.match(section, /id="foundationNameInput"/);
-  assert.match(section, /id="sppgNameInput"/);
-  assert.match(section, /Logo Yayasan/);
-  assert.doesNotMatch(section, /siteMarkInput|siteMarkUpload|Upload Logo SPAS1/);
-  assert.doesNotMatch(html, /markFileId|markUrl|uploadSiteMark|resetSiteMark/);
+  for (const relativePath of ['index.html', 'dist/index.html']) {
+    const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+    const start = appHtml.indexOf('<section id="tab-settings"');
+    const end = appHtml.indexOf('</section>', start);
+    const section = appHtml.slice(start, end);
+    assert.match(section, /id="foundationNameInput"/, relativePath);
+    assert.match(section, /id="sppgNameInput"/, relativePath);
+    assert.match(section, /Logo Yayasan/, relativePath);
+    assert.doesNotMatch(section, /siteMarkInput|siteMarkUpload|Upload Logo SPAS1/, relativePath);
+    assert.doesNotMatch(appHtml, /siteMarkInput|siteMarkUpload|uploadSiteMark|resetSiteMark|markFileId|markUrl/, relativePath);
+    assert.match(appHtml, /const DEFAULT_SPAS1_MARK_URL = 'assets\/spas1-mark\.png';/, relativePath);
+    assert.match(appHtml, /const DEFAULT_SITE_LOGO_URL = 'assets\/yayasan-placeholder\.svg';/, relativePath);
+    assert.match(appHtml, /data-brand-logo="true"[^>]*src="assets\/yayasan-placeholder\.svg"/, relativePath);
+    assert.doesNotMatch(appHtml, /data-brand-logo="true"[^>]*src="https:\/\/blogger/, relativePath);
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'yayasan-placeholder.svg')));
 
   const sourceStart = html.indexOf('let currentSiteSettings =');
   const sourceEnd = html.indexOf('\nfunction applyModuleLoginLogo', sourceStart);
@@ -119,6 +127,37 @@ test('global identity updates branded modules and ignores invalid names', functi
   assert.match(html, /id="aboutSppgName" data-brand-field="sppg"/);
   assert.match(html, /Manajemen <span data-brand-field="sppg">/);
   assert.doesNotMatch(html, /id="aboutTeamTitle" data-content-key="teamTitle"/);
+});
+
+test('startup identity fallback preserves the landing-page names until public settings load', function() {
+  for (const relativePath of ['index.html', 'dist/index.html']) {
+    const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+    const start = appHtml.indexOf('let currentSiteSettings =');
+    const end = appHtml.indexOf('\nfunction applyModuleLoginLogo', start);
+    const source = appHtml.slice(start, end);
+    const foundation = { textContent: '' };
+    const sppg = { textContent: '', hidden: false };
+    const context = {
+      window: { SPAS1_MODULE_LOGO_OVERRIDE: '' },
+      document: {
+        title: '',
+        querySelectorAll: function(selector) {
+          if (selector === '[data-brand-field="foundation"]') return [foundation];
+          if (selector === '[data-brand-field="sppg"]') return [sppg];
+          return [];
+        },
+        getElementById: function() { return null; }
+      },
+      applyModuleLoginLogo: function() {}
+    };
+    vm.runInNewContext(source + '\nthis.run = () => applySiteSettings(currentSiteSettings);', context);
+
+    context.run();
+
+    assert.equal(foundation.textContent, 'YAYASAN KAMU', relativePath);
+    assert.equal(sppg.textContent, 'SPPG KAMU', relativePath);
+    assert.equal(sppg.hidden, false, relativePath);
+  }
 });
 
 test('poster archive hint remains readable on the light theme', function() {

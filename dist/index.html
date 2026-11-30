@@ -3322,7 +3322,7 @@ gtag('config', 'G-4933FEDV2TW');
   <div class="version-welcome-card">
     <div class="version-welcome-icon" aria-hidden="true"><img src="assets/spas1-mark.png" alt=""></div>
     <h2 id="versionWelcomeTitle">SPAS1 Version 2.2.2 Hybrid</h2>
-    <p>Aplikasi operasional harian dapur Makan Bergizi Gratis untuk <span data-brand-field="sppg">SPPG Sungai Pasir 1, Meral, Karimun</span>. Crafted Sky with ❤️</p>
+    <p>Aplikasi operasional harian dapur Makan Bergizi Gratis untuk <span data-brand-field="sppg">SPPG KAMU</span>. Crafted Sky with ❤️</p>
     <div class="version-welcome-actions" aria-label="Tautan aplikasi">
       <a class="version-welcome-link" href="https://spas1.my.id/" target="_blank" rel="noopener noreferrer">
         <span class="version-welcome-link-label">LIVE APP</span><strong class="version-welcome-link-value">SPAS1.MY.ID</strong>
@@ -3496,15 +3496,15 @@ gtag('config', 'G-4933FEDV2TW');
 <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 sm:pt-0">
 <div class="home-brand-logos">
 <div class="home-brand-logo-frame">
-<img id="homeBrandLogo" data-brand-logo="true" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png" alt="Logo Yayasan" />
+<img id="homeBrandLogo" data-brand-logo="true" src="assets/yayasan-placeholder.svg" alt="Logo Yayasan Kamu" />
 </div>
 <div class="home-brand-logo-frame">
 <img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Logo SPAS1" class="home-brand-mark" />
 </div>
 </div>
 <div class="text-center sm:text-left">
-<h1 id="homeBrandFoundation" data-brand-field="foundation" class="text-base sm:text-lg font-extrabold tracking-wide text-white uppercase">YAYASAN BIDADARI INDONESIA GEMILANG</h1>
-<p id="homeBrandSppg" data-brand-field="sppg" class="text-xs font-semibold text-emerald-400 tracking-wider">SPPG SUNGAI PASIR 1 MERAL, KARIMUN</p>
+<h1 id="homeBrandFoundation" data-brand-field="foundation" class="text-base sm:text-lg font-extrabold tracking-wide text-white uppercase">YAYASAN KAMU</h1>
+<p id="homeBrandSppg" data-brand-field="sppg" class="text-xs font-semibold text-emerald-400 tracking-wider">SPPG KAMU</p>
 <div class="inline-flex items-center gap-2 mt-1 px-3 py-0.5 rounded-full bg-emerald-600/20 border border-emerald-500/40 text-[10px] font-bold">
 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
 <span class="text-emerald-300">SPAS1 Version 2.2.2 Hybrid</span>
@@ -3595,9 +3595,11 @@ gtag('config', 'G-4933FEDV2TW');
   </div>
   <div id="sppgApplicationOverlay" class="fixed inset-0 z-[120] hidden overflow-y-auto bg-slate-950/80 p-4" role="dialog" aria-modal="true" aria-labelledby="sppgApplicationTitle">
   <div class="mx-auto my-6 w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-5 text-white shadow-2xl sm:p-7">
-  <div class="flex items-start justify-between gap-4">
-  <div><h2 id="sppgApplicationTitle" class="text-xl font-black">Daftarkan SPPG</h2><p class="mt-1 text-xs leading-5 text-slate-300">SPPG akan langsung diaktifkan setelah verifikasi. Undangan untuk membuat password admin dikirim ke email pemohon.</p></div>
-  <button type="button" onclick="closeSppgApplication()" class="rounded-lg p-2 text-slate-300 hover:bg-slate-800" aria-label="Tutup formulir"><i class="fa-solid fa-xmark"></i></button>
+  <div class="relative">
+  <button type="button" onclick="closeSppgApplication()" class="absolute right-0 top-0 rounded-lg p-2 text-slate-300 hover:bg-slate-800" aria-label="Tutup formulir"><i class="fa-solid fa-xmark"></i></button>
+  <img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Ikon SPAS1" class="mx-auto mb-3 h-12 w-12 rounded-xl border border-slate-700 bg-slate-800 p-1.5 shadow-lg">
+  <h2 id="sppgApplicationTitle" class="text-center text-xl font-black">Daftarkan SPPG</h2>
+  <p class="mt-1 text-center text-xs leading-5 text-slate-300">SPPG akan langsung diaktifkan setelah verifikasi. Undangan untuk membuat password admin dikirim ke email pemohon.</p>
   </div>
   <form id="sppgApplicationForm" class="mt-5 space-y-3" onsubmit="event.preventDefault(); submitSppgApplication();">
   <label class="block text-xs font-semibold">Nama SPPG<input id="sppgApplicationName" type="text" minlength="3" maxlength="120" required autocomplete="organization" class="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2.5 text-sm" placeholder="Contoh: SPPG Kecamatan Utara"></label>
@@ -3630,7 +3632,7 @@ gtag('config', 'G-4933FEDV2TW');
   <main class="news-archive-page space-y-4">
   <div class="w-full mb-3 flex justify-start"><button type="button" onclick="kembaliKeHome()" class="btn-kembali-animated px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama</button></div>
   <section class="news-archive-card">
-  <h2><i class="fa-solid fa-bullhorn text-emerald-300" aria-hidden="true"></i> Radar <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></h2>
+  <h2><i class="fa-solid fa-bullhorn text-emerald-300" aria-hidden="true"></i> Radar <span data-brand-field="sppg">SPPG KAMU</span></h2>
   <p>Lihat poster yang sedang terbit.</p>
   <div class="news-archive-section"><h3>Poster &amp; Info Visual <span class="poster-click-hint">( klik untuk detail )</span><span class="poster-down-pointer" aria-hidden="true">👇</span></h3><div id="mediaArchiveList" class="home-news-list" aria-live="polite"><div class="home-news-empty">Memuat poster...</div></div></div>
   </section>
@@ -3926,12 +3928,12 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <section class="about-card p-5 sm:p-7">
 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
 <div id="aboutBrandLogos" class="home-brand-logos justify-center sm:justify-start">
-<div class="home-brand-logo-frame"><img id="aboutBrandLogo" data-brand-logo="true" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png" alt="Logo Yayasan" loading="eager"></div>
+<div class="home-brand-logo-frame"><img id="aboutBrandLogo" data-brand-logo="true" src="assets/yayasan-placeholder.svg" alt="Logo Yayasan Kamu" loading="eager"></div>
 <div class="home-brand-logo-frame"><img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Logo SPAS1" class="home-brand-mark"></div>
 </div>
 <div class="min-w-0">
-<h1 id="aboutFoundationName" data-brand-field="foundation" class="text-xl sm:text-2xl font-black text-white">YAYASAN BIDADARI INDONESIA GEMILANG</h1>
-<p id="aboutSppgName" data-brand-field="sppg" class="mt-1 text-sm font-bold text-yellow-300">SPPG Sungai Pasir 1 Meral, Karimun</p>
+<h1 id="aboutFoundationName" data-brand-field="foundation" class="text-xl sm:text-2xl font-black text-white">YAYASAN KAMU</h1>
+<p id="aboutSppgName" data-brand-field="sppg" class="mt-1 text-sm font-bold text-yellow-300">SPPG KAMU</p>
 </div>
 </div>
 <p id="aboutDescription" data-content-key="aboutDescription" class="mt-5 text-sm leading-7 text-slate-300">Mendukung pelaksanaan layanan Makan Bergizi Gratis melalui kolaborasi tim dapur, yayasan, sekolah, dan Posyandu. Informasi pada halaman ini dikelola oleh SUPER ADMIN.</p>
@@ -3946,7 +3948,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div id="aboutBeneficiaryDetails" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite"></div>
 </section>
 <section class="about-card p-5 sm:p-7">
-<h2 class="text-lg font-extrabold text-white"><i class="fa-solid fa-sitemap text-yellow-300" aria-hidden="true"></i> Manajemen <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></h2>
+<h2 class="text-lg font-extrabold text-white"><i class="fa-solid fa-sitemap text-yellow-300" aria-hidden="true"></i> Manajemen <span data-brand-field="sppg">SPPG KAMU</span></h2>
 <p id="aboutTeamNote" data-content-key="teamNote" class="mt-1 text-xs leading-5 text-slate-300">Nama dan foto personel hanya ditampilkan jika admin telah menyatakan memperoleh persetujuan publikasi.</p>
 <div id="aboutTeamList" class="about-team-grid mt-4" aria-live="polite"><div class="home-news-empty">Memuat struktur organisasi...</div></div>
 </section>
@@ -4043,7 +4045,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <span id="mnLogoDefault">🍽️</span>
 </div>
 <input type="file" id="mnLogoInput" class="logo-custom-input" accept="image/*" onchange="handleMnLogoUpload(event)">
-<div><h2 class="text-xl sm:text-2xl font-black text-white">Bank Menu <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></h2><p class="text-xs text-gray-400 mt-1">Kelola menu dan komposisi gizi SPPG sesuai kebutuhan.</p><p id="mnSppgIdentityStatus" class="hidden mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-xs" role="status" aria-live="polite"></p></div>
+<div><h2 class="text-xl sm:text-2xl font-black text-white">Bank Menu <span data-brand-field="sppg">SPPG KAMU</span></h2><p class="text-xs text-gray-400 mt-1">Kelola menu dan komposisi gizi SPPG sesuai kebutuhan.</p><p id="mnSppgIdentityStatus" class="hidden mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] sm:text-xs" role="status" aria-live="polite"></p></div>
 <div class="cloud-sync-indicator" id="mnCloudSync"><span class="cloud-sync-dot"></span><span>Cloud Sync Active</span></div>
 </div>
 <div class="mn-stat-grid">
@@ -4121,7 +4123,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="mn-login-card">
 <div class="mn-login-logo" id="mnLoginLogo"><img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Logo SPAS1"></div>
 <h2 class="mn-login-title">BANK MENU</h2>
-<p class="mn-login-subtitle">Bank Menu <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></p>
+<p class="mn-login-subtitle">Bank Menu <span data-brand-field="sppg">SPPG KAMU</span></p>
 <div class="mn-login-error" id="mnLoginError"><i class="fa-solid fa-circle-exclamation"></i> Username atau kata sandi salah!</div>
 <div class="mn-login-field"><label>Username</label><input type="text" id="mnLoginUser" placeholder="Masukkan username..." onkeydown="if(event.key==='Enter') verifyMnLogin()"></div>
 <div class="mn-login-field"><label>Kata Sandi Portal</label><input type="password" id="mnLoginPass" placeholder="Masukkan kata sandi..." onkeydown="if(event.key==='Enter') verifyMnLogin()"></div>
@@ -4189,7 +4191,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="sl-login-card">
 <div class="sl-login-logo" id="slLoginLogo"><img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Logo SPAS1"></div>
 <h2 class="sl-login-title">STOK LOGISTIK</h2>
-<p class="sl-login-subtitle">Stok Logistik <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></p>
+<p class="sl-login-subtitle">Stok Logistik <span data-brand-field="sppg">SPPG KAMU</span></p>
 <div class="sl-login-error" id="slLoginError"><i class="fa-solid fa-circle-exclamation"></i> Username atau kata sandi salah!</div>
 <div class="sl-login-field"><label>Username</label><input type="text" id="slLoginUser" placeholder="Masukkan username..." onkeydown="if(event.key==='Enter') verifySlLogin()"></div>
 <div class="sl-login-field"><label>Kata Sandi Portal</label><input type="password" id="slLoginPass" placeholder="Masukkan kata sandi..." onkeydown="if(event.key==='Enter') verifySlLogin()"></div>
@@ -4212,7 +4214,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <span class="food-orbit-item food-5" title="Susu">🍼</span>
 </div>
 <h2 style="font-size: 18px; font-weight: 900; margin-bottom: 4px; color: var(--text-main);">SPAS1 V2.2.2 HYBRID LOGIN</h2>
-<div style="color: var(--text-muted); font-size: 11px; font-weight: 700; margin-bottom: 16px;"><span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></div>
+<div style="color: var(--text-muted); font-size: 11px; font-weight: 700; margin-bottom: 16px;"><span data-brand-field="sppg">SPPG KAMU</span></div>
 <div class="form-group" style="text-align: left;"><label class="form-label">Username</label><input class="input-field" id="loginUsername" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="Masukkan Username Brayy..." type="text" /></div>
 <div class="form-group" style="text-align: left;"><label class="form-label">Kata Sandi Portal</label><input class="input-field" id="loginPassword" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="Masukkan Sandi Brayy..." type="password" /></div>
 <button id="portalLoginSubmit" class="btn btn-emerald" onclick="handleLogin()" style="font-size: 13px; justify-content: center; margin-top: 8px; padding: 10px; width: 100%;">Masuk ke Portal</button>
@@ -4234,10 +4236,10 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="header">
 <div class="brand">
 <div class="brand-logo-group">
-<div class="logo-badge"><img alt="Logo Yayasan" id="brandLogoImg" data-brand-logo="true" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png" style="display: block;" /></div>
+<div class="logo-badge"><img alt="Logo Yayasan Kamu" id="brandLogoImg" data-brand-logo="true" src="assets/yayasan-placeholder.svg" style="display: block;" /></div>
 <div class="module-mark-badge"><img data-spas1-logo="true" src="assets/spas1-mark.png" alt="Logo SPAS1"></div>
 </div>
-<div class="title-box"><h1 data-brand-field="sppg">SPPG SUNGAI PASIR 1 MERAL</h1><div class="sub-title" data-brand-field="foundation">YAYASAN BIDADARI INDONESIA GEMILANG</div><div class="badge badge-emerald" style="margin-top: 3px;">SPAS1 Version 2.2.2 Hybrid</div><p id="preparationSppgIdentityStatus" class="hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" role="status" aria-live="polite"></p></div>
+<div class="title-box"><h1 data-brand-field="sppg">SPPG KAMU</h1><div class="sub-title" data-brand-field="foundation">YAYASAN KAMU</div><div class="badge badge-emerald" style="margin-top: 3px;">SPAS1 Version 2.2.2 Hybrid</div><p id="preparationSppgIdentityStatus" class="hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px]" role="status" aria-live="polite"></p></div>
 </div>
 </div>
 <div class="clock-row"><span id="currentDate">Sabtu, 24 Oktober 2026</span><span class="clock" id="currentClock">00:00:00 WIB</span></div>
@@ -4371,7 +4373,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;"><button type="button" class="btn btn-outline" onclick="closeAkgDetailModal()">Batal</button><button id="akgEditSaveButton" type="button" class="btn btn-emerald" onclick="saveAkgEditModal()">Simpan Perubahan</button></div>
 </div>
 </div>
-<div class="footer"><div><strong>SPAS1 Version 2.2.2 Hybrid · Realtime Cloud Edition</strong> - <span data-brand-field="foundation">Yayasan Bidadari Indonesia Gemilang</span></div><div>Sistem Operasional Dapur MBG <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></div><div style="margin-top: 6px; opacity: 0.7;">2026©/CraftedSkyy.With ❤️ Using Tailwind CSS + HTML 5 + Javascript</div></div>
+<div class="footer"><div><strong>SPAS1 Version 2.2.2 Hybrid · Realtime Cloud Edition</strong> - <span data-brand-field="foundation">YAYASAN KAMU</span></div><div>Sistem Operasional Dapur MBG <span data-brand-field="sppg">SPPG KAMU</span></div><div style="margin-top: 6px; opacity: 0.7;">2026©/CraftedSkyy.With ❤️ Using Tailwind CSS + HTML 5 + Javascript</div></div>
 </div>
 <div id="menuModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle" onclick="if(event.target===this) closeMenuModal()">
 <div class="modal-card">
@@ -4483,11 +4485,11 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="admin-sidebar-main flex flex-col gap-4">
 <div class="flex items-center space-x-3 px-2">
 <div class="w-10 h-10 rounded-xl bg-indigo-600/10 border border-indigo-500/30 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
-<img data-brand-logo="true" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png" alt="Logo Yayasan" class="w-full h-full object-cover rounded-lg" />
+<img data-brand-logo="true" src="assets/yayasan-placeholder.svg" alt="Logo Yayasan Kamu" class="w-full h-full object-cover rounded-lg" />
 </div>
 <div>
 <h3 class="font-bold text-sm text-gray-900">SUPER ADMIN</h3>
-<p class="text-[10px] text-gray-500" data-brand-field="sppg">SPPG SUNGAI PASIR 1 MERAL</p>
+<p class="text-[10px] text-gray-500" data-brand-field="sppg">SPPG KAMU</p>
 </div>
 </div>
 <button id="adminThemeToggle" type="button" onclick="toggleMainAppTheme()" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-bold flex items-center justify-center md:justify-start gap-2 transition" aria-label="Ganti ke mode gelap">
@@ -4778,7 +4780,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </section>
 <section id="tab-news" class="admin-tab space-y-4 hidden">
 <div>
-<h2 class="text-lg sm:text-xl font-bold text-gray-900">Info seputar <span data-brand-field="sppg">SPPG Sungai Pasir 1 Meral</span></h2>
+<h2 class="text-lg sm:text-xl font-bold text-gray-900">Info seputar <span data-brand-field="sppg">SPPG KAMU</span></h2>
 <p class="mt-1 text-xs text-gray-500">Tambah pengumuman yang akan terlihat oleh semua pengguna di halaman depan.</p>
 </div>
 <form id="adminNewsForm" class="light-card admin-news-form p-4 rounded-2xl shadow-sm" onsubmit="event.preventDefault(); submitAnnouncement();">
@@ -4837,34 +4839,24 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <section id="tab-settings" class="admin-tab space-y-4 hidden">
 <div class="site-settings-heading flex items-start gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
 <span class="site-settings-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white"><i class="fa-solid fa-sliders"></i></span>
-<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Pengaturan Identitas Aplikasi</h2><p class="mt-1 text-xs text-gray-500">Kelola nama yayasan, nama SPPG, dan logo global. Perubahan identitas diterapkan ke halaman utama dan area lintas modul.</p></div>
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Pengaturan Identitas Aplikasi</h2><p class="mt-1 text-xs text-gray-500">Kelola nama yayasan, nama SPPG, dan logo yayasan secara global. Ikon S SPAS1 tetap dan tidak dapat diubah di sini.</p></div>
 </div>
 <div id="adminSettingsMessage" class="hidden rounded-lg border px-3 py-2 text-xs" role="status" aria-live="polite"></div>
 <form id="siteSettingsForm" class="light-card admin-news-form p-4 sm:p-5 rounded-2xl shadow-sm" onsubmit="event.preventDefault(); saveAdminSiteSettings();">
 <label for="foundationNameInput">Nama Yayasan
-<input id="foundationNameInput" type="text" maxlength="120" required>
+<input id="foundationNameInput" type="text" maxlength="120" placeholder="YAYASAN KAMU" required>
 </label>
 <label for="sppgNameInput">Nama SPPG
-<input id="sppgNameInput" type="text" maxlength="120" required>
+<input id="sppgNameInput" type="text" maxlength="120" placeholder="SPPG KAMU" required>
 </label>
-<label for="siteLogoInput">Logo global (PNG, JPG, WebP; maksimal 10 MB)
+<label for="siteLogoInput">Logo Yayasan (PNG, JPG, WebP; maksimal 10 MB)
 <input id="siteLogoInput" type="file" accept="image/png,image/jpeg,image/webp">
 </label>
 <div class="site-logo-controls flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-3">
-<div class="site-logo-preview-shell"><img id="siteLogoPreview" alt="Pratinjau logo global" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png"></div>
+<div class="site-logo-preview-shell"><img id="siteLogoPreview" alt="Pratinjau Logo Yayasan Kamu" src="assets/yayasan-placeholder.svg"></div>
 <div class="flex flex-wrap gap-2">
-<button id="siteLogoUpload" type="button" onclick="uploadSiteLogo()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo</button>
-<button type="button" onclick="resetSiteLogo()" class="px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-bold"><i class="fa-solid fa-rotate-left"></i> Pakai logo bawaan</button>
-</div>
-</div>
-<label for="siteMarkInput">Logo SPAS1 (PNG, JPG, WebP; maksimal 10 MB)
-<input id="siteMarkInput" type="file" accept="image/png,image/jpeg,image/webp">
-</label>
-<div class="site-logo-controls flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50/80 p-3">
-<div class="site-logo-preview-shell"><img id="siteMarkPreview" alt="Pratinjau logo SPAS1" src="assets/spas1-mark.png"></div>
-<div class="flex flex-wrap gap-2">
-<button id="siteMarkUpload" type="button" onclick="uploadSiteMark()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo SPAS1</button>
-<button type="button" onclick="resetSiteMark()" class="px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-bold"><i class="fa-solid fa-rotate-left"></i> Logo SPAS1 bawaan</button>
+<button id="siteLogoUpload" type="button" onclick="uploadSiteLogo()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo Yayasan</button>
+<button type="button" onclick="resetSiteLogo()" class="px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-bold"><i class="fa-solid fa-rotate-left"></i> Kembalikan ke placeholder generik</button>
 </div>
 </div>
 <div><button id="siteSettingsSubmit" type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button></div>
@@ -7396,9 +7388,13 @@ return { status: 'success', data: settings };
 }
 case 'saveSiteSettings':
 {
-const settings = Object.assign({}, payload.settings || payload);
-if ('logoFileId' in settings && (!settings.logoFileId || supabasePublicMediaUrl(settings.logoFileId))) settings.logoUrl = supabasePublicMediaUrl(settings.logoFileId);
-if ('markFileId' in settings && (!settings.markFileId || supabasePublicMediaUrl(settings.markFileId))) settings.markUrl = supabasePublicMediaUrl(settings.markFileId);
+const submitted = payload.settings || payload;
+const settings = {
+foundationName: String(submitted.foundationName || '').trim(),
+sppgName: String(submitted.sppgName || '').trim(),
+logoFileId: String(submitted.logoFileId || '')
+};
+if (!settings.logoFileId || supabasePublicMediaUrl(settings.logoFileId)) settings.logoUrl = supabasePublicMediaUrl(settings.logoFileId);
 for (const key of Object.keys(settings)) {
 await supabaseRequest('SPAS1_SETTINGS', { method: 'POST', query: { on_conflict: 'Pengaturan' }, prefer: 'resolution=merge-duplicates,return=minimal', body: { Pengaturan: key, Nilai: typeof settings[key] === 'string' ? settings[key] : JSON.stringify(settings[key]), Diperbarui: new Date().toISOString() } });
 }
@@ -14377,7 +14373,7 @@ aboutTitle: 'Tentang Kami',
 aboutDescription: 'Mendukung pelaksanaan layanan Makan Bergizi Gratis melalui kolaborasi tim dapur, yayasan, sekolah, dan Posyandu. Informasi pada halaman ini dikelola oleh SUPER ADMIN.',
 beneficiariesTitle: 'Rincian Penerima Manfaat',
 beneficiariesNote: 'Jumlah per sekolah dan Posyandu hanya ditampilkan setelah diisi dan diverifikasi oleh admin.',
-teamTitle: 'Manajemen SPPG Sungai Pasir 1 Meral',
+teamTitle: 'Manajemen SPPG KAMU',
 teamNote: 'Nama dan foto personel hanya ditampilkan jika admin telah menyatakan memperoleh persetujuan publikasi.',
 testimonialsTitle: 'Cerita dan Testimoni',
 testimonialsDescription: 'Pengalaman dari tim yang menggunakan SPAS1.',
@@ -15289,14 +15285,13 @@ showAdminSiteContentMessage('Gagal menyimpan: ' + error.message, true);
 });
 }
 let currentSiteSettings = {
-foundationName: 'Nama Yayasan belum diatur',
-sppgName: 'Nama SPPG belum diatur',
+foundationName: 'YAYASAN KAMU',
+sppgName: 'SPPG KAMU',
 logoFileId: '',
-logoUrl: '',
-markFileId: '',
-markUrl: ''
+logoUrl: ''
 };
-const DEFAULT_SITE_LOGO_URL = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJYzPk2Xea4JAccvonUAeQSs-3E69THE8bVeyXD7m-yyTN78e60a09u-TS_v99dJcbPCtfJNJ9vNMPflbA1sx3jSi0T-BYBSP-_vDNefVbO-z2FVazjn6fktuCFRfZhOodqLqQRSaJIZS0dG1xkP3kbD4NmWbMuIvDSDKL3HdBP1XLgjS3aagtRyK88cHu/s1600/image.png';
+const DEFAULT_SPAS1_MARK_URL = 'assets/spas1-mark.png';
+const DEFAULT_SITE_LOGO_URL = 'assets/yayasan-placeholder.svg';
 function normalizeSiteIdentityName(value, placeholder) {
 if (typeof value !== 'string') return '';
 const normalized = value.trim();
@@ -15312,7 +15307,7 @@ if (key === 'foundationName' || key === 'sppgName') {
 const placeholder = key === 'foundationName' ? 'Nama Yayasan belum diatur' : 'Nama SPPG belum diatur';
 const normalized = normalizeSiteIdentityName(value, placeholder);
 if (normalized) currentSiteSettings[key] = normalized;
-} else if (['logoFileId', 'logoUrl', 'markFileId', 'markUrl'].indexOf(key) !== -1 && value !== null && value !== undefined) {
+} else if (['logoFileId', 'logoUrl'].indexOf(key) !== -1 && value !== null && value !== undefined) {
 currentSiteSettings[key] = value;
 }
 });
@@ -15327,12 +15322,11 @@ const globalLogoUrl = currentSiteSettings.logoUrl || DEFAULT_SITE_LOGO_URL;
 document.querySelectorAll('[data-brand-logo="true"]').forEach(function(image) {
 image.src = globalLogoUrl;
 });
-const globalMarkUrl = currentSiteSettings.markUrl || 'assets/spas1-mark.png';
 document.querySelectorAll('[data-spas1-logo="true"]').forEach(function(image) {
-image.src = globalMarkUrl;
+image.src = DEFAULT_SPAS1_MARK_URL;
 });
-applyModuleLoginLogo('mnLoginLogo', 'mn_logo_custom', globalMarkUrl);
-applyModuleLoginLogo('slLoginLogo', 'sl_logo_custom', globalMarkUrl);
+applyModuleLoginLogo('mnLoginLogo', 'mn_logo_custom', DEFAULT_SPAS1_MARK_URL);
+applyModuleLoginLogo('slLoginLogo', 'sl_logo_custom', DEFAULT_SPAS1_MARK_URL);
 const preview = document.getElementById('siteLogoPreview');
 if (preview) preview.src = globalLogoUrl;
 }
@@ -15393,8 +15387,6 @@ applySiteSettings(res.data);
 document.getElementById('foundationNameInput').value = normalizeSiteIdentityName(res.data.foundationName, 'Nama Yayasan belum diatur');
 document.getElementById('sppgNameInput').value = normalizeSiteIdentityName(res.data.sppgName, 'Nama SPPG belum diatur');
 siteSettingsLogoFileId = res.data.logoFileId || '';
-siteSettingsMarkFileId = res.data.markFileId || '';
-document.getElementById('siteMarkPreview').src = res.data.markUrl || 'assets/spas1-mark.png';
 if (message) message.classList.add('hidden');
 }, function(error) {
 showAdminSettingsLoadError(error.message);
@@ -15407,7 +15399,6 @@ message.className = 'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 te
 message.textContent = 'Pengaturan gagal dimuat dari Supabase: ' + errorMessage;
 }
 let siteSettingsLogoFileId = '';
-let siteSettingsMarkFileId = '';
 function uploadSiteLogo() {
 if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
 alert('Sesi admin tidak valid. Silakan login kembali.');
@@ -15449,47 +15440,6 @@ siteSettingsLogoFileId = '';
 document.getElementById('siteLogoInput').value = '';
 document.getElementById('siteLogoPreview').src = DEFAULT_SITE_LOGO_URL;
 }
-function uploadSiteMark() {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
-alert('Sesi admin tidak valid. Silakan login kembali.');
-return;
-}
-const file = document.getElementById('siteMarkInput').files[0];
-const button = document.getElementById('siteMarkUpload');
-if (!file) { alert('Pilih file logo SPAS1 terlebih dahulu.'); return; }
-setFormButtonBusy(button, true, '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo SPAS1', 'Mengunggah...');
-prepareAdminImage(file).then(function(dataUrl) {
-callSupabaseAction('uploadAdminMedia', {
-mode: 'logo',
-category: 'Logo SPAS1',
-title: 'Logo SPAS1',
-description: 'Logo identitas SPAS1',
-date: localDateInputValue(),
-fileName: file.name,
-dataUrl: dataUrl
-}, function(res) {
-setFormButtonBusy(button, false, '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo SPAS1', '');
-if (!res || res.status !== 'success' || !res.data) {
-alert('Gagal mengunggah logo SPAS1: ' + (res && res.message ? res.message : 'respons server tidak valid.'));
-return;
-}
-siteSettingsMarkFileId = res.data.fileId;
-document.getElementById('siteMarkPreview').src = res.data.url;
-showToast('Logo SPAS1 berhasil diunggah. Klik Simpan Pengaturan untuk menerapkan.');
-}, function(error) {
-setFormButtonBusy(button, false, '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo SPAS1', '');
-alert('Gagal mengunggah logo SPAS1: ' + error.message);
-});
-}).catch(function(error) {
-setFormButtonBusy(button, false, '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Logo SPAS1', '');
-alert('Gagal memproses logo SPAS1: ' + error.message);
-});
-}
-function resetSiteMark() {
-siteSettingsMarkFileId = '';
-document.getElementById('siteMarkInput').value = '';
-document.getElementById('siteMarkPreview').src = 'assets/spas1-mark.png';
-}
 function saveAdminSiteSettings() {
 if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
 alert('Sesi admin tidak valid. Silakan login kembali.');
@@ -15500,8 +15450,7 @@ if (button.disabled) return;
 const payload = {
 foundationName: document.getElementById('foundationNameInput').value.trim(),
 sppgName: document.getElementById('sppgNameInput').value.trim(),
-logoFileId: siteSettingsLogoFileId,
-markFileId: siteSettingsMarkFileId
+logoFileId: siteSettingsLogoFileId
 };
 setFormButtonBusy(button, true, '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan', 'Menyimpan...');
 callSupabaseAction('saveSiteSettings', payload, function(res) {
@@ -15511,8 +15460,7 @@ alert('Gagal menyimpan pengaturan: ' + (res && res.message ? res.message : 'resp
 return;
 }
 currentSiteSettings = Object.assign({}, payload, {
-logoUrl: payload.logoFileId ? (supabasePublicMediaUrl(payload.logoFileId) || currentSiteSettings.logoUrl) : '',
-markUrl: payload.markFileId ? (supabasePublicMediaUrl(payload.markFileId) || currentSiteSettings.markUrl) : ''
+logoUrl: payload.logoFileId ? (supabasePublicMediaUrl(payload.logoFileId) || currentSiteSettings.logoUrl) : ''
 });
 applySiteSettings(currentSiteSettings);
 showToast(res.message || 'Pengaturan berhasil disimpan.');
