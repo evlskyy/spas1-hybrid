@@ -302,7 +302,7 @@
       const context = getRelevantContext(question, entries) ||
         "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini.";
 
-      const status = appendMessage("Sedang mencari jawaban dari panduan dan web...", "status");
+      const status = appendMessage("Sedang mencari informasi dari berbagai sumber...", "status");
       if (sendButton) sendButton.disabled = true;
       try {
         const result = await requestAssistant(question, context);
