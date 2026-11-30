@@ -1,0 +1,75 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const assistant = require("../assistant-sky.js");
+
+const root = path.resolve(__dirname, "..");
+
+test("Assistant Sky finds a relevant public guide entry", () => {
+  const result = assistant.answerFromEntries("Bagaimana cara relawan absen pakai PIN?", [
+    { title: "Absensi Relawan", snippets: ["Relawan masuk ke menu absensi dan memasukkan PIN."] },
+    { title: "Menu Gizi", snippets: ["Isi data bahan pada kalkulator AKG."] }
+  ]);
+
+  assert.equal(result.matched, true);
+  assert.equal(result.title, "Absensi Relawan");
+  assert.match(result.text, /PIN/);
+});
+
+test("Assistant Sky gives a clear fallback when the guide has no answer", () => {
+  const result = assistant.answerFromEntries("Kenapa jaringan wifi saya putus?", [
+    { title: "Absensi Relawan", snippets: ["Masukkan PIN pada menu absensi."] }
+  ]);
+
+  assert.equal(result.matched, false);
+  assert.match(result.text, /belum menemukan jawaban/i);
+});
+
+test("Assistant Sky extracts only relevant public guide snippets for the model", () => {
+  const context = assistant.getRelevantContext("Bagaimana cara relawan absen pakai PIN?", [
+    { title: "Absensi Relawan", snippets: ["Relawan masuk ke menu absensi dan memasukkan PIN."] },
+    { title: "Menu Gizi", snippets: ["Isi data bahan pada kalkulator AKG."] }
+  ]);
+
+  assert.match(context, /Absensi Relawan/);
+  assert.match(context, /memasukkan PIN/);
+  assert.doesNotMatch(context, /kalkulator AKG/);
+});
+
+test("server-side policy blocks credential values but permits generic recovery questions", async () => {
+  const { containsSensitiveData } = await import("../functions/_shared/assistant-sky-policy.mjs");
+
+  assert.equal(containsSensitiveData("Username: iamskyy"), true);
+  assert.equal(containsSensitiveData("OTP 123456"), true);
+  assert.equal(containsSensitiveData("sky@example.com"), true);
+  assert.equal(containsSensitiveData("Bagaimana reset password karena lupa?"), false);
+});
+
+test("source and published homepage both expose generative Assistant Sky and WhatsApp handoff", () => {
+  for (const file of ["index.html", "dist/index.html"]) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    const scriptFile = file === "index.html" ? "assistant-sky.js" : "dist/assistant-sky.js";
+    const script = fs.readFileSync(path.join(root, scriptFile), "utf8");
+    assert.match(html, /src="\.\/assistant-sky\.js"/, file);
+    assert.match(html, /id="assistantSkyToggle"/, file);
+    assert.match(html, /id="assistantSkyWhatsapp"/, file);
+    assert.match(html, /Pertanyaan dan kutipan panduan publik dikirim ke Cloudflare Workers AI/, file);
+    assert.match(script, /\/api\/assistant-sky/, scriptFile);
+    assert.doesNotMatch(script, /SPAS1_SUPABASE|functions\/v1\/assistant-sky/, scriptFile);
+    assert.doesNotMatch(html, /id="whatsappFloat"/, file);
+  }
+});
+
+test("Cloudflare Pages Function uses Workers AI without provider secrets or Supabase rate-limit storage", () => {
+  const functionSource = fs.readFileSync(path.join(root, "functions/api/assistant-sky.js"), "utf8");
+  const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
+
+  assert.match(functionSource, /@cf\/zai-org\/glm-4\.7-flash/);
+  assert.match(functionSource, /env\.AI\.run/);
+  assert.match(functionSource, /containsSensitiveData\(question\) \|\| containsSensitiveData\(context\)/);
+  assert.match(functionSource, /max_completion_tokens: MAX_COMPLETION_TOKENS/);
+  assert.match(functionSource, /originMatches/);
+  assert.doesNotMatch(functionSource, /AZURE_OPENAI|SUPABASE.*KEY/i);
+  assert.doesNotMatch(config, /\[functions\.assistant-sky\]/);
+});

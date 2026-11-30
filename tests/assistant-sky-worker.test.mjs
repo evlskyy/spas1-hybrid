@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { onRequest } from "../functions/api/assistant-sky.js";
+
+const origin = "https://spas1.my.id";
+
+function createRequest(payload, options = {}) {
+  return new Request(origin + "/api/assistant-sky", {
+    method: options.method || "POST",
+    headers: {
+      Origin: options.origin || origin,
+      "Content-Type": options.contentType || "application/json"
+    },
+    body: typeof payload === "string" ? payload : JSON.stringify(payload)
+  });
+}
+
+test("Pages Function uses the bounded Workers AI model and returns its answer", async () => {
+  let model;
+  let options;
+  const response = await onRequest({
+    request: createRequest({
+      question: "Bagaimana melihat stok?",
+      context: "Buka modul Stok untuk melihat persediaan."
+    }),
+    env: {
+      AI: {
+        async run(modelName, modelOptions) {
+          model = modelName;
+          options = modelOptions;
+          return { choices: [{ message: { content: "Buka modul Stok." } }] };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
+  assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+  assert.equal(options.max_completion_tokens, 400);
+  assert.equal(options.messages[0].role, "system");
+});
+
+test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
+  let invoked = false;
+  const response = await onRequest({
+    request: createRequest({
+      question: "Username: skyuser123",
+      context: "Buka modul Stok."
+    }),
+    env: { AI: { async run() { invoked = true; } } }
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(invoked, false);
+});
+
+test("Pages Function rejects cross-origin requests", async () => {
+  let invoked = false;
+  const response = await onRequest({
+    request: createRequest({
+      question: "Bagaimana melihat stok?",
+      context: "Buka modul Stok."
+    }, { origin: "https://attacker.example" }),
+    env: { AI: { async run() { invoked = true; } } }
+  });
+
+  assert.equal(response.status, 403);
+  assert.equal(invoked, false);
+});
+
+test("Pages Function rejects oversized payloads and reports missing AI binding", async () => {
+  const oversized = await onRequest({
+    request: createRequest({
+      question: "Apa?",
+      context: "x".repeat(8100)
+    }),
+    env: { AI: { async run() {} } }
+  });
+  assert.equal(oversized.status, 413);
+
+  const unconfigured = await onRequest({
+    request: createRequest({
+      question: "Bagaimana melihat stok?",
+      context: "Buka modul Stok."
+    }),
+    env: {}
+  });
+  assert.equal(unconfigured.status, 503);
+});

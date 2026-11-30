@@ -31,7 +31,7 @@ test('SUPER ADMIN site content editor is removed without deleting public content
   assert.ok(context.publicDefaults.socials.length > 0);
 });
 
-test('WhatsApp admin editor is removed while the public WhatsApp button remains supported', function() {
+test('WhatsApp admin editor is removed while Assistant Sky keeps its configured handoff', function() {
   for (const relativePath of ['index.html', 'dist/index.html']) {
     const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
     const start = appHtml.indexOf('<section id="tab-settings"');
@@ -39,7 +39,9 @@ test('WhatsApp admin editor is removed while the public WhatsApp button remains 
     const settingsSection = appHtml.slice(start, end);
     assert.doesNotMatch(settingsSection, /WhatsApp|siteWhatsappSettings|settingsWhatsapp/, relativePath);
     assert.doesNotMatch(appHtml, /loadAdminWhatsappSettings|saveAdminWhatsappSettings|adminWhatsappSettingsMessage/, relativePath);
-    assert.match(appHtml, /id="whatsappFloat"/, relativePath);
+    assert.match(appHtml, /id="assistantSkyWhatsapp"/, relativePath);
+    assert.doesNotMatch(appHtml, /id="whatsappFloat"/, relativePath);
+    assert.match(appHtml, /currentSiteContent\.whatsappEnabled === true/, relativePath);
     assert.match(appHtml, /whatsappEnabled: true/, relativePath);
   }
 });
