@@ -134,12 +134,13 @@ async function markPaymentFailed(
 }
 
 async function handleNotification(input: JsonRecord) {
-  const serverKey = Deno.env.get("MIDTRANS_SERVER_KEY");
-  if (!serverKey) return jsonResponse({ error: "Payment gateway is not configured." }, 503);
+  const signatureSecretKey = Deno.env.get("MIDTRANS_SIGNATURE_SECRET_KEY") ||
+    Deno.env.get("MIDTRANS_SERVER_KEY");
+  if (!signatureSecretKey) return jsonResponse({ error: "Payment gateway is not configured." }, 503);
   const suppliedSignature = String(input.signature_key || "").toLowerCase();
   if (!suppliedSignature || !constantTimeEqual(
     suppliedSignature,
-    await midtransSignature(input, serverKey),
+    await midtransSignature(input, signatureSecretKey),
   )) {
     return jsonResponse({ error: "Invalid payment notification signature." }, 403);
   }

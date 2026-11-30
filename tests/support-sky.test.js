@@ -37,7 +37,7 @@ test('Support Sky page collects a named one-time amount with the requested minim
   assert.doesNotMatch(sourcePage, /profile-social-links[\s\S]*aria-label="Support Sky"|>Support Sky<\/span>/);
   assert.match(sourcePage, /<details id="supportDetails" class="support-details">[\s\S]*<summary id="supportToggle" class="support-cta" aria-controls="supportForm" aria-expanded="false">[\s\S]*<form id="supportForm" class="form">/);
   assert.match(sourcePage, /\.profile-social-link \{ box-sizing: border-box; display: inline-flex; height: 32px; min-height: 32px/);
-  assert.match(sourcePage, /\.support-cta \{ box-sizing: border-box; display: flex; width: 100%; min-width: 0; min-height: 40px/);
+  assert.match(sourcePage, /\.support-cta \{ box-sizing: border-box; display: flex; width: min\(100%, 320px\); max-width: 100%; min-width: 0; min-height: 40px;[\s\S]*margin: 14px auto 0/);
   assert.match(sourcePage, /@media \(max-width: 480px\)[\s\S]*\.support-cta \{ min-height: 38px; gap: 6px; padding: 5px 8px; \}[\s\S]*\.support-cta-copy small \{ font-size: 8px; \}/);
   assert.match(sourcePage, /supportDetails\.addEventListener\('toggle'[\s\S]*setAttribute\('aria-expanded', String\(supportDetails\.open\)\)[\s\S]*form\.scrollIntoView/);
   assert.match(sourcePage, /\.profile-avatar-frame \{ position: relative; z-index: 1;/);
@@ -64,6 +64,8 @@ test('Support Sky checkout is server-verified and donation records are private',
   const config = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
   assert.match(functionSource, /midtransSignature/);
   assert.match(functionSource, /constantTimeEqual/);
+  assert.match(functionSource, /MIDTRANS_SIGNATURE_SECRET_KEY[\s\S]*MIDTRANS_SERVER_KEY/);
+  assert.match(functionSource, /midtransSignature\(input, signatureSecretKey\)/);
   assert.match(functionSource, /TURNSTILE_SECRET_KEY/);
   assert.match(functionSource, /spas1_support_allow_checkout/);
   assert.match(functionSource, /transactionStatus === "settlement"/);
