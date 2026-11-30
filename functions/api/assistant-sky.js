@@ -93,14 +93,28 @@ function getSources(result, answer) {
     while ((match = markdownLink.exec(answer)) && sources.length < 5) {
       addCitation({ title: match[1], url: match[2] });
     }
+    if (!sources.length) {
+      const plainUrl = /https:\/\/[^\s<>"'`]+/g;
+      while ((match = plainUrl.exec(answer)) && sources.length < 5) {
+        const url = match[0].replace(/[.,;:!?]+$/, "");
+        const titleLine = answer.slice(0, match.index).split(/\r?\n/).reverse()
+          .find((line) => /^\s*\*{0,2}(?:judul|title)\*{0,2}\s*:/i.test(line));
+        const title = titleLine
+          ? titleLine.replace(/^\s*\*{0,2}(?:judul|title)\*{0,2}\s*:\s*\*{0,2}\s*/i, "").trim()
+          : "";
+        addCitation({ title, url });
+      }
+    }
   }
   return sources;
 }
 
 function cleanAnswer(answer) {
   return answer
-    .replace(/[\r\n]+\s*\*{0,2}(?:sumber(?:\s+web)?|sources?)\*{0,2}\s*:[\s\S]*$/i, "")
+    .replace(/[\r\n]+\s*\*{0,2}(?:sumber(?:\s+web)?|sources?|judul|title|tautan|links?)\*{0,2}\s*:[\s\S]*$/i, "")
     .replace(/\[([^\]]{1,200})\]\(https:\/\/[^)\s]+\)/g, "$1")
+    .replace(/https:\/\/[^\s<>"'`]+/g, "")
+    .replace(/[ \t]+\n/g, "\n")
     .trim();
 }
 

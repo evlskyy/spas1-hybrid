@@ -166,6 +166,33 @@ test("Pages Function turns Markdown citations into safe source links", async () 
   });
 });
 
+test("Pages Function extracts plain HTTPS links as sources", async () => {
+  const response = await onRequest({
+    request: createRequest({
+      question: "Cari pengumuman model terbaru.",
+      context: "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini."
+    }),
+    env: {
+      AI: {
+        async run() {
+          return {
+            response: "Pengumuman model terbaru.\n\n**Judul:** Blog Cloudflare\n**Tautan:** https://blog.cloudflare.com/workers-ai-models/"
+          };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    answer: "Pengumuman model terbaru.",
+    sources: [{
+      title: "Blog Cloudflare",
+      url: "https://blog.cloudflare.com/workers-ai-models/"
+    }]
+  });
+});
+
 test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
   let invoked = false;
   const response = await onRequest({
