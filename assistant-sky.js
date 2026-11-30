@@ -272,6 +272,12 @@
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && !panel.hidden) setOpen(false);
     });
+    input.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (typeof form.requestSubmit === "function") form.requestSubmit();
+      else if (sendButton) sendButton.click();
+    });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       const question = input.value.trim();
