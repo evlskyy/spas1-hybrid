@@ -139,6 +139,33 @@ test("Pages Function ignores unsafe and duplicate web citations", async () => {
   });
 });
 
+test("Pages Function turns Markdown citations into safe source links", async () => {
+  const response = await onRequest({
+    request: createRequest({
+      question: "Apa itu Workers AI?",
+      context: "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini."
+    }),
+    env: {
+      AI: {
+        async run() {
+          return {
+            response: "Layanan AI di edge.\n\n**Sumber Web:**\n* [Dokumentasi Cloudflare](https://developers.cloudflare.com/workers-ai/)"
+          };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    answer: "Layanan AI di edge.",
+    sources: [{
+      title: "Dokumentasi Cloudflare",
+      url: "https://developers.cloudflare.com/workers-ai/"
+    }]
+  });
+});
+
 test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
   let invoked = false;
   const response = await onRequest({

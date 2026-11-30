@@ -157,7 +157,7 @@ test("Cloudflare Pages Function uses Workers AI without provider secrets or Supa
   assert.match(functionSource, /containsSensitiveData\(question\) \|\| containsSensitiveData\(context\)/);
   assert.match(functionSource, /max_completion_tokens: MAX_COMPLETION_TOKENS/);
   assert.match(functionSource, /web_search_options: \{ search_context_size: "medium" \}/);
-  assert.match(functionSource, /function getSources\(result\)/);
+  assert.match(functionSource, /function getSources\(result, answer\)/);
   assert.match(functionSource, /originMatches/);
   assert.doesNotMatch(functionSource, /AZURE_OPENAI|SUPABASE.*KEY/i);
   assert.doesNotMatch(config, /\[functions\.assistant-sky\]/);
