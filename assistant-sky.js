@@ -205,7 +205,7 @@
 
     async function requestAssistant(question, context) {
       const controller = new root.AbortController();
-      const timeout = root.setTimeout(function () { controller.abort(); }, 25000);
+      const timeout = root.setTimeout(function () { controller.abort(); }, 15000);
       try {
         const response = await root.fetch(
           new URL("/api/assistant-sky", root.location.href).toString(),
@@ -233,7 +233,7 @@
         return result.answer.trim();
       } catch (error) {
         if (error && error.name === "AbortError") {
-          throw new Error("Permintaan AI melewati batas 25 detik. Coba lagi sebentar lagi.");
+          throw new Error("Permintaan AI melewati batas 15 detik. Coba lagi sebentar lagi.");
         }
         throw error;
       } finally {

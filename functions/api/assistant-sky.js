@@ -33,12 +33,26 @@ function jsonResponse(body, status, origin) {
 }
 
 function getAnswer(result) {
-  if (!result || typeof result !== "object" || Array.isArray(result)) return "";
+  if (typeof result === "string") return result.trim();
+  if (!result || typeof result !== "object") return "";
+  if (Array.isArray(result)) {
+    for (const item of result) {
+      const answer = getAnswer(item);
+      if (answer) return answer;
+    }
+    return "";
+  }
+
   const choices = Array.isArray(result.choices) ? result.choices : [];
-  const choice = choices[0] && typeof choices[0] === "object" ? choices[0] : {};
-  const message = choice.message && typeof choice.message === "object" ? choice.message : {};
-  if (typeof message.content === "string") return message.content.trim();
-  return typeof result.response === "string" ? result.response.trim() : "";
+  for (const choice of choices) {
+    const answer = getAnswer(choice && choice.message ? choice.message.content : "");
+    if (answer) return answer;
+  }
+  for (const key of ["response", "output_text", "text", "content", "result", "data"]) {
+    const answer = getAnswer(result[key]);
+    if (answer) return answer;
+  }
+  return "";
 }
 
 export async function onRequest({ request, env }) {
@@ -129,7 +143,21 @@ export async function onRequest({ request, env }) {
 
   const answer = getAnswer(result);
   if (!answer) {
-    return jsonResponse({ error: "Assistant Sky tidak menghasilkan jawaban. Coba lagi nanti." }, 502, origin);
+    const resultFields = result && typeof result === "object" && !Array.isArray(result)
+      ? Object.keys(result).slice(0, 12)
+      : [Array.isArray(result) ? "array" : typeof result];
+    const errorCodes = result && Array.isArray(result.errors)
+      ? result.errors
+        .map((item) => item && typeof item === "object" ? item.code : null)
+        .filter((code) => typeof code === "number" || typeof code === "string")
+        .slice(0, 3)
+      : [];
+    console.error("Workers AI returned no text:", JSON.stringify({ resultFields, errorCodes }));
+    return jsonResponse({
+      error: errorCodes.length
+        ? "Workers AI menolak permintaan (kode " + errorCodes.join(", ") + ")."
+        : "Workers AI tidak mengembalikan teks. Field respons: " + resultFields.join(", ")
+    }, 502, origin);
   }
   if (containsSensitiveData(answer)) {
     return jsonResponse({

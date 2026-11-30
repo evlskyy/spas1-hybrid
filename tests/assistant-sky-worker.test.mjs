@@ -66,6 +66,25 @@ test("Pages Function can generate the Assistant Sky identity response without a 
   });
 });
 
+test("Pages Function reads nested Workers AI response formats", async () => {
+  const response = await onRequest({
+    request: createRequest({
+      question: "Bagaimana melihat stok?",
+      context: "Buka modul Stok."
+    }),
+    env: {
+      AI: {
+        async run() {
+          return { result: { response: "Buka modul Stok." } };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
+});
+
 test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
   let invoked = false;
   const response = await onRequest({

@@ -57,7 +57,7 @@ test("source and published homepage both expose generative Assistant Sky and Wha
     assert.match(html, /Pertanyaan dan kutipan panduan publik dikirim ke Cloudflare Workers AI/, file);
     assert.match(script, /\/api\/assistant-sky/, scriptFile);
     assert.match(script, /Tidak ditemukan kutipan panduan publik yang cocok/, scriptFile);
-    assert.match(script, /setTimeout\(function \(\) \{ controller\.abort\(\); \}, 25000\)/, scriptFile);
+    assert.match(script, /setTimeout\(function \(\) \{ controller\.abort\(\); \}, 15000\)/, scriptFile);
     assert.match(script, /event\.key !== "Enter" \|\| event\.shiftKey \|\| event\.isComposing/, scriptFile);
     assert.match(script, /form\.requestSubmit\(\)/, scriptFile);
     assert.doesNotMatch(script, /SPAS1_SUPABASE|functions\/v1\/assistant-sky/, scriptFile);
