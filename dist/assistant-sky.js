@@ -1,5 +1,5 @@
 (function (root, factory) {
-  const assistant = factory();
+  const assistant = factory(root);
 
   if (typeof module === "object" && module.exports) {
     module.exports = assistant;
@@ -7,7 +7,7 @@
     root.AssistantSkyFAQ = assistant;
     assistant.init(root.document);
   }
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
 
   const STOP_WORDS = new Set([
@@ -201,6 +201,7 @@
       message.textContent = text;
       messages.appendChild(message);
       messages.scrollTop = messages.scrollHeight;
+      return message;
     }
 
     async function requestAssistant(question, context) {

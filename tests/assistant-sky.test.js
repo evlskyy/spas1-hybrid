@@ -6,6 +6,20 @@ const assistant = require("../assistant-sky.js");
 
 const root = path.resolve(__dirname, "..");
 
+function createElement() {
+  return {
+    children: [],
+    listeners: {},
+    addEventListener(type, listener) { this.listeners[type] = listener; },
+    appendChild(child) { child.parent = this; this.children.push(child); },
+    focus() {},
+    remove() {
+      if (this.parent) this.parent.children = this.parent.children.filter((child) => child !== this);
+    },
+    setAttribute(name, value) { this[name] = value; }
+  };
+}
+
 test("Assistant Sky finds a relevant public guide entry", () => {
   const result = assistant.answerFromEntries("Bagaimana cara relawan absen pakai PIN?", [
     { title: "Absensi Relawan", snippets: ["Relawan masuk ke menu absensi dan memasukkan PIN."] },
@@ -15,6 +29,60 @@ test("Assistant Sky finds a relevant public guide entry", () => {
   assert.equal(result.matched, true);
   assert.equal(result.title, "Absensi Relawan");
   assert.match(result.text, /PIN/);
+});
+
+test("Enter submits the question and a successful AI answer replaces the pending status", async () => {
+  const ids = [
+    "assistantSkyToggle",
+    "assistantSkyPanel",
+    "assistantSkyClose",
+    "assistantSkyForm",
+    "assistantSkyInput",
+    "assistantSkyMessages",
+    "assistantSkySend",
+    "assistantSkyGuide"
+  ];
+  const elements = Object.fromEntries(ids.map((id) => [id, createElement()]));
+  elements.assistantSkyForm.requestSubmit = function () {
+    this.listeners.submit({ preventDefault() {} });
+  };
+  const document = {
+    addEventListener() {},
+    createElement,
+    getElementById(id) { return elements[id] || null; },
+    querySelectorAll() { return []; }
+  };
+  const previousFetch = globalThis.fetch;
+  const previousLocation = globalThis.location;
+  globalThis.fetch = async () => ({
+    ok: true,
+    async json() { return { answer: "Saya Assistant Sky." }; }
+  });
+  globalThis.location = { href: "https://spas1.my.id/" };
+
+  try {
+    assistant.init(document);
+    elements.assistantSkyInput.value = "Kamu siapa?";
+    let prevented = false;
+    elements.assistantSkyInput.listeners.keydown({
+      key: "Enter",
+      shiftKey: false,
+      isComposing: false,
+      preventDefault() { prevented = true; }
+    });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(prevented, true);
+    assert.deepEqual(
+      elements.assistantSkyMessages.children.map((message) => message.textContent),
+      ["Kamu siapa?", "Saya Assistant Sky."]
+    );
+    assert.equal(elements.assistantSkySend.disabled, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousLocation === undefined) delete globalThis.location;
+    else globalThis.location = previousLocation;
+  }
 });
 
 test("Assistant Sky gives a clear fallback when the guide has no answer", () => {
@@ -60,6 +128,7 @@ test("source and published homepage both expose generative Assistant Sky and Wha
     assert.match(script, /setTimeout\(function \(\) \{ controller\.abort\(\); \}, 15000\)/, scriptFile);
     assert.match(script, /event\.key !== "Enter" \|\| event\.shiftKey \|\| event\.isComposing/, scriptFile);
     assert.match(script, /form\.requestSubmit\(\)/, scriptFile);
+    assert.match(script, /return message;/, scriptFile);
     assert.doesNotMatch(script, /SPAS1_SUPABASE|functions\/v1\/assistant-sky/, scriptFile);
     assert.doesNotMatch(html, /id="whatsappFloat"/, file);
   }
