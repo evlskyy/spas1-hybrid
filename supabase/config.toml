@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.aboutsky-archive]
 verify_jwt = false
+
+[functions.sppg-testimonials]
+verify_jwt = false

@@ -71,6 +71,7 @@ test('SUPER ADMIN saves only approved testimonials to publicly readable site con
     collectAdminTestimonials: function() { return entries; },
     currentSiteContent: { aboutTitle: 'Tentang Kami' },
     adminTestimonialsLoaded: true,
+    hasPlatformAdminClaim: function() { return true; },
     callSupabaseAction: function(action, payload, onSuccess) {
       assert.equal(action, 'saveSiteContent');
       savedPayload = payload;
@@ -78,7 +79,7 @@ test('SUPER ADMIN saves only approved testimonials to publicly readable site con
     },
     applySiteContent: function(payload) { context.currentSiteContent = payload; },
     renderAdminTestimonials: function() {},
-    renderPublicTestimonials: function() {},
+    refreshPublicTestimonials: function() {},
     showAdminTestimonialsMessage: function() {}
   };
   vm.runInNewContext(

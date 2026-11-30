@@ -1156,10 +1156,12 @@ body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
 .testimonial-quote { color: #E2E8F0; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
 .testimonial-author { color: #FDE68A; font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .testimonial-context { color: #94A3B8; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.testimonials-load-error { color: #FCD34D; }
 body.app-light-mode .testimonial-card { border-color: #E5E7EB; background: #F9FAFB; }
 body.app-light-mode .testimonial-quote { color: #1F2937; }
 body.app-light-mode .testimonial-author { color: #92400E; }
 body.app-light-mode .testimonial-context { color: #4B5563; }
+body.app-light-mode .testimonials-load-error { color: #92400E; }
 .about-team-card { min-width: 0; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px; background: rgba(15, 23, 42, 0.28); padding: 14px; }
 .about-team-photo { width: 64px; height: 64px; flex: 0 0 64px; border: 1px solid rgba(250, 204, 21, 0.3); border-radius: 50%; background: rgba(234, 179, 8, 0.15); object-fit: cover; }
 .about-admin-table { width: 100%; min-width: 900px; border-collapse: collapse; }
@@ -4937,12 +4939,25 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </form>
 </section>
 <section id="tab-testimonials" class="admin-tab space-y-4 hidden">
-<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Pengelolaan Testimoni Publik</h2><p class="mt-1 text-xs text-gray-500">Pastikan pemilik testimoni mengizinkan nama dan kutipannya ditampilkan kepada publik. Hanya testimoni yang dicentang yang disimpan dan diterbitkan; yang tidak dicentang akan dihapus dari daftar.</p></div>
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Testimoni SPPG</h2><p class="mt-1 text-xs text-gray-500">Tulis pengalaman nyata dari SPPG Anda. Satu testimoni aktif dikelola per SPPG dan otomatis tampil untuk publik setelah SPPG aktif, email admin terverifikasi, serta persetujuan publikasi diberikan.</p></div>
+<div id="sppgTestimonialMessage" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800" role="status" aria-live="polite">Masuk sebagai admin SPPG untuk mengirim testimoni.</div>
+<div class="light-card space-y-3 rounded-xl p-4">
+<p id="sppgTestimonialOrganization" class="text-xs font-bold text-gray-700"></p>
+<label class="admin-about-label">Pesan testimoni<textarea id="sppgTestimonialQuote" maxlength="800" rows="5" placeholder="Ceritakan pengalaman SPPG Anda menggunakan SPAS1." disabled></textarea></label>
+<label class="admin-about-consent"><input id="sppgTestimonialConsent" type="checkbox" disabled> Saya menyetujui nama SPPG dan pesan ini ditampilkan kepada publik.</label>
+<div class="flex flex-wrap gap-2">
+<button id="sppgTestimonialSave" type="button" onclick="saveSppgTestimonial()" disabled class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Simpan &amp; Terbitkan</button>
+<button id="sppgTestimonialDelete" type="button" onclick="deleteSppgTestimonial()" hidden class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700"><i class="fa-solid fa-trash"></i> Cabut &amp; Hapus</button>
+</div>
+</div>
+<div id="legacyTestimonialsAdminSection" class="hidden space-y-4 border-t border-gray-200 pt-4">
+<div><h3 class="text-sm font-bold text-gray-900">Testimoni tambahan oleh SUPER ADMIN</h3><p class="mt-1 text-xs text-gray-500">Testimoni lama yang dikelola SUPER ADMIN tetap dapat diterbitkan selama izin publikasinya tersedia.</p></div>
 <div id="adminTestimonialsMessage" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800" role="status" aria-live="polite">Masuk ke menu ini untuk memuat data testimoni.</div>
 <div id="adminTestimonialsList" class="space-y-3" aria-live="polite"></div>
 <div class="flex flex-wrap justify-between gap-2">
 <button id="adminTestimonialAdd" type="button" onclick="addAdminTestimonial()" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700"><i class="fa-solid fa-plus"></i> Tambah Testimoni</button>
 <button id="adminTestimonialsSave" type="button" onclick="saveAdminTestimonials()" disabled class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Terbitkan</button>
+</div>
 </div>
 </section>
 <section id="tab-content" class="admin-tab space-y-4 hidden">
@@ -7346,13 +7361,25 @@ return { status: 'success', message: 'Data Tentang Kami berhasil disimpan ke Dat
 case 'deleteAdminTeamPhoto':
 await supabaseRequest('SPAS1_TEAM', { method: 'DELETE', query: { ID: 'eq.' + payload.memberId }, prefer: 'return=minimal' });
 return { status: 'success', message: 'Foto anggota berhasil dihapus.' };
+case 'fetchPublicSppgTestimonials':
+return await callSupabaseFunction('sppg-testimonials', { action: 'list' });
+case 'fetchMySppgTestimonial':
+return await callSupabaseFunction('sppg-testimonials', { action: 'getMine' });
+case 'saveMySppgTestimonial':
+return await callSupabaseFunction('sppg-testimonials', { action: 'save', quote: payload.quote, publicConsent: payload.publicConsent });
+case 'deleteMySppgTestimonial':
+return await callSupabaseFunction('sppg-testimonials', { action: 'delete' });
 case 'fetchAdminSiteContent':
+requireSupabaseSession();
+if (!hasPlatformAdminClaim()) throw new Error('Pengelolaan testimoni lama hanya tersedia untuk admin platform.');
 case 'fetchPublicSiteContent': {
 const rows = await supabaseRequest('SPAS1_SETTINGS', { query: { select: 'Nilai', Pengaturan: 'eq.siteContent', limit: '1' } });
 const data = rows[0] ? parseStoredValue(rows[0].Nilai) : {};
 return { status: 'success', data: data && typeof data === 'object' && !Array.isArray(data) ? data : {} };
 }
 case 'saveSiteContent':
+requireSupabaseSession();
+if (!hasPlatformAdminClaim()) throw new Error('Pengelolaan testimoni lama hanya tersedia untuk admin platform.');
 await supabaseRequest('SPAS1_SETTINGS', {
 method: 'POST',
 query: { on_conflict: 'Pengaturan' },
@@ -7981,7 +8008,12 @@ if (window.SuperGizi) window.SuperGizi.init();
 if (tabId === 'tab-news') { loadAdminAnnouncements(); loadAdminMedia(); }
 if (tabId === 'tab-settings') loadAdminSiteSettings();
 if (tabId === 'tab-about') loadAdminAboutData();
-if (tabId === 'tab-testimonials') loadAdminTestimonials();
+if (tabId === 'tab-testimonials') {
+loadSppgTestimonial();
+const legacyTestimonialsSection = document.getElementById('legacyTestimonialsAdminSection');
+if (legacyTestimonialsSection) legacyTestimonialsSection.classList.toggle('hidden', !hasPlatformAdminClaim());
+if (hasPlatformAdminClaim()) loadAdminTestimonials();
+}
 if (tabId === 'tab-content') loadAdminSiteContent();
 if (tabId === 'tab-registrations') loadVolunteerRegistrationRequests();
 if (tabId === 'tab-organization-requests') loadOrganizationRequests();
@@ -13817,7 +13849,7 @@ const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
 document.getElementById('view-testimonials').classList.remove('hidden');
-renderPublicTestimonials(currentSiteContent.testimonials);
+loadPublicSppgTestimonials();
 if (window.location.hash !== '#testimoni') history.replaceState(null, document.title, window.location.pathname + window.location.search + '#testimoni');
 window.scrollTo(0, 0);
 }
@@ -14451,22 +14483,195 @@ console.error('Gagal memuat konten publik:', res);
 return;
 }
 applySiteContent(res.data);
-renderPublicTestimonials(currentSiteContent.testimonials);
+refreshPublicTestimonials();
 }, function(error) {
 console.error('Gagal memuat konten publik:', error);
+});
+}
+let publicSppgTestimonials = [];
+let publicSppgTestimonialsLoaded = false;
+let publicSppgTestimonialsLoading = false;
+let publicSppgTestimonialsReloadRequested = false;
+let publicSppgTestimonialsError = false;
+let sppgTestimonialLoaded = false;
+let sppgTestimonialLoading = false;
+let sppgTestimonialCanEdit = false;
+function refreshPublicTestimonials() {
+const legacyItems = Array.isArray(currentSiteContent.testimonials) ? currentSiteContent.testimonials : [];
+const sppgItems = publicSppgTestimonials.map(function(item) {
+return Object.assign({}, item, { published: true });
+});
+renderPublicTestimonials(legacyItems.concat(sppgItems), publicSppgTestimonialsError);
+}
+function loadPublicSppgTestimonials(forceReload) {
+if (publicSppgTestimonialsLoading) {
+if (forceReload) publicSppgTestimonialsReloadRequested = true;
+return;
+}
+if (publicSppgTestimonialsLoaded && !forceReload) return;
+publicSppgTestimonialsLoading = true;
+callSupabaseAction('fetchPublicSppgTestimonials', {}, function(res) {
+publicSppgTestimonialsLoading = false;
+if (!res || res.status !== 'success' || !Array.isArray(res.data)) {
+publicSppgTestimonialsError = true;
+console.error('Respons testimoni SPPG publik tidak valid:', res);
+refreshPublicTestimonials();
+if (publicSppgTestimonialsReloadRequested) {
+publicSppgTestimonialsReloadRequested = false;
+loadPublicSppgTestimonials(true);
+}
+return;
+}
+publicSppgTestimonials = res.data;
+publicSppgTestimonialsLoaded = true;
+publicSppgTestimonialsError = false;
+refreshPublicTestimonials();
+if (publicSppgTestimonialsReloadRequested) {
+publicSppgTestimonialsReloadRequested = false;
+loadPublicSppgTestimonials(true);
+}
+}, function(error) {
+publicSppgTestimonialsLoading = false;
+publicSppgTestimonialsError = true;
+console.error('Gagal memuat testimoni SPPG publik:', error);
+refreshPublicTestimonials();
+if (publicSppgTestimonialsReloadRequested) {
+publicSppgTestimonialsReloadRequested = false;
+loadPublicSppgTestimonials(true);
+}
+});
+}
+function showSppgTestimonialMessage(message, state) {
+const element = document.getElementById('sppgTestimonialMessage');
+if (!element) return;
+element.className = state === 'error'
+? 'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900'
+: state === 'loading'
+? 'rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800'
+: 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800';
+element.textContent = message;
+}
+function loadSppgTestimonial(forceReload) {
+if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
+if (sppgTestimonialLoading || (sppgTestimonialLoaded && !forceReload)) return;
+sppgTestimonialLoading = true;
+const saveButton = document.getElementById('sppgTestimonialSave');
+if (saveButton) saveButton.disabled = true;
+showSppgTestimonialMessage('Memuat testimoni SPPG...', 'loading');
+callSupabaseAction('fetchMySppgTestimonial', {}, function(res) {
+sppgTestimonialLoading = false;
+if (!res || res.status !== 'success' || !res.data || typeof res.data !== 'object') {
+showSppgTestimonialMessage('Testimoni gagal dimuat: respons server tidak valid.', 'error');
+return;
+}
+const data = res.data;
+const organization = document.getElementById('sppgTestimonialOrganization');
+const quote = document.getElementById('sppgTestimonialQuote');
+const consent = document.getElementById('sppgTestimonialConsent');
+const deleteButton = document.getElementById('sppgTestimonialDelete');
+if (organization) organization.textContent = data.organizationName ? 'SPPG: ' + data.organizationName : '';
+if (quote) {
+quote.value = String(data.quote || '');
+quote.disabled = data.canEdit === false;
+}
+if (consent) {
+consent.checked = data.publicConsent === true;
+consent.disabled = data.canEdit === false;
+}
+sppgTestimonialCanEdit = data.canEdit !== false;
+if (saveButton) saveButton.disabled = !sppgTestimonialCanEdit;
+if (deleteButton) deleteButton.hidden = !sppgTestimonialCanEdit || !String(data.quote || '').trim();
+sppgTestimonialLoaded = true;
+if (!sppgTestimonialCanEdit) {
+showSppgTestimonialMessage('Testimoni SPPG ini sedang dikelola oleh admin lain.', 'error');
+} else if (data.quote && data.emailVerified && data.publicConsent) {
+showSppgTestimonialMessage('Testimoni sudah tampil untuk publik dan persetujuan publikasi aktif.', 'success');
+} else if (data.quote && data.emailVerified) {
+showSppgTestimonialMessage('Testimoni belum tampil. Centang persetujuan publikasi untuk menerbitkannya.', 'success');
+} else if (data.quote) {
+showSppgTestimonialMessage('Testimoni tersimpan dan akan otomatis tampil setelah email admin terverifikasi.', 'success');
+} else {
+showSppgTestimonialMessage('Tulis testimoni dan setujui publikasi untuk menerbitkannya otomatis.', 'success');
+}
+}, function(error) {
+sppgTestimonialLoading = false;
+showSppgTestimonialMessage('Gagal memuat testimoni SPPG: ' + error.message, 'error');
+});
+}
+function saveSppgTestimonial() {
+if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN || !sppgTestimonialLoaded || !sppgTestimonialCanEdit) {
+showSppgTestimonialMessage('Sesi admin SPPG tidak valid. Silakan login kembali.', 'error');
+return;
+}
+const quoteInput = document.getElementById('sppgTestimonialQuote');
+const consentInput = document.getElementById('sppgTestimonialConsent');
+const button = document.getElementById('sppgTestimonialSave');
+const quote = String(quoteInput && quoteInput.value || '').trim();
+if (!quote || quote.length > 800) {
+showSppgTestimonialMessage('Isi pesan testimoni (maksimal 800 karakter).', 'error');
+return;
+}
+if (!consentInput || !consentInput.checked) {
+showSppgTestimonialMessage('Centang persetujuan publikasi sebelum menerbitkan testimoni.', 'error');
+return;
+}
+button.disabled = true;
+showSppgTestimonialMessage('Menyimpan testimoni...', 'loading');
+callSupabaseAction('saveMySppgTestimonial', { quote: quote, publicConsent: true }, function(res) {
+button.disabled = false;
+if (!res || res.status !== 'success') {
+showSppgTestimonialMessage('Testimoni gagal disimpan: ' + String(res && res.message || 'respons server tidak valid.'), 'error');
+return;
+}
+showSppgTestimonialMessage(res.message || 'Testimoni tersimpan.', 'success');
+loadSppgTestimonial(true);
+loadPublicSppgTestimonials(true);
+}, function(error) {
+button.disabled = false;
+showSppgTestimonialMessage('Testimoni gagal disimpan: ' + error.message, 'error');
+});
+}
+function deleteSppgTestimonial() {
+if (!sppgTestimonialCanEdit || !window.confirm('Cabut persetujuan dan hapus testimoni SPPG ini?')) return;
+const button = document.getElementById('sppgTestimonialDelete');
+button.disabled = true;
+callSupabaseAction('deleteMySppgTestimonial', {}, function(res) {
+button.disabled = false;
+if (!res || res.status !== 'success') {
+showSppgTestimonialMessage('Testimoni gagal dihapus: ' + String(res && res.message || 'respons server tidak valid.'), 'error');
+return;
+}
+sppgTestimonialLoaded = false;
+const quote = document.getElementById('sppgTestimonialQuote');
+const consent = document.getElementById('sppgTestimonialConsent');
+if (quote) quote.value = '';
+if (consent) consent.checked = false;
+button.hidden = true;
+showSppgTestimonialMessage(res.message || 'Testimoni berhasil dicabut.', 'success');
+loadPublicSppgTestimonials(true);
+}, function(error) {
+button.disabled = false;
+showSppgTestimonialMessage('Testimoni gagal dihapus: ' + error.message, 'error');
 });
 }
 let adminTestimonials = [];
 let adminTestimonialsLoaded = false;
 let adminTestimonialsLoading = false;
-function renderPublicTestimonials(items) {
+function renderPublicTestimonials(items, hasLoadError) {
 const container = document.getElementById('publicTestimonialsList');
 if (!container) return;
 container.replaceChildren();
 const visibleItems = Array.isArray(items) ? items.filter(function(item) {
-return item && item.published === true && String(item.name || '').trim() && String(item.quote || '').trim();
+return item && (item.published === true || item.source === 'organization') && String(item.name || '').trim() && String(item.quote || '').trim();
 }) : [];
+if (hasLoadError) {
+const error = document.createElement('div');
+error.className = 'about-card testimonials-load-error p-5 text-sm';
+error.textContent = 'Sebagian testimoni belum dapat dimuat. Coba muat ulang halaman.';
+container.appendChild(error);
+}
 if (!visibleItems.length) {
+if (hasLoadError) return;
 const empty = document.createElement('div');
 empty.className = 'about-card p-5 text-sm text-slate-300';
 empty.textContent = 'Belum ada testimoni yang diterbitkan.';
@@ -14503,7 +14708,7 @@ element.className = state === 'error'
 element.textContent = message;
 }
 function loadAdminTestimonials(forceReload) {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
+if (!hasPlatformAdminClaim() || !window.SPAS1_AUTH_TOKEN) return;
 if (adminTestimonialsLoaded && !forceReload) return;
 if (adminTestimonialsLoading) return;
 adminTestimonialsLoading = true;
@@ -14581,7 +14786,7 @@ published: card.querySelector('[data-testimonial-field="published"]').checked
 });
 }
 function addAdminTestimonial() {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN || !adminTestimonialsLoaded) return;
+if (!hasPlatformAdminClaim() || !window.SPAS1_AUTH_TOKEN || !adminTestimonialsLoaded) return;
 adminTestimonials = collectAdminTestimonials();
 if (adminTestimonials.length >= 40) {
 showAdminTestimonialsMessage('Maksimal 40 testimoni. Hapus entri yang tidak lagi diperlukan sebelum menambah data.', 'error');
@@ -14591,7 +14796,7 @@ adminTestimonials.push({ id: 'testimonial-' + Date.now() + '-' + Math.floor(Math
 renderAdminTestimonials();
 }
 function saveAdminTestimonials() {
-if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
+if (!hasPlatformAdminClaim() || !window.SPAS1_AUTH_TOKEN) {
 showAdminTestimonialsMessage('Sesi admin tidak valid. Silakan login kembali.', 'error');
 return;
 }
@@ -14621,7 +14826,7 @@ return;
 adminTestimonials = publishedTestimonials;
 applySiteContent(payload);
 renderAdminTestimonials();
-renderPublicTestimonials(publishedTestimonials);
+refreshPublicTestimonials();
 showAdminTestimonialsMessage((res.message || 'Testimoni berhasil disimpan.') + ' Testimoni yang tidak dicentang dihapus dari daftar.', 'success');
 }, function(error) {
 button.disabled = false;
