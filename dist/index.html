@@ -1067,6 +1067,16 @@ body.app-light-mode #btnProjectInfo.home-project-info-button:active {
 .home-footer-powered img { height: 22px; width: 22px; object-fit: contain; }
 .home-footer-powered a[href*="github.com"]:not([href*="features/copilot"]) img { filter: brightness(0) invert(1); }
 body.app-light-mode .home-footer-powered a[href*="github.com"]:not([href*="features/copilot"]) img { filter: none; }
+.home-testimonials-cta { display: flex; width: 100%; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 16px; background: rgba(15, 23, 42, 0.32); color: #E2E8F0; text-align: left; text-decoration: none; transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; }
+.home-testimonials-cta:hover, .home-testimonials-cta:focus-visible { border-color: #34D399; background: rgba(16, 185, 129, 0.12); transform: translateY(-1px); outline: none; }
+.home-testimonials-cta-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid rgba(52, 211, 153, 0.28); border-radius: 12px; background: rgba(16, 185, 129, 0.14); color: #6EE7B7; font-size: 19px; }
+.home-testimonials-cta-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.home-testimonials-cta-title { font-size: 13px; font-weight: 800; }
+.home-testimonials-cta-description { color: #94A3B8; font-size: 11px; line-height: 1.45; }
+body.app-light-mode .home-testimonials-cta { border-color: #D1D5DB; background: #FFFFFF; color: #111827; box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06); }
+body.app-light-mode .home-testimonials-cta:hover, body.app-light-mode .home-testimonials-cta:focus-visible { border-color: #10B981; background: #F0FDF4; }
+body.app-light-mode .home-testimonials-cta-icon { border-color: #A7F3D0; background: #D1FAE5; color: #047857; }
+body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
 @media (min-width: 641px) {
   .home-footer-layout { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "admin admin admin news news news" "project project register register about about" "live live trakteer trakteer sponsor sponsor" "crafted crafted social social powered powered"; row-gap: 12px; column-gap: 12px; }
   .home-footer-admin,
@@ -1141,6 +1151,15 @@ body.app-light-mode .home-footer-powered a[href*="github.com"]:not([href*="featu
 .about-card { border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 18px; background: rgba(28, 37, 65, 0.92); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16); backdrop-filter: blur(12px); }
 .about-metric { border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px; background: rgba(15, 23, 42, 0.3); padding: 16px; }
 .about-team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.testimonial-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 16px; background: rgba(15, 23, 42, 0.28); padding: 18px; }
+.testimonial-quote { color: #E2E8F0; font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
+.testimonial-author { color: #FDE68A; font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.testimonial-context { color: #94A3B8; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+body.app-light-mode .testimonial-card { border-color: #E5E7EB; background: #F9FAFB; }
+body.app-light-mode .testimonial-quote { color: #1F2937; }
+body.app-light-mode .testimonial-author { color: #92400E; }
+body.app-light-mode .testimonial-context { color: #4B5563; }
 .about-team-card { min-width: 0; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px; background: rgba(15, 23, 42, 0.28); padding: 14px; }
 .about-team-photo { width: 64px; height: 64px; flex: 0 0 64px; border: 1px solid rgba(250, 204, 21, 0.3); border-radius: 50%; background: rgba(234, 179, 8, 0.15); object-fit: cover; }
 .about-admin-table { width: 100%; min-width: 900px; border-collapse: collapse; }
@@ -3518,6 +3537,11 @@ gtag('config', 'G-4933FEDV2TW');
 </div>
 </div>
 </div>
+<a id="btnPublicTestimonials" href="#testimoni" class="home-testimonials-cta" onclick="bukaTestimoni(); return false;">
+<span class="home-testimonials-cta-icon" aria-hidden="true"><i class="fa-solid fa-quote-left"></i></span>
+<span class="home-testimonials-cta-copy"><span class="home-testimonials-cta-title">Testimoni</span><span class="home-testimonials-cta-description">Baca pengalaman dan cerita dari tim yang menggunakan SPAS1.</span></span>
+<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+</a>
 <div class="home-footer-layout">
 <button id="btnSuperAdminLogin" type="button" onclick="bukaAdminPortal()" class="home-news-panel home-news-launcher home-admin-card home-admin-login-launcher" aria-label="SUPER ADMIN">
 <span class="home-utility-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
@@ -3883,6 +3907,15 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </span></h1>
 </div>
 </div>
+</main>
+</div>
+<div id="view-testimonials" class="hidden flex-grow flex flex-col items-center p-4">
+<main class="about-page space-y-4">
+<div class="w-full mb-3 flex justify-start"><button type="button" onclick="kembaliKeHome()" class="btn-kembali-animated px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama</button></div>
+<section class="about-card p-5 sm:p-7">
+<div class="flex items-start gap-4"><span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-emerald-400/30 bg-emerald-500/10 text-xl text-emerald-300" aria-hidden="true"><i class="fa-solid fa-quote-left"></i></span><div><h1 id="testimonialsTitle" data-content-key="testimonialsTitle" class="text-xl font-black text-white sm:text-2xl">Cerita dan Testimoni</h1><p id="testimonialsDescription" data-content-key="testimonialsDescription" class="mt-2 text-sm leading-6 text-slate-300">Pengalaman dari tim yang menggunakan SPAS1.</p></div></div>
+</section>
+<section id="publicTestimonialsList" class="testimonials-grid" aria-live="polite"><div class="about-card p-5 text-sm text-slate-300">Memuat testimoni...</div></section>
 </main>
 </div>
 <div id="view-about-us" class="hidden flex-grow flex flex-col items-center p-4">
@@ -4467,6 +4500,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="nav-tab-appearance" onclick="switchAdminTab('tab-appearance', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-palette w-5"></i><span>Tampilan &amp; Font</span></button>
 <button id="nav-tab-settings" onclick="switchAdminTab('tab-settings', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building w-5"></i> <span>Identitas Aplikasi</span></button>
 <button id="nav-tab-about" onclick="switchAdminTab('tab-about', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-people-group w-5"></i> <span>Tentang Kami</span></button>
+<button id="nav-tab-testimonials" onclick="switchAdminTab('tab-testimonials', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-quote-left w-5"></i> <span>Testimoni</span></button>
 <button id="nav-tab-news" onclick="switchAdminTab('tab-news', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-bullhorn w-5"></i> <span>Info SPPG</span></button>
 </div>
 </div>
@@ -4901,6 +4935,15 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 <div class="flex flex-wrap justify-end gap-2"><button id="adminAboutDraftSubmit" type="button" data-about-action="draft" onclick="saveAdminAboutDraft()" disabled class="px-4 py-2.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-floppy-disk"></i> Simpan Draf</button><button id="adminAboutSubmit" type="button" data-about-action="publish" onclick="saveAdminAboutData()" disabled class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Terbitkan</button></div>
 </form>
+</section>
+<section id="tab-testimonials" class="admin-tab space-y-4 hidden">
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Pengelolaan Testimoni Publik</h2><p class="mt-1 text-xs text-gray-500">Pastikan pemilik testimoni mengizinkan nama dan kutipannya ditampilkan kepada publik. Hanya testimoni yang dicentang yang disimpan dan diterbitkan; yang tidak dicentang akan dihapus dari daftar.</p></div>
+<div id="adminTestimonialsMessage" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800" role="status" aria-live="polite">Masuk ke menu ini untuk memuat data testimoni.</div>
+<div id="adminTestimonialsList" class="space-y-3" aria-live="polite"></div>
+<div class="flex flex-wrap justify-between gap-2">
+<button id="adminTestimonialAdd" type="button" onclick="addAdminTestimonial()" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700"><i class="fa-solid fa-plus"></i> Tambah Testimoni</button>
+<button id="adminTestimonialsSave" type="button" onclick="saveAdminTestimonials()" disabled class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Terbitkan</button>
+</div>
 </section>
 <section id="tab-content" class="admin-tab space-y-4 hidden">
 <div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Konten dan Tautan Situs</h2><p class="mt-1 text-xs text-gray-500">Ubah teks publik Tentang Kami dan READ INFO PROJECT, tautan sosial, serta tombol WhatsApp. Ikon tiap platform tetap mengikuti desain aplikasi.</p></div>
@@ -7378,12 +7421,13 @@ document.getElementById('view-tutorial').classList.add('hidden');
 document.getElementById('view-sponsor').classList.add('hidden');
 document.getElementById('view-announcement-detail').classList.add('hidden');
 document.getElementById('view-news-archive').classList.add('hidden');
+document.getElementById('view-testimonials').classList.add('hidden');
 document.getElementById('view-project-info').classList.remove('hidden');
 window.scrollTo(0, 0);
 }
 function bukaTutorialPenggunaan() {
 document.body.classList.remove('home-screen-active');
-['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
+['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-testimonials', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
 const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
@@ -7392,7 +7436,7 @@ window.scrollTo(0, 0);
 }
 function bukaTentangKami() {
 document.body.classList.remove('home-screen-active');
-['view-home', 'view-project-info', 'view-tutorial', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
+['view-home', 'view-project-info', 'view-tutorial', 'view-testimonials', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
 const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
@@ -7401,7 +7445,7 @@ loadPublicAboutPage();
 }
 function bukaSponsor() {
 document.body.classList.remove('home-screen-active');
-['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
+['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-testimonials', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
 const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
@@ -7418,6 +7462,7 @@ document.getElementById('view-home').classList.add('hidden');
 document.getElementById('view-project-info').classList.add('hidden');
 document.getElementById('view-tutorial').classList.add('hidden');
 document.getElementById('view-about-us').classList.add('hidden');
+document.getElementById('view-testimonials').classList.add('hidden');
 document.getElementById('view-sponsor').classList.add('hidden');
 document.getElementById('view-announcement-detail').classList.add('hidden');
 document.getElementById('view-news-archive').classList.add('hidden');
@@ -7498,15 +7543,18 @@ document.getElementById('view-admin').classList.add('hidden');
 document.getElementById('view-project-info').classList.add('hidden');
 document.getElementById('view-tutorial').classList.add('hidden');
 document.getElementById('view-about-us').classList.add('hidden');
+document.getElementById('view-testimonials').classList.add('hidden');
 document.getElementById('view-sponsor').classList.add('hidden');
 document.getElementById('view-announcement-detail').classList.add('hidden');
 document.getElementById('view-news-archive').classList.add('hidden');
+document.getElementById('view-testimonials').classList.add('hidden');
 document.getElementById('mnLoginOverlay').classList.remove('show');
 document.getElementById('slLoginOverlay').classList.remove('show');
 document.getElementById('loginPortal').style.display = 'flex';
 document.getElementById('dashboardActionButtons').style.display = 'none';
 document.getElementById('view-home').classList.remove('hidden');
 document.body.classList.add('home-screen-active');
+if (window.location.hash === '#testimoni') history.replaceState(null, document.title, window.location.pathname + window.location.search);
 }
 function kembaliKeInfoSPPG() {
 bukaInfoTerbaru();
@@ -7911,7 +7959,7 @@ document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
 document.querySelectorAll('.sidebar-link').forEach(b => { b.classList.remove('active'); b.style.backgroundColor = ''; b.style.color = ''; });
 document.getElementById(tabId).classList.remove('hidden');
 if (btn) { btn.classList.add('active'); btn.style.backgroundColor = '#4F46E5'; btn.style.color = '#FFFFFF'; }
-const settingsTab = ['tab-settings', 'tab-appearance', 'tab-about', 'tab-news'].indexOf(tabId) !== -1;
+const settingsTab = ['tab-settings', 'tab-appearance', 'tab-about', 'tab-testimonials', 'tab-news'].indexOf(tabId) !== -1;
 const settingsToggle = document.getElementById('nav-settings-toggle');
 if (settingsToggle) settingsToggle.classList.toggle('is-current', settingsTab);
 if (settingsTab) toggleAdminSettingsMenu(true);
@@ -7933,6 +7981,7 @@ if (window.SuperGizi) window.SuperGizi.init();
 if (tabId === 'tab-news') { loadAdminAnnouncements(); loadAdminMedia(); }
 if (tabId === 'tab-settings') loadAdminSiteSettings();
 if (tabId === 'tab-about') loadAdminAboutData();
+if (tabId === 'tab-testimonials') loadAdminTestimonials();
 if (tabId === 'tab-content') loadAdminSiteContent();
 if (tabId === 'tab-registrations') loadVolunteerRegistrationRequests();
 if (tabId === 'tab-organization-requests') loadOrganizationRequests();
@@ -13692,7 +13741,7 @@ function updateClock() { const now = new Date(); const options = { weekday: 'lon
 setInterval(updateClock, 1000);
 function saveHaccpCheck() { haccpChecks = { cold: document.getElementById('haccpCold').checked, organo: document.getElementById('haccpOrgano').checked, sanitasi: document.getElementById('haccpSanitasi').checked, label: document.getElementById('haccpLabel').checked }; saveAppDataToCloud(); }
 function initApp() { initializePasswordVisibilityToggles(); loadAppDataFromCloud(); initializeInvitePasswordSetup(); applySiteSettings(currentSiteSettings); checkPortalAuth(); updateClock(); loadTheme(); loadAdminAppearance(); let savedTheme = null; let legacyLightTheme = false; try { savedTheme = localStorage.getItem('spas1m_custom_theme'); legacyLightTheme = localStorage.getItem('spas1m_theme') === 'light'; } catch(e){} if (['emerald', 'ocean', 'royal', 'light'].indexOf(savedTheme) !== -1) changeCustomTheme(savedTheme); else if (legacyLightTheme && !savedTheme) changeCustomTheme('light'); loadPublicSiteSettings(); loadPublicSiteContent(); loadPublicAnnouncements(); loadPublicMedia(); renderDayTabs(); renderRecipeView(); renderBudgetTable(); renderAkgPosters(); }
-if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initApp); } else { initApp(); }
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initApp); } else { setTimeout(initApp, 0); }
 })();
 function formatAnnouncementText(value) {
 let text = String(value == null ? '' : value);
@@ -13753,7 +13802,7 @@ renderNewsArchiveList(document.getElementById('mediaArchiveList'), publicMediaDa
 }
 function bukaInfoTerbaru() {
 document.body.classList.remove('home-screen-active');
-['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-sponsor', 'view-announcement-detail', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
+['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-testimonials', 'view-sponsor', 'view-announcement-detail', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
 const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
@@ -13761,7 +13810,19 @@ document.getElementById('view-news-archive').classList.remove('hidden');
 renderNewsArchive();
 window.scrollTo(0, 0);
 }
-if (window.location.hash === '#info-terbaru') bukaInfoTerbaru();
+function bukaTestimoni() {
+document.body.classList.remove('home-screen-active');
+['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-sponsor', 'view-announcement-detail', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
+const view = document.getElementById(id);
+if (view) view.classList.add('hidden');
+});
+document.getElementById('view-testimonials').classList.remove('hidden');
+renderPublicTestimonials(currentSiteContent.testimonials);
+if (window.location.hash !== '#testimoni') history.replaceState(null, document.title, window.location.pathname + window.location.search + '#testimoni');
+window.scrollTo(0, 0);
+}
+if (window.location.hash === '#testimoni') setTimeout(bukaTestimoni, 0);
+else if (window.location.hash === '#info-terbaru') bukaInfoTerbaru();
 function formatAnnouncementDate(value) {
 const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
 if (!match) return String(value || 'Tanggal tidak dicantumkan');
@@ -14286,6 +14347,9 @@ beneficiariesTitle: 'Rincian Penerima Manfaat',
 beneficiariesNote: 'Jumlah per sekolah dan Posyandu hanya ditampilkan setelah diisi dan diverifikasi oleh admin.',
 teamTitle: 'Manajemen SPPG Sungai Pasir 1 Meral',
 teamNote: 'Nama dan foto personel hanya ditampilkan jika admin telah menyatakan memperoleh persetujuan publikasi.',
+testimonialsTitle: 'Cerita dan Testimoni',
+testimonialsDescription: 'Pengalaman dari tim yang menggunakan SPAS1.',
+testimonials: [],
 projectTitle: 'SPAS1 Version 2.2.2 Hybrid',
 projectSummary: 'SPAS1 Hybrid adalah jalur pengembangan terpisah dari SPAS1 v2, dengan frontend Cloudflare Pages serta Supabase untuk autentikasi dan data operasional.',
 projectUpdateTitle: 'Pembaruan Versi 2.2.2 Hybrid',
@@ -14387,8 +14451,181 @@ console.error('Gagal memuat konten publik:', res);
 return;
 }
 applySiteContent(res.data);
+renderPublicTestimonials(currentSiteContent.testimonials);
 }, function(error) {
 console.error('Gagal memuat konten publik:', error);
+});
+}
+let adminTestimonials = [];
+let adminTestimonialsLoaded = false;
+let adminTestimonialsLoading = false;
+function renderPublicTestimonials(items) {
+const container = document.getElementById('publicTestimonialsList');
+if (!container) return;
+container.replaceChildren();
+const visibleItems = Array.isArray(items) ? items.filter(function(item) {
+return item && item.published === true && String(item.name || '').trim() && String(item.quote || '').trim();
+}) : [];
+if (!visibleItems.length) {
+const empty = document.createElement('div');
+empty.className = 'about-card p-5 text-sm text-slate-300';
+empty.textContent = 'Belum ada testimoni yang diterbitkan.';
+container.appendChild(empty);
+return;
+}
+visibleItems.forEach(function(item) {
+const card = document.createElement('article');
+card.className = 'testimonial-card';
+const quote = document.createElement('blockquote');
+quote.className = 'testimonial-quote';
+quote.textContent = '“' + String(item.quote).trim() + '”';
+const author = document.createElement('strong');
+author.className = 'testimonial-author';
+author.textContent = String(item.name).trim();
+card.append(quote, author);
+if (String(item.context || '').trim()) {
+const context = document.createElement('p');
+context.className = 'testimonial-context';
+context.textContent = String(item.context).trim();
+card.appendChild(context);
+}
+container.appendChild(card);
+});
+}
+function showAdminTestimonialsMessage(message, state) {
+const element = document.getElementById('adminTestimonialsMessage');
+if (!element) return;
+element.className = state === 'error'
+? 'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900'
+: state === 'loading'
+? 'rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-800'
+: 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800';
+element.textContent = message;
+}
+function loadAdminTestimonials(forceReload) {
+if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) return;
+if (adminTestimonialsLoaded && !forceReload) return;
+if (adminTestimonialsLoading) return;
+adminTestimonialsLoading = true;
+document.getElementById('adminTestimonialsSave').disabled = true;
+showAdminTestimonialsMessage('Memuat testimoni...', 'loading');
+callSupabaseAction('fetchAdminSiteContent', {}, function(res) {
+adminTestimonialsLoading = false;
+if (!res || res.status !== 'success' || !res.data || typeof res.data !== 'object') {
+showAdminTestimonialsMessage('Testimoni gagal dimuat: ' + String(res && res.message || 'respons server tidak valid.'), 'error');
+return;
+}
+applySiteContent(res.data);
+adminTestimonials = Array.isArray(currentSiteContent.testimonials) ? currentSiteContent.testimonials.map(function(item, index) {
+return {
+id: String(item && item.id || 'testimonial-' + index),
+name: String(item && item.name || ''),
+context: String(item && item.context || ''),
+quote: String(item && item.quote || ''),
+published: item && item.published === true
+};
+}) : [];
+adminTestimonialsLoaded = true;
+renderAdminTestimonials();
+document.getElementById('adminTestimonialsSave').disabled = false;
+showAdminTestimonialsMessage('Perubahan belum disimpan. Testimoni tampil ke publik hanya jika persetujuan publikasi dicentang.', 'success');
+}, function(error) {
+adminTestimonialsLoading = false;
+showAdminTestimonialsMessage('Testimoni gagal dimuat: ' + error.message, 'error');
+});
+}
+function renderAdminTestimonials() {
+const container = document.getElementById('adminTestimonialsList');
+if (!container) return;
+container.replaceChildren();
+if (!adminTestimonials.length) {
+const empty = document.createElement('p');
+empty.className = 'light-card rounded-xl p-4 text-xs text-gray-500';
+empty.textContent = 'Belum ada testimoni. Gunakan Tambah Testimoni untuk membuat entri.';
+container.appendChild(empty);
+return;
+}
+adminTestimonials.forEach(function(item, index) {
+const card = document.createElement('article');
+card.className = 'light-card grid gap-3 rounded-xl p-4 sm:grid-cols-2';
+card.dataset.testimonialId = item.id || 'testimonial-' + index;
+card.innerHTML = '<label class="admin-about-label">Nama yang ditampilkan<input data-testimonial-field="name" type="text" maxlength="120" autocomplete="off"></label>' +
+'<label class="admin-about-label">Peran / organisasi (opsional)<input data-testimonial-field="context" type="text" maxlength="160" autocomplete="off"></label>' +
+'<label class="admin-about-label sm:col-span-2">Kutipan testimoni<textarea data-testimonial-field="quote" maxlength="800" rows="4"></textarea></label>' +
+'<label class="admin-about-consent sm:col-span-2"><input data-testimonial-field="published" type="checkbox"> Saya sudah mendapat izin untuk memublikasikan nama dan kutipan ini.</label>' +
+'<div class="sm:col-span-2 flex items-center justify-between gap-2"><span class="text-[11px] text-gray-500" data-testimonial-status></span><button type="button" class="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700" data-testimonial-remove>Hapus</button></div>';
+card.querySelector('[data-testimonial-field="name"]').value = item.name;
+card.querySelector('[data-testimonial-field="context"]').value = item.context;
+card.querySelector('[data-testimonial-field="quote"]').value = item.quote;
+card.querySelector('[data-testimonial-field="published"]').checked = item.published;
+card.querySelector('[data-testimonial-status]').textContent = item.published ? 'Diterbitkan' : 'Belum diterbitkan';
+card.querySelector('[data-testimonial-field="published"]').addEventListener('change', function(event) {
+card.querySelector('[data-testimonial-status]').textContent = event.currentTarget.checked ? 'Akan diterbitkan setelah disimpan' : 'Belum diterbitkan';
+});
+card.querySelector('[data-testimonial-remove]').addEventListener('click', function() {
+adminTestimonials = collectAdminTestimonials().filter(function(entry) { return entry.id !== card.dataset.testimonialId; });
+renderAdminTestimonials();
+});
+container.appendChild(card);
+});
+}
+function collectAdminTestimonials() {
+return Array.from(document.querySelectorAll('#adminTestimonialsList [data-testimonial-id]')).map(function(card) {
+return {
+id: card.dataset.testimonialId,
+name: card.querySelector('[data-testimonial-field="name"]').value.trim(),
+context: card.querySelector('[data-testimonial-field="context"]').value.trim(),
+quote: card.querySelector('[data-testimonial-field="quote"]').value.trim(),
+published: card.querySelector('[data-testimonial-field="published"]').checked
+};
+});
+}
+function addAdminTestimonial() {
+if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN || !adminTestimonialsLoaded) return;
+adminTestimonials = collectAdminTestimonials();
+if (adminTestimonials.length >= 40) {
+showAdminTestimonialsMessage('Maksimal 40 testimoni. Hapus entri yang tidak lagi diperlukan sebelum menambah data.', 'error');
+return;
+}
+adminTestimonials.push({ id: 'testimonial-' + Date.now() + '-' + Math.floor(Math.random() * 1000000), name: '', context: '', quote: '', published: false });
+renderAdminTestimonials();
+}
+function saveAdminTestimonials() {
+if (window.SPAS1_AUTH_ROLE !== 'admin' || !window.SPAS1_AUTH_TOKEN) {
+showAdminTestimonialsMessage('Sesi admin tidak valid. Silakan login kembali.', 'error');
+return;
+}
+const button = document.getElementById('adminTestimonialsSave');
+if (button.disabled || !adminTestimonialsLoaded) return;
+const testimonials = collectAdminTestimonials().filter(function(item) {
+return item.name || item.context || item.quote || item.published;
+});
+if (testimonials.some(function(item) { return !item.name || !item.quote; })) {
+showAdminTestimonialsMessage('Lengkapi nama dan kutipan pada setiap testimoni yang diisi.', 'error');
+return;
+}
+if (testimonials.some(function(item) { return item.published && (!item.name || !item.quote); })) {
+showAdminTestimonialsMessage('Testimoni yang diterbitkan wajib memiliki nama dan kutipan.', 'error');
+return;
+}
+const publishedTestimonials = testimonials.filter(function(item) { return item.published; });
+const payload = Object.assign({}, currentSiteContent, { testimonials: publishedTestimonials });
+button.disabled = true;
+showAdminTestimonialsMessage('Menyimpan testimoni...', 'loading');
+callSupabaseAction('saveSiteContent', payload, function(res) {
+button.disabled = false;
+if (!res || res.status !== 'success') {
+showAdminTestimonialsMessage('Gagal menyimpan: ' + String(res && res.message || 'respons server tidak valid.'), 'error');
+return;
+}
+adminTestimonials = publishedTestimonials;
+applySiteContent(payload);
+renderAdminTestimonials();
+renderPublicTestimonials(publishedTestimonials);
+showAdminTestimonialsMessage((res.message || 'Testimoni berhasil disimpan.') + ' Testimoni yang tidak dicentang dihapus dari daftar.', 'success');
+}, function(error) {
+button.disabled = false;
+showAdminTestimonialsMessage('Gagal menyimpan testimoni: ' + error.message, 'error');
 });
 }
 function showAdminAboutMessage(text, isError) {

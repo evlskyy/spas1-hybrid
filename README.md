@@ -37,6 +37,7 @@ SPAS1 menyatukan alur menu dan gizi, stok logistik, absensi relawan, persiapan, 
 - Pengelolaan logistik dapur dan stok.
 - Modul persiapan, distribusi, anggaran, HACCP, serta poster AKG.
 - Pengelolaan konten publik dan media situs.
+- Halaman Testimoni publik yang dikelola SUPER ADMIN; hanya testimoni dengan persetujuan publikasi yang disimpan dan ditampilkan.
 - Tutorial penggunaan yang diperbarui untuk layar ponsel, tampilan modul yang diselaraskan, serta halaman pemeliharaan.
 - SUPER ADMIN dapat mengubah tampilan seluruh aplikasi melalui **Pengaturan → Tampilan & Font**. Selain SPAS1 bawaan, tersedia Candy Modern, Classic Linux, Classic Windows, Retro Browser, Liquid Glass, Material You, Terminal, Hand-drawn, Y2K Chrome, Bauhaus, Pixel Art, Aurora Gradient, dan Manga. Pilihan dapat dipratinjau lalu disimpan dengan tombol **Terapkan**. Mode terang/gelap dapat ditoggle terpisah; preferensi disimpan lokal di browser dan tidak mengubah tampilan pengguna lain.
 - Mode tema tidak diterapkan ke hasil cetak: halaman cetak menggunakan kertas putih, teks standar, dan kartu About Skyy tidak ikut tercetak dari SUPER ADMIN.
