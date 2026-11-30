@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Dukung pengembangan SPAS1 Hybrid melalui Support Sky.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://spas1.my.id/support-sky/">
+  <title>Support Sky · Dukung SPAS1 Hybrid</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #080f1c;
+      color: #e8eef8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(38, 123, 164, .25), transparent 42rem),
+        linear-gradient(160deg, #0d1728, #080f1c 65%);
+    }
+    a { color: inherit; }
+    .page { width: min(100% - 32px, 600px); margin: 0 auto; padding: 28px 0 36px; }
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; color: #b7c8dd; font-size: 13px; font-weight: 750; letter-spacing: .04em; }
+    .topbar img { width: 34px; height: 34px; object-fit: contain; }
+    .card { position: relative; overflow: hidden; border: 1px solid rgba(148, 163, 184, .22); border-radius: 24px; background: rgba(15, 25, 42, .94); box-shadow: 0 24px 80px rgba(0, 0, 0, .35); }
+    .close-button { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid rgba(34, 211, 238, .7); border-radius: 50%; background: #020617; color: #22d3ee; font-size: 23px; line-height: 1; text-decoration: none; box-shadow: 0 0 14px rgba(34, 211, 238, .32); transition: transform .2s ease, background-color .2s ease, color .2s ease; }
+    .close-button:hover, .close-button:focus-visible { transform: rotate(90deg); background: #22d3ee; color: #020617; outline: none; }
+    .profile-cover { position: relative; height: 158px; overflow: hidden; background: radial-gradient(ellipse at 75% 25%, rgba(34, 211, 238, .32), transparent 30%), radial-gradient(ellipse at 28% 100%, rgba(37, 99, 235, .42), transparent 48%), linear-gradient(120deg, #10243b, #0d3548 54%, #14223a); }
+    .profile-cover::after { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 28px 28px; content: ""; mask-image: linear-gradient(90deg, transparent, #000); }
+    .profile { padding: 0 28px 24px; }
+    .profile-avatar-frame { position: relative; z-index: 1; display: grid; width: 90px; height: 90px; place-items: center; margin-top: -45px; margin-bottom: 12px; border: 4px solid #0f192a; border-radius: 25px; background: #0f192a; box-shadow: 0 8px 22px rgba(0, 0, 0, .28); }
+    .profile-avatar { width: 74px; height: 74px; border-radius: 18px; object-fit: cover; }
+    .profile-identity h1 { margin: 0; color: #f8fafc; font-size: clamp(24px, 5vw, 30px); line-height: 1.12; letter-spacing: -.035em; }
+    .profile-handle { margin: 5px 0 0; color: #8798ae; font-size: 13px; }
+    .intro { max-width: 500px; margin: 15px 0 0; color: #aab9cc; font-size: 14px; line-height: 1.7; }
+    .support-details { border-top: 1px solid rgba(148, 163, 184, .16); }
+    .support-details > summary { list-style: none; }
+    .support-details > summary::-webkit-details-marker { display: none; }
+    .form { display: grid; gap: 17px; padding: 22px 28px 28px; }
+    .form-heading h2 { margin: 0; color: #f8fafc; font-size: 19px; }
+    .form-heading p { margin: 5px 0 0; color: #8798ae; font-size: 12px; line-height: 1.5; }
+    .field { display: grid; gap: 7px; color: #dce6f3; font-size: 13px; font-weight: 720; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid #33445d;
+      border-radius: 12px;
+      outline: none;
+      background: #0a1322;
+      color: #f8fafc;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 450;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    input { min-height: 48px; padding: 0 13px; }
+    textarea { min-height: 96px; padding: 12px 13px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .15); }
+    input::placeholder, textarea::placeholder { color: #718198; }
+    .amount-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid #33445d;
+      border-radius: 999px;
+      background: #101f33;
+      color: #dbeafe;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .preset:hover, .preset[aria-pressed="true"] { border-color: #38bdf8; background: #12304a; color: #e0f2fe; }
+    .hint { margin: 0; color: #8798ae; font-size: 11px; font-weight: 450; line-height: 1.55; }
+    .methods { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+    .method { padding: 6px 10px; border: 1px solid #34455d; border-radius: 999px; color: #cbd5e1; font-size: 11px; font-weight: 700; }
+    .support-cta { display: flex; min-height: 66px; align-items: center; gap: 12px; margin-top: 19px; padding: 12px 16px; border-radius: 13px; background: linear-gradient(105deg, #e11d48, #be123c); color: #fff; text-align: left; cursor: pointer; box-shadow: 0 7px 0 #881337, 0 12px 25px rgba(225, 29, 72, .2); transition: filter .16s ease, transform .16s ease; }
+    .support-cta:hover, .support-cta:focus-visible { filter: brightness(1.08); transform: translateY(-1px); outline: 2px solid #fda4af; outline-offset: 3px; }
+    .support-cta-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: rgba(15, 23, 42, .2); font-size: 18px; }
+    .support-cta-copy { display: grid; gap: 3px; flex: 1; }
+    .support-cta-copy strong { font-size: 14px; }
+    .support-cta-copy small { color: rgba(255, 255, 255, .86); font-size: 11px; }
+    .support-cta-arrow { font-size: 20px; }
+    .support-details[open] .support-cta-arrow { transform: rotate(90deg); }
+    .support-details[open] .form { animation: supportFormReveal .24s ease-out; }
+    @keyframes supportFormReveal { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .captcha { min-height: 66px; overflow: hidden; }
+    .submit {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(110deg, #e11d48, #be123c);
+      color: white;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(225, 29, 72, .22);
+    }
+    .submit:hover:not(:disabled) { filter: brightness(1.09); }
+    .submit:disabled { cursor: wait; opacity: .65; }
+    .message { min-height: 20px; margin: 0; color: #fca5a5; font-size: 12px; line-height: 1.55; }
+    .privacy { margin: -5px 0 0; color: #8798ae; font-size: 11px; line-height: 1.6; text-align: center; }
+    .result { display: none; padding: 0 28px 28px; text-align: center; }
+    .result.show { display: block; }
+    .result-icon { display: grid; width: 54px; height: 54px; place-items: center; margin: 0 auto 12px; border: 1px solid #28556a; border-radius: 17px; background: #102a3a; color: #7dd3fc; font-size: 24px; }
+    .result h2 { margin: 0; color: #f8fafc; font-size: 21px; }
+    .result p { margin: 9px auto 16px; color: #aab9cc; font-size: 13px; line-height: 1.65; }
+    .result button { min-height: 42px; padding: 0 16px; border: 1px solid #45617c; border-radius: 11px; background: #13253a; color: #e0f2fe; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .back { display: inline-flex; align-items: center; gap: 7px; margin-top: 19px; color: #91a4bc; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .back:hover { color: #e0f2fe; }
+    .footer { margin-top: 21px; color: #63748a; font-size: 10px; line-height: 1.6; text-align: center; }
+    .hp { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) {
+      .page { width: min(100% - 20px, 600px); padding-top: 17px; }
+      .topbar { margin-bottom: 14px; }
+      .profile { padding: 0 19px 21px; }
+      .form, .result { padding-right: 19px; padding-left: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } .support-details[open] .form { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <img src="../assets/spas1-mark.png" alt="">
+      <span>SPAS1 HYBRID</span>
+    </header>
+    <main class="card">
+      <a class="close-button" href="/" aria-label="Tutup halaman Support Sky" title="Kembali ke SPAS1">×</a>
+      <div class="profile-cover" aria-hidden="true"></div>
+      <section class="profile" id="profile">
+        <div class="profile-avatar-frame"><img class="profile-avatar" src="../assets/skyyabout.jpeg" alt="Foto profil Sky"></div>
+        <div class="profile-identity">
+          <h1>Support Sky</h1>
+          <p class="profile-handle">@evlskyy</p>
+        </div>
+        <p class="intro">Platform operasional MBG multi-SPPG yang saya bangun ini terus dirawat dan dikembangkan agar semakin bermanfaat untuk berjalannya operasional setiap dapur.</p>
+        <div class="methods" aria-label="Metode pembayaran yang dapat tersedia">
+          <span class="method">Transfer Bank / VA</span>
+          <span class="method">DANA</span>
+          <span class="method">QRIS</span>
+        </div>
+        <p class="hint">Metode yang benar-benar tersedia bergantung pada aktivasi akun merchant.</p>
+      </section>
+      <details id="supportDetails" class="support-details">
+        <summary id="supportToggle" class="support-cta" aria-controls="supportForm" aria-expanded="false">
+          <span class="support-cta-icon" aria-hidden="true">♥</span>
+          <span class="support-cta-copy"><strong>Dukung pengembangan SPAS1</strong><small>Mulai Rp20.000 · Pilih metode pembayaran</small></span>
+          <span class="support-cta-arrow" aria-hidden="true">→</span>
+        </summary>
+        <form id="supportForm" class="form">
+          <div class="form-heading"><h2>Kirim dukungan</h2><p>Isi nama dan nominal, lalu lanjutkan ke pembayaran aman.</p></div>
+          <label class="field" for="supportName">Nama pengirim
+            <input id="supportName" name="name" type="text" minlength="1" maxlength="120" autocomplete="name" required placeholder="Nama yang ingin dicantumkan">
+          </label>
+          <label class="field" for="supportMessage">Pesan dukungan
+            <textarea id="supportMessage" name="message" maxlength="500" placeholder="Tulis pesan singkat (opsional)"></textarea>
+            <span class="hint">Pesan hanya untuk catatan dukungan dan tidak otomatis dipublikasikan.</span>
+          </label>
+          <div class="field">
+            <span>Nominal dukungan</span>
+            <div class="amount-presets" aria-label="Pilihan nominal">
+              <button class="preset" type="button" data-amount="20000" aria-pressed="true">Rp20.000</button>
+              <button class="preset" type="button" data-amount="50000" aria-pressed="false">Rp50.000</button>
+              <button class="preset" type="button" data-amount="100000" aria-pressed="false">Rp100.000</button>
+            </div>
+            <input id="supportAmount" name="amount" type="number" min="20000" step="1" inputmode="numeric" required value="20000" aria-describedby="amountHint">
+            <p id="amountHint" class="hint">Minimal Rp20.000. Batas maksimum mengikuti metode pembayaran dan ketentuan gateway.</p>
+          </div>
+          <label class="hp" aria-hidden="true" tabindex="-1">Jangan isi kolom ini
+            <input id="supportWebsite" name="website" type="text" autocomplete="off" tabindex="-1">
+          </label>
+          <div id="supportTurnstile" class="captcha" aria-label="Verifikasi keamanan Cloudflare"></div>
+          <p id="supportFormMessage" class="message" role="status" aria-live="polite"></p>
+          <button id="supportSubmit" class="submit" type="submit" disabled>
+            <span>Pilih metode pembayaran</span><span aria-hidden="true">→</span>
+          </button>
+          <p class="privacy">Pembayaran diproses dengan aman melalui Midtrans. Biaya transaksi dan metode yang tersedia mengikuti ketentuan penyedia pembayaran.</p>
+        </form>
+      </details>
+      <section id="supportResult" class="result" aria-live="polite">
+        <div id="supportResultIcon" class="result-icon" aria-hidden="true">♥</div>
+        <h2 id="supportResultTitle">Memeriksa pembayaran</h2>
+        <p id="supportResultText">Status pembayaran sedang diperiksa. Jika Anda baru saja membayar, tunggu sebentar lalu periksa kembali.</p>
+        <button id="supportCheckStatus" type="button">Periksa status pembayaran</button>
+      </section>
+    </main>
+    <a class="back" href="/">← Kembali ke SPAS1 Hybrid</a>
+    <p class="footer">Support Sky adalah halaman dukungan pengembangan SPAS1, bukan donasi amal yang dapat diklaim sebagai pengurang pajak.</p>
+  </div>
+  <script>
+    window.onSupportSkyTurnstileLoad = function() {
+      const container = document.getElementById('supportTurnstile');
+      const submit = document.getElementById('supportSubmit');
+      if (!window.turnstile || !container) return;
+      window.supportSkyTurnstileId = window.turnstile.render(container, {
+        sitekey: '0x4AAAAAAF3sAYF7x9jLCvP4',
+        callback: function() {
+          submit.disabled = false;
+          document.getElementById('supportFormMessage').textContent = '';
+        },
+        'expired-callback': function() {
+          submit.disabled = true;
+          document.getElementById('supportFormMessage').textContent = 'Verifikasi kedaluwarsa. Selesaikan verifikasi kembali.';
+        },
+        'error-callback': function() {
+          submit.disabled = true;
+          document.getElementById('supportFormMessage').textContent = 'Verifikasi keamanan tidak dapat dimuat. Muat ulang halaman.';
+        }
+      });
+    };
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onSupportSkyTurnstileLoad&amp;render=explicit" async defer></script>
+  <script>
+    (function() {
+      const supabaseUrl = 'https://kgmmbjcpztioelowwdra.supabase.co';
+      const supabaseAnonKey = 'sb_publishable_Cs2hp-afSUSdalvJbH6PAw_wtTvMSnh';
+      const form = document.getElementById('supportForm');
+      const supportDetails = document.getElementById('supportDetails');
+      const supportToggle = document.getElementById('supportToggle');
+      const amountInput = document.getElementById('supportAmount');
+      const submitButton = document.getElementById('supportSubmit');
+      const formMessage = document.getElementById('supportFormMessage');
+      const result = document.getElementById('supportResult');
+      const resultTitle = document.getElementById('supportResultTitle');
+      const resultText = document.getElementById('supportResultText');
+      const checkButton = document.getElementById('supportCheckStatus');
+      const orderId = new URLSearchParams(window.location.search).get('order_id') || '';
+      let checkingStatus = false;
+
+      supportDetails.addEventListener('toggle', function() {
+        supportToggle.setAttribute('aria-expanded', String(supportDetails.open));
+        if (supportDetails.open) {
+          window.setTimeout(function() {
+            form.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+              block: 'start'
+            });
+          }, 80);
+        }
+      });
+
+      async function callSupportFunction(payload) {
+        const response = await fetch(supabaseUrl + '/functions/v1/support-sky', {
+          method: 'POST',
+          headers: {
+            'apikey': supabaseAnonKey,
+            'Authorization': 'Bearer ' + supabaseAnonKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+        let body;
+        try {
+          body = await response.json();
+        } catch {
+          throw new Error('Respons layanan pembayaran tidak valid. Coba muat ulang halaman.');
+        }
+        if (!response.ok) throw new Error(body && body.error ? body.error : 'Permintaan pembayaran gagal.');
+        return body;
+      }
+
+      document.querySelectorAll('[data-amount]').forEach(function(button) {
+        button.addEventListener('click', function() {
+          amountInput.value = button.dataset.amount;
+          document.querySelectorAll('[data-amount]').forEach(function(option) {
+            option.setAttribute('aria-pressed', String(option === button));
+          });
+        });
+      });
+
+      form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const turnstileToken = window.turnstile && window.supportSkyTurnstileId !== undefined
+          ? window.turnstile.getResponse(window.supportSkyTurnstileId)
+          : '';
+        if (!turnstileToken) {
+          formMessage.textContent = 'Selesaikan verifikasi keamanan terlebih dahulu.';
+          return;
+        }
+        submitButton.disabled = true;
+        submitButton.querySelector('span').textContent = 'Menyiapkan pembayaran...';
+        formMessage.textContent = '';
+        try {
+          const response = await callSupportFunction({
+            action: 'create',
+            name: document.getElementById('supportName').value,
+            message: document.getElementById('supportMessage').value,
+            amount: Number(amountInput.value),
+            website: document.getElementById('supportWebsite').value,
+            turnstileToken: turnstileToken
+          });
+          if (!response.redirectUrl) throw new Error('Tautan pembayaran tidak diterima. Coba lagi nanti.');
+          window.location.assign(response.redirectUrl);
+        } catch (error) {
+          formMessage.textContent = error instanceof Error ? error.message : 'Pembayaran gagal disiapkan.';
+          if (window.turnstile && window.supportSkyTurnstileId !== undefined) {
+            window.turnstile.reset(window.supportSkyTurnstileId);
+          }
+          submitButton.disabled = true;
+          submitButton.querySelector('span').textContent = 'Pilih metode pembayaran';
+        }
+      });
+
+      async function checkStatus() {
+        if (!orderId || checkingStatus) return;
+        checkingStatus = true;
+        checkButton.disabled = true;
+        checkButton.textContent = 'Memeriksa...';
+        try {
+          const response = await callSupportFunction({ action: 'status', orderId: orderId });
+          if (response.status === 'paid') {
+            resultTitle.textContent = 'Terima kasih atas dukunganmu!';
+            resultText.textContent = 'Pembayaran telah terverifikasi. Dukunganmu membantu pengembangan SPAS1 Hybrid.';
+            document.getElementById('supportResultIcon').textContent = '✓';
+            checkButton.hidden = true;
+          } else if (response.status === 'failed' || response.status === 'expired') {
+            resultTitle.textContent = 'Pembayaran belum berhasil';
+            resultText.textContent = 'Transaksi tidak selesai atau kedaluwarsa. Kamu dapat kembali dan mencoba lagi.';
+            document.getElementById('supportResultIcon').textContent = '!';
+            checkButton.hidden = true;
+          } else {
+            resultTitle.textContent = 'Menunggu konfirmasi pembayaran';
+            resultText.textContent = 'Gateway belum mengonfirmasi pembayaran. Tunggu sebentar lalu periksa kembali.';
+          }
+        } catch (error) {
+          resultTitle.textContent = 'Status belum dapat diperiksa';
+          resultText.textContent = error instanceof Error ? error.message : 'Coba periksa kembali beberapa saat lagi.';
+        } finally {
+          checkingStatus = false;
+          checkButton.disabled = false;
+          checkButton.textContent = 'Periksa status pembayaran';
+        }
+      }
+
+      checkButton.addEventListener('click', checkStatus);
+      if (orderId) {
+        form.hidden = true;
+        result.classList.add('show');
+        checkStatus();
+      }
+    })();
+  </script>
+</body>
+</html>

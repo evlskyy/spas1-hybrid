@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.sppg-testimonials]
 verify_jwt = false
+
+[functions.support-sky]
+verify_jwt = false
