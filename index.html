@@ -3476,6 +3476,12 @@ backdrop-filter: none !important;
 }
 body[class*="ui-theme-"] #view-home .home-footer-layout :is(
   #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+) {
+border-radius: var(--appearance-card-radius) !important;
+border-style: var(--appearance-card-border-style) !important;
+}
+body[class*="ui-theme-"] #view-home .home-footer-layout :is(
+  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ):is(:hover,:focus-visible) {
 background: var(--appearance-muted) !important;
 border-color: var(--appearance-accent) !important;

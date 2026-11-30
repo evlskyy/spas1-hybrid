@@ -202,6 +202,8 @@ test('Gaya antarmuka offers all nine presets for the whole application', functio
   }
   assert.match(html, /body\[class\*="ui-theme-"\][\s\S]*#modul-absensi,#modul-menu,#modul-stok/);
   assert.match(html, /body\[class\*="ui-theme-"\][\s\S]*#view-home,#view-news-archive/);
+  assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
+  assert.match(deployHtml, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
   assert.doesNotMatch(html, /adminUiStyleSelect|tab-ui-style|data-ui-style/);
   assert.match(deployHtml, /id="tab-appearance"/);
   assert.match(deployHtml, /id="adminAppearanceTheme"/);
