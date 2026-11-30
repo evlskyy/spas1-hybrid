@@ -204,40 +204,49 @@
     }
 
     async function requestAssistant(question, context) {
-      const response = await root.fetch(
-        new URL("/api/assistant-sky", root.location.href).toString(),
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ question: question, context: context })
-        }
-      );
-      let result;
+      const controller = new root.AbortController();
+      const timeout = root.setTimeout(function () { controller.abort(); }, 25000);
       try {
-        result = await response.json();
-      } catch {
-        throw new Error("Respons Assistant Sky tidak dapat dibaca.");
+        const response = await root.fetch(
+          new URL("/api/assistant-sky", root.location.href).toString(),
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ question: question, context: context }),
+            signal: controller.signal
+          }
+        );
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("Respons Assistant Sky tidak dapat dibaca.");
+        }
+        if (!response.ok) {
+          throw new Error(typeof result.error === "string" ? result.error : "Layanan AI sedang tidak tersedia.");
+        }
+        if (!result || typeof result.answer !== "string" || !result.answer.trim()) {
+          throw new Error("Assistant Sky tidak menghasilkan jawaban.");
+        }
+        return result.answer.trim();
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          throw new Error("Permintaan AI melewati batas 25 detik. Coba lagi sebentar lagi.");
+        }
+        throw error;
+      } finally {
+        root.clearTimeout(timeout);
       }
-      if (!response.ok) {
-        throw new Error(typeof result.error === "string" ? result.error : "Layanan AI sedang tidak tersedia.");
-      }
-      if (!result || typeof result.answer !== "string" || !result.answer.trim()) {
-        throw new Error("Assistant Sky tidak menghasilkan jawaban.");
-      }
-      return result.answer.trim();
     }
 
     async function handleQuestion(question) {
       const localAnswer = answerFromEntries(question, entries);
-      const context = getRelevantContext(question, entries);
-      if (!context) {
-        appendMessage(localAnswer.text, "bot");
-        return;
-      }
+      const context = getRelevantContext(question, entries) ||
+        "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini.";
 
-      const status = appendMessage("Sedang menyusun jawaban dari panduan SPAS1...", "status");
+      const status = appendMessage("Sedang meminta bantuan AI dari panduan SPAS1...", "status");
       if (sendButton) sendButton.disabled = true;
       try {
         const answer = await requestAssistant(question, context);

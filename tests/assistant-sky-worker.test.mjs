@@ -37,8 +37,33 @@ test("Pages Function uses the bounded Workers AI model and returns its answer", 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { answer: "Buka modul Stok." });
   assert.equal(model, "@cf/zai-org/glm-4.7-flash");
-  assert.equal(options.max_completion_tokens, 400);
+  assert.equal(options.max_completion_tokens, 256);
   assert.equal(options.messages[0].role, "system");
+});
+
+test("Pages Function can generate the Assistant Sky identity response without a matching guide snippet", async () => {
+  let invoked = false;
+  const response = await onRequest({
+    request: createRequest({
+      question: "Kamu siapa?",
+      context: "Tidak ditemukan kutipan panduan publik yang cocok dengan pertanyaan ini."
+    }),
+    env: {
+      AI: {
+        async run(modelName, modelOptions) {
+          invoked = true;
+          assert.match(modelOptions.messages[0].content, /Assistant Sky/);
+          return { choices: [{ message: { content: "Saya Assistant Sky, asisten AI untuk panduan publik SPAS1." } }] };
+        }
+      }
+    }
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(invoked, true);
+  assert.deepEqual(await response.json(), {
+    answer: "Saya Assistant Sky, asisten AI untuk panduan publik SPAS1."
+  });
 });
 
 test("Pages Function rejects credentials before sending anything to Workers AI", async () => {
