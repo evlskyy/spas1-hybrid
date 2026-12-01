@@ -148,6 +148,25 @@ test("source and published homepage both expose generative Assistant Sky and Wha
   }
 });
 
+test("Assistant Sky uses a full-screen panel on mobile in source and published homepages", () => {
+  for (const file of ["index.html", "dist/index.html"]) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    const assistantStylesStart = html.indexOf("/* Assistant Sky");
+    const mobileRuleStart = html.indexOf("@media (max-width: 768px) {", assistantStylesStart);
+    const panelStart = html.indexOf(".assistant-sky-panel {", mobileRuleStart);
+    const panelEnd = html.indexOf("}", panelStart);
+    const panelStyles = html.slice(panelStart, panelEnd);
+
+    assert.notEqual(assistantStylesStart, -1, file);
+    assert.notEqual(mobileRuleStart, -1, file);
+    assert.match(panelStyles, /top:\s*0;/, file);
+    assert.match(panelStyles, /right:\s*0;/, file);
+    assert.match(panelStyles, /bottom:\s*0;/, file);
+    assert.match(panelStyles, /left:\s*0;/, file);
+    assert.match(panelStyles, /z-index:\s*99999;/, file);
+  }
+});
+
 test("Cloudflare Pages Function uses Workers AI without provider secrets or Supabase rate-limit storage", () => {
   const functionSource = fs.readFileSync(path.join(root, "functions/api/assistant-sky.js"), "utf8");
   const config = fs.readFileSync(path.join(root, "supabase/config.toml"), "utf8");
