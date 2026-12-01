@@ -38,6 +38,7 @@ test('Support Sky page collects a named one-time amount with the requested minim
   assert.match(sourcePage, /<details id="supportDetails" class="support-details">[\s\S]*<summary id="supportToggle" class="support-cta" aria-controls="supportForm" aria-expanded="false">[\s\S]*<form id="supportForm" class="form">/);
   assert.match(sourcePage, /\.profile-social-link \{ box-sizing: border-box; display: inline-flex; height: 32px; min-height: 32px/);
   assert.match(sourcePage, /\.support-cta \{ box-sizing: border-box; display: flex; width: min\(100%, 320px\); max-width: 100%; min-width: 0; min-height: 40px;[\s\S]*margin: 14px auto 0/);
+  assert.match(sourcePage, /\.support-details:not\(\[open\]\) > \.support-cta \{ margin-bottom: 12px; \}/);
   assert.match(sourcePage, /@media \(max-width: 480px\)[\s\S]*\.support-cta \{ min-height: 38px; gap: 6px; padding: 5px 8px; \}[\s\S]*\.support-cta-copy small \{ font-size: 8px; \}/);
   assert.match(sourcePage, /supportDetails\.addEventListener\('toggle'[\s\S]*setAttribute\('aria-expanded', String\(supportDetails\.open\)\)[\s\S]*form\.scrollIntoView/);
   assert.match(sourcePage, /\.profile-avatar-frame \{ position: relative; z-index: 1;/);
