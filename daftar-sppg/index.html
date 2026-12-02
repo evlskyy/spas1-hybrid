@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <link rel="stylesheet" href="/assets/site-selection.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06120a">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Daftarkan SPPG untuk mulai menggunakan platform operasional SPAS1.">
+  <link rel="icon" type="image/png" href="/assets/spas1-mark.png">
+  <title>Daftarkan SPPG — SPAS1</title>
+  <style>
+    :root { color-scheme: dark; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; color: var(--text); background: var(--page); --page: #06120A; --page-glow: rgba(0,213,99,.12); --surface: #0B1C10; --field: #102516; --field-text: #D6FFE0; --text: #D6FFE0; --copy: #B7DCC0; --muted: #9AC9A6; --placeholder: #9AC9A6; --line: #23633C; --mint: #00D563; --hover: #71F5A2; --focus-shadow: rgba(0,213,99,.16); --shadow: 0 0 0 1px rgba(0,213,99,.12); --error: #FDA4AF; --success: #71F5A2; --submit-text: #06120A; }
+    :root[data-app-theme="light"] { color-scheme: light; --page: #F7FAF7; --page-glow: rgba(19,122,54,.08); --surface: #FFFFFF; --field: #FFFFFF; --field-text: #17251A; --text: #17251A; --copy: #3F5143; --muted: #5D7061; --placeholder: #718174; --line: #C8D7CA; --mint: #137A36; --hover: #0D612A; --focus-shadow: rgba(19,122,54,.16); --shadow: 0 2px 12px rgba(20,54,27,.08); --error: #B42332; --success: #137A36; --submit-text: #FFFFFF; }
+    * { box-sizing: border-box; }
+    body { min-width: 0; min-height: 100vh; margin: 0; color: var(--text); background: radial-gradient(ellipse at 13% 5%, var(--page-glow), transparent 36%), var(--page); transition: color .18s, background-color .18s; }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    header { height: 76px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+    .nav { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 850; letter-spacing: -.04em; }
+    .brand img { display: block; flex: 0 0 auto; width: 36px; height: 36px; object-fit: contain; }
+    .brand small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .12em; }
+    .back { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .back strong { color: var(--mint); }
+    .back:hover strong { color: var(--hover); text-decoration: underline; text-underline-offset: 3px; }
+    main { padding: 52px 0 70px; }
+    .layout { display: grid; grid-template-columns: .82fr 1.18fr; align-items: start; gap: 44px; }
+    .intro { position: sticky; top: 28px; padding-top: 14px; }
+    .eyebrow { color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 15px 0; font-size: clamp(32px, 4vw, 46px); line-height: 1.08; letter-spacing: -.055em; }
+    .intro p { color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .steps { display: grid; gap: 15px; margin-top: 28px; }
+    .step { display: flex; gap: 12px; color: var(--copy); font-size: 12px; line-height: 1.6; }
+    .step b { width: 23px; height: 23px; flex: 0 0 23px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 2px; color: var(--mint); font-size: 10px; }
+    .landing-return { display: inline-flex; align-items: center; gap: 8px; margin-top: 25px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 2px; color: var(--text); font-size: 11px; font-weight: 750; transition: border-color .15s, color .15s, background .15s; }
+    .landing-return:hover, .landing-return:focus-visible { border-color: var(--mint); background: var(--page-glow); color: var(--hover); }
+    .card { padding: 29px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); box-shadow: var(--shadow); }
+    .card h2 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.035em; }
+    .card-intro { margin: 0 0 22px; color: var(--copy); font-size: 12px; line-height: 1.65; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 13px; }
+    .field { min-width: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    label { display: block; margin-bottom: 7px; color: var(--text); font-size: 11px; font-weight: 700; }
+    input, select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; outline: none; background: var(--field); color: var(--field-text); font: inherit; font-size: 12px; }
+    input::placeholder { color: var(--placeholder); }
+    input:focus, select:focus { border-color: var(--mint); box-shadow: 0 0 0 3px var(--focus-shadow); }
+    input:disabled, select:disabled { opacity: .58; }
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .slug-wrap { display: flex; align-items: center; min-height: 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: var(--field); }
+    .slug-prefix { flex: 0 0 auto; padding-left: 11px; color: var(--muted); font-size: 10px; }
+    .slug-wrap input { min-width: 0; border: 0; background: transparent; box-shadow: none; }
+    .region-message { min-height: 18px; margin: 3px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .region-message.error, .form-message.error { color: var(--error); }
+    .form-message.success { color: var(--success); }
+    .turnstile-wrap { min-height: 66px; padding: 11px; border: 1px solid var(--line); border-radius: 2px; background: var(--field); }
+    .turnstile-placeholder { color: var(--copy); font-size: 11px; }
+    .form-message { display: none; margin: 14px 0 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 2px; color: var(--text); font-size: 12px; line-height: 1.65; }
+    .form-message.visible { display: block; }
+    .submit { width: 100%; min-height: 46px; margin-top: 16px; border: 0; border-radius: 2px; color: var(--submit-text); background: var(--mint); cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; }
+    .submit:disabled { cursor: wait; opacity: .65; }
+    .privacy { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; text-align: center; }
+    .privacy a { color: var(--hover); text-decoration: underline; text-underline-offset: 3px; }
+    footer { padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; gap: 25px; } .intro { position: static; } .intro p { max-width: 600px; } .steps { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .shell { width: min(100% - 28px, 500px); } header { height: 66px; } main { padding: 31px 0 48px; } .grid { grid-template-columns: 1fr; gap: 13px; } .field-wide { grid-column: auto; } .card { padding: 21px 16px; border-radius: 2px; } .steps { grid-template-columns: 1fr; gap: 10px; } }
+  </style>
+  <script>
+    (function() {
+      const root = document.documentElement;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      function applyTheme() {
+        try {
+          const appTheme = localStorage.getItem('spas1_main_theme');
+          const savedTheme = appTheme === 'light' || appTheme === 'dark'
+            ? appTheme
+            : localStorage.getItem('spas1-landing-theme');
+          const isLight = savedTheme === 'light' || (savedTheme !== 'dark' && localStorage.getItem('spas1m_custom_theme') === 'light');
+          root.dataset.appTheme = isLight ? 'light' : 'dark';
+          if (themeColor) themeColor.setAttribute('content', isLight ? '#F7FAF7' : '#06120a');
+        } catch (error) {
+          console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
+          root.dataset.appTheme = 'dark';
+        }
+      }
+      applyTheme();
+      window.addEventListener('storage', function(event) {
+        if (['spas1_main_theme', 'spas1-landing-theme', 'spas1m_custom_theme'].includes(event.key)) applyTheme();
+      });
+    })();
+  </script>
+  <script defer src="/sppg-registration.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="/" aria-label="Kembali ke SPAS1">
+        <img src="/assets/spas1-mark.png" alt="">
+        <span>SPAS1<small>PORTAL SPPG</small></span>
+      </a>
+      <a class="back" href="/masuk/"><span>Sudah punya akun?</span> <strong>Masuk</strong> <span aria-hidden="true">→</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="layout">
+      <section class="intro">
+        <div class="eyebrow">Pendaftaran organisasi</div>
+        <h1>Mulai kelola operasional SPPG dengan SPAS1.</h1>
+        <p>Isi data organisasi dan admin utama. Setelah pendaftaran berhasil, undangan untuk membuat password akan dikirim ke email admin.</p>
+        <div class="steps" aria-label="Tahapan pendaftaran">
+          <div class="step"><b>1</b><span>Lengkapi profil SPPG dan wilayah operasional.</span></div>
+          <div class="step"><b>2</b><span>Buka email undangan dan buat password admin.</span></div>
+          <div class="step"><b>3</b><span>Masuk dengan email admin untuk membuka dashboard.</span></div>
+        </div>
+        <a class="landing-return" href="/" aria-label="Kembali ke landing page"><span aria-hidden="true">←</span> Kembali ke landing page</a>
+      </section>
+
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle">Daftarkan SPPG</h2>
+        <p class="card-intro">Pastikan alamat email aktif dan dapat menerima undangan akun.</p>
+        <form id="sppgRegistrationForm" novalidate>
+          <div class="grid">
+            <div class="field field-wide">
+              <label for="sppgName">Nama SPPG</label>
+              <input id="sppgName" name="name" autocomplete="organization" maxlength="120" required placeholder="Contoh: SPPG Sungai Pasir 1">
+            </div>
+            <div class="field field-wide">
+              <label for="sppgSlug">Alamat SPPG</label>
+              <div class="slug-wrap"><span class="slug-prefix">spas1.my.id/</span><input id="sppgSlug" name="slug" maxlength="63" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required aria-describedby="slugHint"></div>
+              <p class="hint" id="slugHint">Dibuat otomatis dari nama dan wilayah; dapat disesuaikan.</p>
+            </div>
+            <div class="field">
+              <label for="sppgProvince">Provinsi</label>
+              <select id="sppgProvince" name="province" required disabled><option value="">Memuat provinsi...</option></select>
+            </div>
+            <div class="field">
+              <label for="sppgRegency">Kabupaten/kota</label>
+              <select id="sppgRegency" name="regency" required disabled><option value="">Pilih provinsi terlebih dahulu</option></select>
+            </div>
+            <div class="field field-wide">
+              <label for="sppgDistrict">Kecamatan</label>
+              <select id="sppgDistrict" name="district" required disabled><option value="">Pilih kabupaten/kota terlebih dahulu</option></select>
+              <p class="region-message" id="regionMessage" aria-live="polite">Memuat daftar wilayah Indonesia...</p>
+            </div>
+            <div class="field">
+              <label for="contactName">Nama admin utama</label>
+              <input id="contactName" name="contactName" autocomplete="name" maxlength="150" required placeholder="Nama lengkap">
+            </div>
+            <div class="field">
+              <label for="contactPhone">Nomor WhatsApp</label>
+              <input id="contactPhone" name="contactPhone" type="tel" autocomplete="tel" minlength="5" maxlength="40" required placeholder="Contoh: 0812...">
+            </div>
+            <div class="field field-wide">
+              <label for="contactEmail">Email admin utama</label>
+              <input id="contactEmail" name="contactEmail" type="email" autocomplete="email" maxlength="254" required placeholder="nama@contoh.id">
+            </div>
+            <div class="field field-wide">
+              <label>Verifikasi keamanan</label>
+              <div class="turnstile-wrap"><div id="turnstileWidget"><span class="turnstile-placeholder">Memuat verifikasi keamanan...</span></div></div>
+            </div>
+          </div>
+          <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+          <button class="submit" id="submitButton" type="submit">Kirim pendaftaran <span aria-hidden="true">→</span></button>
+          <p class="privacy">Dengan mendaftar, Anda menyetujui data ini digunakan untuk menyiapkan akses organisasi SPAS1.</p>
+        </form>
+        <div class="form-message success" id="successPanel" role="status" aria-live="polite" tabindex="-1" hidden>
+          Pendaftaran berhasil dan undangan admin telah dikirim. Cek inbox atau folder spam untuk membuat password. Setelah itu, <a href="/masuk/">masuk ke dashboard SPAS1</a>.
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="shell">SPAS1 · <a href="/">Kembali ke halaman utama</a></div></footer>
+</body>
+</html>

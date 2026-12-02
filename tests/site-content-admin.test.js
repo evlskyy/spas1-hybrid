@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 
 test('SUPER ADMIN site content editor is removed without deleting public content', function() {
   for (const fragment of [
@@ -32,7 +32,7 @@ test('SUPER ADMIN site content editor is removed without deleting public content
 });
 
 test('WhatsApp admin editor is removed while Assistant Sky keeps its configured handoff', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
     const start = appHtml.indexOf('<section id="tab-settings"');
     const end = appHtml.indexOf('</section>', start);
@@ -47,7 +47,7 @@ test('WhatsApp admin editor is removed while Assistant Sky keeps its configured 
 });
 
 test('global identity editor only exposes Yayasan branding and keeps SPAS1 mark fixed', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
     const start = appHtml.indexOf('<section id="tab-settings"');
     const end = appHtml.indexOf('</section>', start);
@@ -57,9 +57,9 @@ test('global identity editor only exposes Yayasan branding and keeps SPAS1 mark 
     assert.match(section, /Logo Yayasan/, relativePath);
     assert.doesNotMatch(section, /siteMarkInput|siteMarkUpload|Upload Logo SPAS1/, relativePath);
     assert.doesNotMatch(appHtml, /siteMarkInput|siteMarkUpload|uploadSiteMark|resetSiteMark|markFileId|markUrl/, relativePath);
-    assert.match(appHtml, /const DEFAULT_SPAS1_MARK_URL = 'assets\/spas1-mark\.png';/, relativePath);
-    assert.match(appHtml, /const DEFAULT_SITE_LOGO_URL = 'assets\/yayasan-placeholder\.svg';/, relativePath);
-    assert.match(appHtml, /data-brand-logo="true"[^>]*src="assets\/yayasan-placeholder\.svg"/, relativePath);
+    assert.match(appHtml, /const DEFAULT_SPAS1_MARK_URL = '\/assets\/spas1-mark\.png';/, relativePath);
+    assert.match(appHtml, /const DEFAULT_SITE_LOGO_URL = '\/assets\/yayasan-placeholder\.svg';/, relativePath);
+    assert.match(appHtml, /data-brand-logo="true"[^>]*src="\/assets\/yayasan-placeholder\.svg"/, relativePath);
     assert.doesNotMatch(appHtml, /data-brand-logo="true"[^>]*src="https:\/\/blogger/, relativePath);
   }
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'yayasan-placeholder.svg')));
@@ -91,16 +91,31 @@ test('global identity editor only exposes Yayasan branding and keeps SPAS1 mark 
     markUrl: 'https://example.com/legacy-mark.png'
   });
 
-  assert.equal(markImage.src, 'assets/spas1-mark.png');
+  assert.equal(markImage.src, '/assets/spas1-mark.png');
   assert.equal(brandImage.src, 'https://example.com/yayasan.png');
   assert.equal(context.getState().markUrl, undefined);
+});
+
+test('empty organization identity is the default across the app and can be saved', function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
+    assert.match(appHtml, /foundationName: '',\s*sppgName: ''/, relativePath);
+    assert.doesNotMatch(appHtml, /YAYASAN KAMU|SPPG KAMU|Logo Yayasan Kamu/, relativePath);
+    assert.match(appHtml, /id="foundationNameInput"[^>]*placeholder="Kosongkan jika belum ingin ditampilkan"/, relativePath);
+    assert.match(appHtml, /id="sppgNameInput"[^>]*placeholder="Kosongkan jika belum ingin ditampilkan"/, relativePath);
+    assert.doesNotMatch(appHtml, /id="(?:foundationNameInput|sppgNameInput)"[^>]*required/, relativePath);
+    assert.match(appHtml, /#spas1-webapp-root \[data-brand-field\]\[hidden\] \{ display: none !important; \}/, relativePath);
+    assert.match(appHtml, /teamTitle: 'Manajemen'/, relativePath);
+  }
+  const placeholderLogo = fs.readFileSync(path.join(__dirname, '..', 'assets/yayasan-placeholder.svg'), 'utf8');
+  assert.doesNotMatch(placeholderLogo, /KAMU|<text\b/);
 });
 
 test('global identity updates branded modules and ignores invalid names', function() {
   const start = html.indexOf('let currentSiteSettings =');
   const end = html.indexOf('\nfunction applyModuleLoginLogo', start);
   const source = html.slice(start, end);
-  const foundation = [{ textContent: '' }];
+  const foundation = [{ textContent: '', hidden: false }];
   const sppg = [{ textContent: '', hidden: false }, { textContent: '', hidden: false }];
   const context = {
     window: { SPAS1_MODULE_LOGO_OVERRIDE: '' },
@@ -122,22 +137,30 @@ test('global identity updates branded modules and ignores invalid names', functi
   assert.equal(context.getState().sppgName, '');
   assert.deepEqual(sppg.map(function(element) { return element.textContent; }), ['', '']);
   assert.deepEqual(sppg.map(function(element) { return element.hidden; }), [true, true]);
+  assert.equal(foundation[0].hidden, false);
+  assert.equal(context.document.title, 'SPAS1 Version 2.2.2 Hybrid - Yayasan Baru');
 
   context.run({ sppgName: 'SPPG Baru' });
   assert.deepEqual(sppg.map(function(element) { return element.textContent; }), ['SPPG Baru', 'SPPG Baru']);
   assert.deepEqual(sppg.map(function(element) { return element.hidden; }), [false, false]);
+  context.run({ foundationName: 'YAYASAN KAMU', sppgName: 'SPPG KAMU' });
+  assert.equal(context.getState().foundationName, '');
+  assert.equal(context.getState().sppgName, '');
+  assert.equal(foundation[0].hidden, true);
+  assert.deepEqual(sppg.map(function(element) { return element.hidden; }), [true, true]);
+  assert.equal(context.document.title, 'SPAS1 Version 2.2.2 Hybrid');
   assert.match(html, /id="aboutSppgName" data-brand-field="sppg"/);
-  assert.match(html, /Manajemen <span data-brand-field="sppg">/);
+  assert.match(html, /Manajemen <span data-brand-field="sppg" hidden>/);
   assert.doesNotMatch(html, /id="aboutTeamTitle" data-content-key="teamTitle"/);
 });
 
-test('startup identity fallback preserves the landing-page names until public settings load', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+test('startup identity defaults to empty until public settings load', function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const appHtml = fs.readFileSync(path.join(__dirname, '..', relativePath), 'utf8');
     const start = appHtml.indexOf('let currentSiteSettings =');
     const end = appHtml.indexOf('\nfunction applyModuleLoginLogo', start);
     const source = appHtml.slice(start, end);
-    const foundation = { textContent: '' };
+    const foundation = { textContent: '', hidden: false };
     const sppg = { textContent: '', hidden: false };
     const context = {
       window: { SPAS1_MODULE_LOGO_OVERRIDE: '' },
@@ -156,9 +179,11 @@ test('startup identity fallback preserves the landing-page names until public se
 
     context.run();
 
-    assert.equal(foundation.textContent, 'YAYASAN KAMU', relativePath);
-    assert.equal(sppg.textContent, 'SPPG KAMU', relativePath);
-    assert.equal(sppg.hidden, false, relativePath);
+    assert.equal(foundation.textContent, '', relativePath);
+    assert.equal(sppg.textContent, '', relativePath);
+    assert.equal(foundation.hidden, true, relativePath);
+    assert.equal(sppg.hidden, true, relativePath);
+    assert.equal(context.document.title, 'SPAS1 Version 2.2.2 Hybrid', relativePath);
   }
 });
 

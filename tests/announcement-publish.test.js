@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 const start = html.indexOf('function submitAnnouncement()');
 const end = html.indexOf('\nfunction prepareAdminImage', start);
 const source = html.slice(start, end);
@@ -12,7 +12,8 @@ const source = html.slice(start, end);
 function createAnnouncementContext(overrides) {
   const calls = [];
   const form = {
-    reportValidity: function() { return true; }
+    reportValidity: function() { return true; },
+    reset: function() { this.wasReset = true; }
   };
   const button = { disabled: false, innerHTML: '' };
   const inputs = {
@@ -33,9 +34,11 @@ function createAnnouncementContext(overrides) {
       }
     },
     callSupabaseAction: function(name, payload, success, failure) {
-      calls.push({ name, payload, success, failure });
+      calls.push({ name, payload: JSON.parse(JSON.stringify(payload)), success, failure });
       success({ status: 'success', message: 'Info berhasil diterbitkan.' });
     },
+    loadAdminAnnouncements: function() {},
+    loadPublicAnnouncements: function() {},
     showToast: function() {},
     alert: function() {},
     localDateInputValue: function() { return '2026-11-14'; },
@@ -74,7 +77,7 @@ test('submitAnnouncement rejects empty required fields before sending data', fun
 });
 
 test('submitAnnouncement trims payload and publishes valid info once', function() {
-  const { context, calls, button } = createAnnouncementContext();
+  const { context, calls, button, form } = createAnnouncementContext();
 
   context.submitAnnouncement();
 
@@ -88,4 +91,5 @@ test('submitAnnouncement trims payload and publishes valid info once', function(
   });
   assert.equal(button.disabled, false);
   assert.match(button.innerHTML, /Terbitkan Info/);
+  assert.equal(form.wasReset, true);
 });

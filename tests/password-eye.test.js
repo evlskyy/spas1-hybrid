@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 
 test('password visibility toggle renders an inline SVG eye without Font Awesome', function() {
   assert.match(html, /\.password-toggle-icon svg \{[^}]*stroke: currentColor;/);

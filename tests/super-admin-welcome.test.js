@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 const start = html.indexOf('const SUPER_ADMIN_WELCOME_STORAGE_KEY');
 const end = html.indexOf('\nfunction showSuperAdminWelcome()', start);
 const source = html.slice(start, end);
@@ -97,7 +97,7 @@ test('welcome includes the Admin role and the S-mark robot greeting stage', func
 
   assert.deepEqual(roles, ['Kepala SPPG', 'Ahli Gizi', 'Akuntan', 'Aslap', 'Head Chef', 'Admin']);
   assert.match(html, /id="superAdminRobotGreeting"/);
-  assert.match(html, /Say Hallo!/);
-  assert.match(html, /src="assets\/spas1-mark\.png" alt=""/);
+  assert.match(html, /Hallo! 👋/);
+  assert.match(html, /src="\/assets\/spas1-mark\.png" alt=""/);
   assert.match(html, /onclick="finishSuperAdminRobotWelcome\(\)"/);
 });

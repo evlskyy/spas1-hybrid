@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const functionStart = html.indexOf('async function loadCurrentSppgAccountStatus()');
 const functionEnd = html.indexOf('\nfunction applySupabaseTenantScope', functionStart);
 const source = html.slice(functionStart, functionEnd);
@@ -277,7 +277,7 @@ test('a late identity response for a previous SPPG is discarded', async function
 });
 
 test('source and deployed HTML both contain the current SPPG status indicator', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const deployedHtml = fs.readFileSync(path.join(root, relativePath), 'utf8');
     assert.match(deployedHtml, /id="currentSppgAccountStatus"/, relativePath);
     assert.match(deployedHtml, /loadCurrentSppgAccountStatus\(\)/, relativePath);

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied } from "../_shared/mfa.ts";
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -177,6 +178,9 @@ Deno.serve(async (request) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user || user.app_metadata?.role !== "admin") {
       throw new RequestError("Sesi SUPER ADMIN tidak valid.", 403);
+    }
+    if (!await isMfaSatisfied(adminClient, user.id, token)) {
+      throw new RequestError("Verifikasi kode Google Authenticator diperlukan untuk akun ini.", 403);
     }
 
     if (action === "profile") {

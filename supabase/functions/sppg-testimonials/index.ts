@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied } from "../_shared/mfa.ts";
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -96,6 +97,9 @@ Deno.serve(async (request) => {
     if (userError || !user) return jsonResponse({ error: "Sesi login tidak valid. Silakan login kembali." }, 401, origin);
     if (user.app_metadata?.role !== "admin") {
       return jsonResponse({ error: "Fitur ini hanya tersedia untuk admin SPPG." }, 403, origin);
+    }
+    if (!await isMfaSatisfied(adminClient, user.id, token)) {
+      return jsonResponse({ error: "Verifikasi kode Google Authenticator diperlukan untuk akun ini." }, 403, origin);
     }
 
     const sppgId = String(user.app_metadata?.sppg_id || "");

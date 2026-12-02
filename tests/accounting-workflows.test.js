@@ -5,8 +5,8 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const deployedHtml = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+const sourceHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8');
 const featureScript = fs.readFileSync(path.join(root, 'accounting-features.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/accounting_inventory_finance_migration.sql'), 'utf8');
 const obligationsMigration = fs.readFileSync(path.join(root, 'supabase/finance_obligations_and_purchase_payments_migration.sql'), 'utf8');
@@ -34,7 +34,7 @@ test('Akuntan submenu exposes stock opname and finance in source and deployed pa
     assert.match(html, /finance-description-cell \{\s*white-space: normal;\s*overflow-wrap: anywhere;/);
     assert.match(html, /finance-action-grid \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
     assert.match(html, /finance-action-button \{\s*display: inline-flex;[\s\S]*?height: 28px;/);
-    assert.match(html, /src="\.\/accounting-features\.js" defer/);
+    assert.match(html, /src="\/accounting-features\.js" defer/);
     assert.match(html, /'spas1_finance_transactions'/);
     assert.match(html, /initializeStockOpnameDate\(\); loadStockOpnames\(\)/);
     assert.match(html, /initializeFinanceDate\(\); loadFinanceTransactions\(\)/);

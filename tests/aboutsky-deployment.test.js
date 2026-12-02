@@ -40,7 +40,7 @@ test('AboutSky database content is escaped before rendering', function() {
 });
 
 test('stored AboutSky social links are normalized to the Cloudflare page', function() {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   const start = html.indexOf('const ABOUTSKY_PUBLIC_URL =');
   const end = html.indexOf('\nfunction loadPublicSiteContent()', start);
   assert.notEqual(start, -1);
@@ -90,7 +90,7 @@ test('AboutSky archive uses Supabase without Apps Script CSP access', async func
   }
 
   const aboutPolicy = await getPolicy('/aboutsky.html');
-  const appPolicy = await getPolicy('/index.html');
+  const appPolicy = await getPolicy('/app/index.html');
   assert.ok(aboutPolicy.includes('https://kgmmbjcpztioelowwdra.supabase.co'));
   assert.ok(!aboutPolicy.includes('https://script.google.com'));
   assert.ok(!aboutPolicy.includes('https://script.googleusercontent.com'));
@@ -120,7 +120,7 @@ test('AboutSky private archives authenticate with Supabase and use private signe
 
 test('AboutSky reuses SPAS1 Supabase key and serves the supplied profile photo locally', function() {
   const page = fs.readFileSync(path.join(root, 'aboutsky.html'), 'utf8');
-  const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   const pageKey = page.match(/const ABOUTSKY_SUPABASE_KEY = '([^']+)'/);
   const appKey = app.match(/window\.SPAS1_SUPABASE_ANON_KEY = '([^']+)'/);
   assert.ok(pageKey);

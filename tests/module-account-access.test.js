@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/module_account_access_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/module-account-admin/index.ts'), 'utf8');
 

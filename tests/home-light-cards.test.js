@@ -3,8 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const deployedHtml = fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(__dirname, '..', 'dist', 'app/index.html'), 'utf8');
 
 function getCssRule(selector) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

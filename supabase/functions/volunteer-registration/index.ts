@@ -1,4 +1,7 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied } from "../_shared/mfa.ts";
+
+type SupabaseClientInstance = SupabaseClient<any, any, any, any, any>;
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -123,7 +126,7 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Server authentication is not configured." }, 500, origin);
   }
 
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+  const adminClient = createClient<any>(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
@@ -145,7 +148,7 @@ Deno.serve(async (request) => {
 
     const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
     if (!token) return jsonResponse({ error: "Login diperlukan." }, 401, origin);
-    const userClient = createClient(supabaseUrl, anonKey, {
+    const userClient = createClient<any>(supabaseUrl, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
       global: { headers: { Authorization: `Bearer ${token}` } },
     });
@@ -172,6 +175,10 @@ Deno.serve(async (request) => {
     const claimedSppgId = String(user.app_metadata?.sppg_id || "");
     if (!uuidPattern.test(claimedSppgId) || claimedSppgId.toLowerCase() !== sppgId.toLowerCase()) {
       return jsonResponse({ error: "Identitas SPPG pada sesi login tidak sesuai." }, 403, origin);
+    }
+    if (user.app_metadata?.role === "admin" && membership.member_role === "admin" &&
+        !await isMfaSatisfied(adminClient, user.id, token)) {
+      return jsonResponse({ error: "Verifikasi kode Google Authenticator diperlukan untuk akun ini." }, 403, origin);
     }
 
     if (input.action === "attendance") {
@@ -201,7 +208,7 @@ Deno.serve(async (request) => {
 async function submitRegistration(
   input: Record<string, unknown>,
   request: Request,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const sppgId = String(input.sppgId || "");
@@ -298,7 +305,7 @@ async function submitRegistration(
 async function submitOrganizationRequest(
   input: Record<string, unknown>,
   request: Request,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const name = String(input.name || "").trim();
@@ -375,7 +382,7 @@ async function submitOrganizationRequest(
 }
 
 async function listOrganizationRequests(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const { data, error } = await adminClient
@@ -390,7 +397,7 @@ async function listOrganizationRequests(
 async function reviewOrganizationRequest(
   input: Record<string, unknown>,
   adminId: string | null,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const requestId = String(input.requestId || "");
@@ -417,7 +424,7 @@ async function reviewOrganizationRequest(
     .update({ status: "processing" })
     .eq("id", requestId)
     .eq("status", "pending")
-    .select("id,slug,name,contact_name,contact_email,province_code,province_name,regency_code,regency_name,district_code,district_name")
+    .select("id,slug,name,contact_name,contact_email,contact_phone,province_code,province_name,regency_code,regency_name,district_code,district_name")
     .maybeSingle();
   if (claimError) throw claimError;
   if (!requestRow) return jsonResponse({ error: "Permohonan tidak ditemukan atau sudah diproses." }, 409, origin);
@@ -456,7 +463,10 @@ async function reviewOrganizationRequest(
 
     const { data: invitation, error: invitationError } = await adminClient.auth.admin.inviteUserByEmail(
       requestRow.contact_email,
-      { data: { full_name: requestRow.contact_name, contact_phone: requestRow.contact_phone } },
+      {
+        data: { full_name: requestRow.contact_name, contact_phone: requestRow.contact_phone },
+        redirectTo: new URL("/app/", origin).toString(),
+      },
     );
     if (invitationError || !invitation.user) {
       throw invitationError || new Error("Undangan email admin pertama tidak berhasil dibuat.");
@@ -537,7 +547,7 @@ async function reviewOrganizationRequest(
 
 async function listRegistrations(
   sppgId: string,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const { data, error } = await adminClient
@@ -568,7 +578,7 @@ async function reviewRegistration(
   input: Record<string, unknown>,
   adminId: string,
   sppgId: string,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const requestId = String(input.requestId || "");
@@ -683,7 +693,7 @@ async function reviewRegistration(
 async function updateRegistration(
   input: Record<string, unknown>,
   sppgId: string,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const requestId = String(input.requestId || "").trim();
@@ -720,7 +730,7 @@ async function updateRegistration(
 async function deleteRegistration(
   input: Record<string, unknown>,
   sppgId: string,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const requestId = String(input.requestId || "").trim();
@@ -782,7 +792,7 @@ async function recordAttendance(
   input: Record<string, unknown>,
   authUserId: string,
   sppgId: string,
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   origin: string,
 ) {
   const attendanceType = String(input.tipe || "");

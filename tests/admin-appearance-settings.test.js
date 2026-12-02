@@ -4,8 +4,12 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const deployHtml = fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
+const deployHtml = fs.readFileSync(path.join(__dirname, '..', 'dist', 'app/index.html'), 'utf8');
+const landingFiles = [
+  path.join(__dirname, '..', 'index.html'),
+  path.join(__dirname, '..', 'dist', 'index.html')
+];
 
 function appearanceFunctionContext(source = html) {
   const classes = new Set(['ui-theme-candy', 'ui-font-linux']);
@@ -192,10 +196,10 @@ test('SUPER ADMIN appearance panel offers requested themes and whole-app fonts',
   assert.match(html, /body\.ui-theme-windows:not\(\.app-light-mode\)\s*\{[\s\S]*color-scheme: dark/);
 });
 
-test('Gaya antarmuka offers all nine presets for the whole application', function() {
+test('Gaya antarmuka offers all nine presets for the current browser', function() {
   const styles = ['liquid-glass', 'material-you', 'terminal', 'hand-drawn', 'y2k-chrome', 'bauhaus', 'pixel-art', 'aurora-gradient', 'manga'];
   assert.match(html, /id="adminAppearanceTheme" onchange="previewAdminAppearance\(\)"/);
-  assert.match(html, /gaya visual yang diterapkan ke seluruh aplikasi/i);
+  assert.match(html, /Atur gaya dan font SPAS1 di browser ini[\s\S]*tema bawaan untuk pengunjung lain tidak berubah/i);
   for (const style of styles) {
     assert.match(html, new RegExp(`<option value="${style}">`));
     assert.match(html, new RegExp(`body\\.ui-theme-${style}`));
@@ -265,7 +269,7 @@ test('global themes override home launcher styles and unify secondary home actio
 });
 
 test('Trakteer card follows selected appearance themes and themed hover states', function() {
-  assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*\.trakteer-link[^)]*\)\s*\{\s*background: var\(--appearance-surface\) !important;\s*border-color: var\(--appearance-border\) !important;\s*color: var\(--appearance-text\) !important;\s*box-shadow: var\(--appearance-shadow\) !important;\s*backdrop-filter: none !important;/);
+  assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*\.trakteer-link[^)]*\)\s*\{\s*background: var\(--appearance-surface\) !important;\s*(?:border-color: var\(--appearance-border\)|border: 1px solid var\(--appearance-border\)) !important;\s*color: var\(--appearance-text\) !important;\s*box-shadow: var\(--appearance-shadow\) !important;\s*backdrop-filter: none !important;/);
   assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*\.trakteer-link,#btnSponsor\s*\):is\(:hover,:focus-visible\)\s*\{\s*background: var\(--appearance-muted\) !important;\s*border-color: var\(--appearance-accent\) !important;\s*color: var\(--appearance-text\) !important;/);
 });
 
@@ -284,7 +288,7 @@ test('home action cards share module surfaces, get visible hover borders, and wr
   assert.match(html, /body:not\(\[class\*="ui-theme-"\]\) #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*\) \{\s*background: #1C2541 !important;\s*border-color: #3A506B !important;\s*color: #E0E1DD !important;/);
   assert.match(html, /body\.app-light-mode:not\(\[class\*="ui-theme-"\]\) #view-home \.home-footer-layout :is\([\s\S]*\) \{\s*background: #FFFFFF !important;\s*border-color: #D1D5DB !important;\s*color: #111827 !important;/);
   assert.match(html, /#view-home \.home-dashboard-main \.grid > \.dark-card:hover,[\s\S]*#view-home \.home-footer-layout > \.home-news-launcher:hover,[\s\S]*border-color: var\(--appearance-accent, #34D399\) !important;\s*outline: 2px solid var\(--appearance-accent, #34D399\) !important;\s*outline-offset: 1px;\s*box-shadow: 0 0 0 2px var\(--appearance-accent, #34D399\) !important;/);
-  assert.match(html, /@media \(max-width: 640px\) \{\s*#view-home \.home-footer-layout :is\([\s\S]*\) \{\s*min-width: 0 !important;\s*min-height: 42px;\s*height: auto !important;[\s\S]*white-space: normal !important;[\s\S]*overflow-wrap: anywhere;/);
+  assert.match(html, /@media \(max-width: 640px\) \{\s*#view-home \.home-footer-layout :is\([\s\S]*\) \{\s*min-width: 0 !important;\s*min-height: 44px;\s*height: auto !important;[\s\S]*white-space: normal !important;[\s\S]*overflow-wrap: anywhere;/);
 });
 
 test('retro theme persists, applies across modules, and does not affect white print output', function() {
@@ -398,6 +402,17 @@ test('returning to the default appearance restores the saved global light/dark m
   assert.equal(state.classes.has('app-light-mode'), false);
 });
 
+test('SPAS1 defaults to the Terminal UI theme and dark mode when no preference has been saved', function() {
+  const state = appearanceFunctionContext();
+  delete state.stored.spas1_main_theme;
+
+  state.context.loadAdminAppearance();
+
+  assert.equal(state.classes.has('ui-theme-terminal'), true);
+  assert.equal(state.classes.has('app-light-mode'), false);
+  assert.equal(state.selects.adminAppearanceTheme.value, 'terminal');
+});
+
 test('appearance selections update only the preview until applied', function() {
   const state = appearanceFunctionContext();
   state.selects.adminAppearanceTheme.value = 'windows';
@@ -417,4 +432,32 @@ test('appearance handler rejects unsupported themes and fonts', function() {
   assert.throws(function() {
     state.context.applyAdminAppearance('unknown', 'macos', true);
   }, /tidak valid/);
+});
+
+test('appearance preferences stay isolated per browser and public landing defaults remain unchanged', function() {
+  const firstBrowser = appearanceFunctionContext();
+  const secondBrowser = appearanceFunctionContext();
+  firstBrowser.context.applyAdminAppearance('pixel-art', 'linux', true);
+
+  assert.deepEqual(JSON.parse(firstBrowser.stored.spas1_admin_appearance), { theme: 'pixel-art', font: 'linux' });
+  assert.equal(secondBrowser.stored.spas1_admin_appearance, undefined);
+  assert.equal(secondBrowser.classes.has('ui-theme-candy'), true);
+
+  for (const landingFile of landingFiles) {
+    const landing = fs.readFileSync(landingFile, 'utf8');
+    const bootstrap = landing.match(/<script>\s*([\s\S]*?)<\/script>/);
+    assert.ok(bootstrap, `${path.basename(path.dirname(landingFile))}: theme bootstrap exists`);
+    const dataset = {};
+    vm.runInNewContext(bootstrap[1], {
+      document: { documentElement: { dataset: dataset } },
+      localStorage: { getItem: function() { return null; } },
+      console: { warn: function() {} }
+    });
+    assert.equal(dataset.theme, 'dark', `${path.basename(path.dirname(landingFile))}: public default remains dark`);
+  }
+
+  for (const page of [html, deployHtml]) {
+    assert.match(page, /Preferensi tampilan hanya tersimpan di browser ini; pengunjung lain tetap menggunakan tema bawaan masing-masing/);
+    assert.match(page, /Tampilan diterapkan dan disimpan hanya pada browser ini/);
+  }
 });

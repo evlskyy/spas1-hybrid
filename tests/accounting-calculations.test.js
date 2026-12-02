@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const lpj = fs.readFileSync(path.join(root, 'lpj.js'), 'utf8');
 
 function extract(source, startMarker, endMarker) {

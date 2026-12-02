@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 
 test('Module 1 keeps its solid indigo hover tile and readable camera icon in light mode', function() {
   const moduleOneIcon = html.match(/<div class="home-module-icon--attendance w-12 h-12 bg-indigo-600\/20 text-indigo-400[^"]*"><i class="fa-solid fa-camera-rotate"><\/i><\/div>/);

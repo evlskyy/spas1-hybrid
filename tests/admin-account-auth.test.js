@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/admin_account_usernames_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/admin-account-auth/index.ts'), 'utf8');
 const config = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
@@ -17,7 +17,7 @@ test('SUPER ADMIN login resolves usernames server-side and preserves Auth email 
 
   assert.match(loginSource, /callSupabaseFunction\('admin-account-auth'/);
   assert.match(loginSource, /action:\s*'login'/);
-  assert.match(loginSource, /SPAS1_SUPABASE_REFRESH_TOKEN\s*=\s*result\.session\.refresh_token/);
+  assert.match(loginSource, /const session = await completeMfaAuthentication\(result\.session\);[\s\S]*SPAS1_SUPABASE_REFRESH_TOKEN\s*=\s*session\.refresh_token/);
   assert.match(edgeFunction, /if \(!identity\.includes\("@"\)\)/);
   assert.match(edgeFunction, /authClient\.auth\.signInWithPassword\(\{ email, password \}\)/);
   assert.match(edgeFunction, /spas1_admin_login_resolve_email/);

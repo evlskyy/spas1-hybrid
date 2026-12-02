@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sourceHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 
 function extractFunction(html, functionName, nextFunctionName) {
   const start = html.indexOf('function ' + functionName + '(');
@@ -99,7 +99,7 @@ test('SUPER ADMIN saves only approved testimonials to publicly readable site con
 });
 
 test('source and deployed HTML expose a shareable public page and SUPER ADMIN controls', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
     assert.match(html, /id="btnPublicTestimonials" href="#testimoni"/, relativePath);
     assert.match(html, /id="view-testimonials"/, relativePath);

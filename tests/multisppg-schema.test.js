@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase_multisppg_migration.sql'), 'utf8');
 const stockMigration = fs.readFileSync(path.join(root, 'supabase_migration.sql'), 'utf8');
 const stockConversionMigration = fs.readFileSync(path.join(root, 'supabase_stock_conversion_migration.sql'), 'utf8');
@@ -19,7 +19,8 @@ const featureMigrationTables = new Set([
   'spas1_finance_transactions',
   'spas1_finance_transaction_audit',
   'spas1_finance_obligations',
-  'spas1_finance_obligation_payments'
+  'spas1_finance_obligation_payments',
+  'spas1_finance_obligation_folders'
 ]);
 
 function quotedNames(source) {
@@ -112,8 +113,7 @@ test('SPPG invite and recovery links open the password setup form', function() {
   assert.match(volunteerFunction, /inviteUserByEmail\(/);
   assert.match(volunteerFunction, /member_role: "admin",\s+status: "active"/);
   assert.match(volunteerFunction, /SPPG berhasil diaktifkan/);
-  assert.match(html, /SPPG langsung disiapkan setelah formulir dikirim/);
-  assert.match(html, /Akun Admin SPPG masih menunggu verifikasi email dan pembuatan password/);
+  assert.match(html, /Pendaftaran tidak mengirim OTP\.[\s\S]*Email yang dimasukkan belum otomatis diverifikasi; SUPER ADMIN perlu memeriksa permohonan secara manual sebelum menyetujui\./);
   assert.match(html, /Pilih SPPG tempat Anda bertugas/);
   assert.match(html, /sppgId: document\.getElementById\('registrationSppgId'\)\.value/);
   assert.match(html, /const isInvite = type === 'invite';\s+const isRecovery = type === 'recovery';/);

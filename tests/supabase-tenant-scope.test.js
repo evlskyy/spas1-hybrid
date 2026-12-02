@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 const helperStart = html.indexOf('const SPAS1_TENANT_SCOPED_TABLES');
 const helperEnd = html.indexOf('async function supabaseStorageRequest', helperStart);
 assert.notEqual(helperStart, -1, 'tenant-scoping helpers should exist');

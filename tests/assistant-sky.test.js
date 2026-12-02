@@ -129,14 +129,15 @@ test("server-side policy blocks credential values but permits generic recovery q
 });
 
 test("source and published homepage both expose generative Assistant Sky and WhatsApp handoff", () => {
-  for (const file of ["index.html", "dist/index.html"]) {
+  for (const file of ["app/index.html", "dist/app/index.html"]) {
     const html = fs.readFileSync(path.join(root, file), "utf8");
-    const scriptFile = file === "index.html" ? "assistant-sky.js" : "dist/assistant-sky.js";
+    const scriptFile = file === "app/index.html" ? "assistant-sky.js" : "dist/assistant-sky.js";
     const script = fs.readFileSync(path.join(root, scriptFile), "utf8");
-    assert.match(html, /src="\.\/assistant-sky\.js"/, file);
+    assert.match(html, /src="\/assistant-sky\.js"/, file);
     assert.match(html, /id="assistantSkyToggle"/, file);
     assert.match(html, /id="assistantSkyWhatsapp"/, file);
-    assert.match(html, /pencarian web dapat digunakan/, file);
+    assert.match(html, /Jangan masukkan sandi, username aktual, PIN, OTP, email, atau nomor telepon di dalam chat Assistant Sky/, file);
+    assert.doesNotMatch(html, /Pertanyaan dan kutipan panduan publik diproses oleh Cloudflare Workers AI/, file);
     assert.match(script, /\/api\/assistant-sky/, scriptFile);
     assert.match(script, /Tidak ditemukan kutipan panduan publik yang cocok/, scriptFile);
     assert.match(script, /setTimeout\(function \(\) \{ controller\.abort\(\); \}, 15000\)/, scriptFile);
@@ -149,7 +150,7 @@ test("source and published homepage both expose generative Assistant Sky and Wha
 });
 
 test("Assistant Sky uses a full-screen panel on mobile in source and published homepages", () => {
-  for (const file of ["index.html", "dist/index.html"]) {
+  for (const file of ["app/index.html", "dist/app/index.html"]) {
     const html = fs.readFileSync(path.join(root, file), "utf8");
     const assistantStylesStart = html.indexOf("/* Assistant Sky");
     const mobileRuleStart = html.indexOf("@media (max-width: 768px) {", assistantStylesStart);

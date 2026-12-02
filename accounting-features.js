@@ -240,6 +240,8 @@ function financeStatusLabel(status) {
 
 var financeObligations = [];
 var financeObligationPayments = [];
+var financeObligationFolders = [];
+var financeObligationFolderFilter = 'all';
 
 function financeTransactionDelta(row) {
   const amount = Math.round(Number(row.amount || 0) * 100);
@@ -307,18 +309,111 @@ function financeObligationStatusLabel(obligation, amounts) {
   return 'Belum dibayar';
 }
 
+function renderFinanceObligationFolders() {
+  const folderList = document.getElementById('financeObligationFolderList');
+  const folderStatus = document.getElementById('financeObligationFolderStatus');
+  const transactionById = new Map(financeTransactions.map(function(row) { return [String(row.id), row]; }));
+  const updateFolderSelect = function(selectId, direction) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    const selectedFolderId = select.value;
+    const availableFolders = financeObligationFolders.filter(function(folder) {
+      return folder.direction === direction;
+    });
+    select.innerHTML = '<option value="">Tanpa folder</option>' + availableFolders.map(function(folder) {
+      return '<option value="' + escapeHtml(folder.id) + '">' + escapeHtml(folder.folder_name) + '</option>';
+    }).join('');
+    if (availableFolders.some(function(folder) { return String(folder.id) === selectedFolderId; })) {
+      select.value = selectedFolderId;
+    }
+  };
+  updateFolderSelect('financePayableFolder', 'payable');
+  updateFolderSelect('financeReceivableFolder', 'receivable');
+
+  if (!['all', 'unassigned'].includes(financeObligationFolderFilter) &&
+      !financeObligationFolders.some(function(folder) { return String(folder.id) === financeObligationFolderFilter; })) {
+    financeObligationFolderFilter = 'all';
+  }
+  if (folderStatus) {
+    folderStatus.textContent = financeObligationFolders.length
+      ? financeObligationFolders.length + ' folder tersimpan untuk SPPG ini.'
+      : 'Belum ada folder. Buat folder untuk mulai mengelompokkan Hutang Supplier atau Piutang.';
+  }
+  if (!folderList) return;
+
+  const renderFolderCard = function(filter, title, detail) {
+    return '<button type="button" class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-left hover:border-emerald-500" ' +
+      'data-folder-filter="' + escapeHtml(filter) + '" aria-pressed="' + (financeObligationFolderFilter === filter) +
+      '" onclick="filterFinanceObligations(this.dataset.folderFilter)"><span class="block font-bold text-gray-800">' +
+      escapeHtml(title) + '</span><span class="mt-1 block text-xs text-gray-500">' + escapeHtml(detail) + '</span></button>';
+  };
+  const allAmounts = financeObligations.reduce(function(total, obligation) {
+    const amounts = getFinanceObligationAmounts(obligation, transactionById);
+    total.count += 1;
+    total.outstanding += amounts.outstanding;
+    return total;
+  }, { count: 0, outstanding: 0 });
+  const cards = [
+    renderFolderCard('all', 'Semua catatan', allAmounts.count + ' catatan · sisa ' + formatFinanceMoney(allAmounts.outstanding))
+  ];
+  const unassigned = financeObligations.filter(function(obligation) { return !obligation.folder_id; });
+  const unassignedOutstanding = unassigned.reduce(function(total, obligation) {
+    return total + getFinanceObligationAmounts(obligation, transactionById).outstanding;
+  }, 0);
+  cards.push(renderFolderCard(
+    'unassigned',
+    'Tanpa folder',
+    unassigned.length + ' catatan · sisa ' + formatFinanceMoney(unassignedOutstanding)
+  ));
+  financeObligationFolders.forEach(function(folder) {
+    const folderObligations = financeObligations.filter(function(obligation) {
+      return String(obligation.folder_id || '') === String(folder.id);
+    });
+    const outstanding = folderObligations.reduce(function(total, obligation) {
+      return total + getFinanceObligationAmounts(obligation, transactionById).outstanding;
+    }, 0);
+    const directionLabel = folder.direction === 'payable' ? 'Hutang Supplier' : 'Piutang';
+    cards.push(renderFolderCard(
+      String(folder.id),
+      '📁 ' + folder.folder_name,
+      directionLabel + ' · ' + folderObligations.length + ' catatan · sisa ' + formatFinanceMoney(outstanding)
+    ));
+  });
+  folderList.innerHTML = cards.join('');
+}
+
+function filterFinanceObligations(filter) {
+  const selectedFilter = String(filter || 'all');
+  if (!['all', 'unassigned'].includes(selectedFilter) &&
+      !financeObligationFolders.some(function(folder) { return String(folder.id) === selectedFilter; })) {
+    showToast('❌ Folder Hutang/Piutang tidak ditemukan.');
+    return;
+  }
+  financeObligationFolderFilter = selectedFilter;
+  renderFinanceObligations();
+}
+
 function renderFinanceObligations() {
   const tbody = document.getElementById('financeObligationRows');
   if (!tbody) return;
+  renderFinanceObligationFolders();
   let payablesCents = 0;
   let receivablesCents = 0;
   let pendingCents = 0;
   const transactionById = new Map(financeTransactions.map(function(row) { return [String(row.id), row]; }));
-  const rows = financeObligations.map(function(obligation) {
+  financeObligations.forEach(function(obligation) {
     const amounts = getFinanceObligationAmounts(obligation, transactionById);
     if (obligation.direction === 'payable') payablesCents += Math.round(amounts.outstanding * 100);
     else receivablesCents += Math.round(amounts.outstanding * 100);
     pendingCents += Math.round(amounts.pending * 100);
+  });
+  const visibleObligations = financeObligations.filter(function(obligation) {
+    if (financeObligationFolderFilter === 'unassigned') return !obligation.folder_id;
+    if (financeObligationFolderFilter === 'all') return true;
+    return String(obligation.folder_id || '') === financeObligationFolderFilter;
+  });
+  const rows = visibleObligations.map(function(obligation) {
+    const amounts = getFinanceObligationAmounts(obligation, transactionById);
     const history = financeObligationPayments
       .filter(function(payment) { return String(payment.obligation_id) === String(obligation.id); })
       .sort(function(left, right) { return String(left.created_at || '').localeCompare(String(right.created_at || '')); })
@@ -344,10 +439,14 @@ function renderFinanceObligations() {
       ? '<button type="button" class="rounded bg-indigo-700 px-3 py-2 font-bold text-white" onclick="beginFinanceObligationPayment(\'' +
         escapeHtml(obligation.id) + '\')">' + (obligation.direction === 'payable' ? 'Catat Pembayaran' : 'Catat Penerimaan') + '</button>'
       : amounts.pending > 0 ? '<span class="text-violet-700">Menunggu persetujuan</span>' : '—';
+    const folder = financeObligationFolders.find(function(entry) {
+      return String(entry.id) === String(obligation.folder_id || '');
+    });
     return '<tr class="border-t border-gray-100"><td class="p-3 font-bold">' + typeLabel + '</td>' +
       '<td class="p-3"><strong>' + escapeHtml(obligation.party_name) + '</strong><div>' + escapeHtml(obligation.description) + '</div>' +
       (obligation.source_purchase_id ? '<div class="font-mono text-[10px] text-gray-500">Nota: ' + escapeHtml(obligation.source_purchase_id) + '</div>' : '') +
       historyMarkup + '</td>' +
+      '<td class="p-3">' + escapeHtml(folder ? folder.folder_name : (obligation.folder_id ? 'Folder tidak tersedia' : 'Tanpa folder')) + '</td>' +
       '<td class="whitespace-nowrap p-3">' + escapeHtml(obligation.due_date || '—') + '</td>' +
       '<td class="whitespace-nowrap p-3">' + escapeHtml(formatFinanceMoney(obligation.total_amount)) + '</td>' +
       '<td class="whitespace-nowrap p-3">' + escapeHtml(formatFinanceMoney(amounts.approved)) + '</td>' +
@@ -358,7 +457,9 @@ function renderFinanceObligations() {
   });
   tbody.innerHTML = rows.length
     ? rows.join('')
-    : '<tr><td colspan="9" class="p-4 text-center text-gray-500">Belum ada Hutang atau Piutang.</td></tr>';
+    : '<tr><td colspan="10" class="p-4 text-center text-gray-500">' +
+      (financeObligationFolderFilter === 'all' ? 'Belum ada Hutang atau Piutang.' : 'Folder ini belum memiliki catatan Hutang atau Piutang.') +
+      '</td></tr>';
   const payables = document.getElementById('financePayablesOutstanding');
   const receivables = document.getElementById('financeReceivablesOutstanding');
   const pending = document.getElementById('financeObligationsPending');
@@ -371,21 +472,54 @@ async function loadFinanceObligations(refreshTransactions) {
   const status = document.getElementById('financeObligationsStatus');
   const tbody = document.getElementById('financeObligationRows');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-gray-500">Memuat Hutang dan Piutang...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-gray-500">Memuat Hutang dan Piutang...</td></tr>';
   try {
     if (refreshTransactions !== false) await loadFinanceTransactions();
     const results = await Promise.all([
       fetchAccountingRows('spas1_finance_obligations', { select: '*', order: 'created_at.desc,id.desc' }),
-      fetchAccountingRows('spas1_finance_obligation_payments', { select: '*', order: 'created_at.desc,id.desc' })
+      fetchAccountingRows('spas1_finance_obligation_payments', { select: '*', order: 'created_at.desc,id.desc' }),
+      fetchAccountingRows('spas1_finance_obligation_folders', { select: '*', order: 'direction.asc,folder_name.asc' })
     ]);
     financeObligations = results[0];
     financeObligationPayments = results[1];
+    financeObligationFolders = results[2];
     renderFinanceObligations();
     status.textContent = financeObligations.length + ' catatan Hutang/Piutang dimuat. Transaksi pembayarannya tetap menunggu persetujuan SUPER ADMIN.';
   } catch (error) {
-    tbody.innerHTML = '<tr><td colspan="9" class="p-4 text-center text-rose-700">Gagal memuat Hutang/Piutang: ' + escapeHtml(error.message) + '</td></tr>';
-    status.textContent = 'Pastikan finance_obligations_and_purchase_payments_migration.sql sudah diterapkan setelah migrasi keuangan dan pembelian.';
+    tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-rose-700">Gagal memuat Hutang/Piutang: ' + escapeHtml(error.message) + '</td></tr>';
+    status.textContent = 'Pastikan finance_obligation_folders_manual_payables_migration.sql sudah diterapkan setelah migrasi keuangan dan pembelian.';
     showToast('❌ Gagal memuat Hutang/Piutang: ' + error.message);
+  }
+}
+
+async function saveFinancePayable(event) {
+  event.preventDefault();
+  const button = document.getElementById('financePayableSave');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const partyName = document.getElementById('financePayableParty').value.trim();
+    const description = document.getElementById('financePayableDescription').value.trim();
+    const amount = Number(document.getElementById('financePayableAmount').value);
+    if (!partyName || partyName.length > 160 || !description || description.length > 500 ||
+        !Number.isFinite(amount) || amount <= 0 || amount > 999999999999.99) {
+      throw new Error('Nama supplier, keterangan, dan nilai Hutang harus valid.');
+    }
+    await supabaseRpc('spas1_create_finance_obligation', {
+      p_direction: 'payable',
+      p_party_name: partyName,
+      p_description: description,
+      p_amount: amount,
+      p_due_date: document.getElementById('financePayableDueDate').value || null,
+      p_folder_id: document.getElementById('financePayableFolder').value || null
+    });
+    document.getElementById('financePayableForm').reset();
+    showToast('✅ Hutang Supplier dicatat. Pembayaran mengubah saldo setelah disetujui.');
+    await loadFinanceObligations();
+  } catch (error) {
+    showToast('❌ Gagal mencatat Hutang Supplier: ' + error.message);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -402,17 +536,49 @@ async function saveFinanceReceivable(event) {
         !Number.isFinite(amount) || amount <= 0 || amount > 999999999999.99) {
       throw new Error('Nama pihak, keterangan, dan nilai Piutang harus valid.');
     }
-    await supabaseRpc('spas1_create_finance_receivable', {
+    await supabaseRpc('spas1_create_finance_obligation', {
+      p_direction: 'receivable',
       p_party_name: partyName,
       p_description: description,
       p_amount: amount,
-      p_due_date: document.getElementById('financeReceivableDueDate').value || null
+      p_due_date: document.getElementById('financeReceivableDueDate').value || null,
+      p_folder_id: document.getElementById('financeReceivableFolder').value || null
     });
     document.getElementById('financeReceivableForm').reset();
     showToast('✅ Piutang dicatat. Saldo bertambah setelah penerimaan dan persetujuan.');
     await loadFinanceObligations();
   } catch (error) {
     showToast('❌ Gagal mencatat Piutang: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function createFinanceObligationFolder(event) {
+  event.preventDefault();
+  const button = document.getElementById('financeObligationFolderSave');
+  const status = document.getElementById('financeObligationFolderStatus');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const direction = document.getElementById('financeObligationFolderDirection').value;
+    const folderName = document.getElementById('financeObligationFolderName').value.trim();
+    if (!['payable', 'receivable'].includes(direction) || !folderName || folderName.length > 80) {
+      throw new Error('Pilih jenis dan masukkan nama folder maksimal 80 karakter.');
+    }
+    const folder = await supabaseRpc('spas1_create_finance_obligation_folder', {
+      p_direction: direction,
+      p_folder_name: folderName
+    });
+    if (!folder || !folder.id) throw new Error('Respons folder dari server tidak valid.');
+    document.getElementById('financeObligationFolderForm').reset();
+    await loadFinanceObligations(false);
+    document.getElementById(direction === 'payable' ? 'financePayableFolder' : 'financeReceivableFolder').value = folder.id;
+    if (status) status.textContent = 'Folder "' + folderName + '" berhasil disimpan untuk SPPG ini.';
+    showToast('✅ Folder berhasil dibuat.');
+  } catch (error) {
+    if (status) status.textContent = 'Gagal membuat folder: ' + error.message;
+    showToast('❌ Gagal membuat folder: ' + error.message);
   } finally {
     button.disabled = false;
   }

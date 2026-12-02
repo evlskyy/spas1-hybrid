@@ -7,9 +7,9 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://spas1.my.id/assets/skyyabout.jpeg</image:loc>
-      <image:title>Foto profil iamsky, author dan programmer SPAS1</image:title>
-      <image:caption>Skyy (iamsky), programmer dan Full Stack Developer Android &amp; iOS, pengembang SPAS1.</image:caption>
+      <image:loc>https://spas1.my.id/assets/spas1-mark.png</image:loc>
+      <image:title>Logo SPAS1</image:title>
+      <image:caption>Platform operasional multi-SPPG untuk mendukung alur kerja dapur MBG.</image:caption>
     </image:image>
   </url>
   <url>

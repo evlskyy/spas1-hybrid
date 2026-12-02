@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sourceHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const navigationStart = sourceHtml.indexOf('function toggleAdminSettingsMenu(');
 const navigationEnd = sourceHtml.indexOf('\nfunction renderAdminTextRows', navigationStart);
 const navigationSource = sourceHtml.slice(navigationStart, navigationEnd);
@@ -88,7 +88,7 @@ test('opening SUPER ADMIN leaves tabs unselected and all navigation groups colla
 test('SUPER ADMIN entry resets navigation instead of opening the stock audit tab', function() {
   assert.match(entrySource, /resetAdminNavigationState\(\)/);
   assert.doesNotMatch(entrySource, /switchAdminTab\(/);
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
     const start = html.indexOf('function enterSuperAdminPortal(');
     const end = html.indexOf('\nfunction verifikasiAdmin()', start);

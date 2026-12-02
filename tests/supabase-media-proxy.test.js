@@ -9,8 +9,8 @@ const mediaSource = fs.readFileSync(path.join(root, 'functions', 'api', 'media.j
   .replace('export async function onRequest', 'async function onRequest') +
   '\nthis.onRequest = onRequest;';
 const middlewareSource = fs.readFileSync(path.join(root, 'functions', '_middleware.js'), 'utf8');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const deployedHtml = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(root, 'dist', 'app/index.html'), 'utf8');
 const deployedMiddlewareSource = fs.readFileSync(path.join(root, 'dist', 'functions', '_middleware.js'), 'utf8');
 const supabaseUrl = 'https://kgmmbjcpztioelowwdra.supabase.co';
 const tenantId = '01234567-89ab-4cde-8abc-0123456789ab';

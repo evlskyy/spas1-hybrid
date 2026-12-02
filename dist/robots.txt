@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /app/
+Disallow: /daftar-sppg/
+Disallow: /masuk/
 
 Sitemap: https://spas1.my.id/sitemap.xml

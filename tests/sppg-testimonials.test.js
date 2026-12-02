@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const sourceHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const sourceHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const functionSource = fs.readFileSync(path.join(root, 'supabase/functions/sppg-testimonials/index.ts'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/sppg_testimonials_migration.sql'), 'utf8');
 const config = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
@@ -111,7 +111,7 @@ test('database and server enforce verification, active membership, and consent b
 });
 
 test('source and deployed HTML expose the SPPG submission and public listing flow', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
     assert.match(html, /id="sppgTestimonialQuote"/, relativePath);
     assert.match(html, /id="sppgTestimonialConsent"/, relativePath);

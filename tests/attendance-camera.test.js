@@ -4,7 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(__dirname, '..', 'dist', 'app/index.html'), 'utf8');
 
 function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = false) {
   const listeners = {};
@@ -47,12 +48,19 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
     add: function() {},
     remove: function() {}
   };
+  const faceLabelClasses = new Set(['hidden']);
   const elements = {
     webcamVideo: video,
     faceCanvas: { width: 0, height: 0 },
     cameraStatusText: { innerHTML: '' },
     frErrorPanel: { classList: classList },
-    frLoadingOverlay: { classList: classList }
+    frLoadingOverlay: { classList: classList },
+    frLabelContainer: {
+      classList: {
+        add: function(name) { faceLabelClasses.add(name); },
+        remove: function(name) { faceLabelClasses.delete(name); }
+      }
+    }
   };
   const cameraStart = html.indexOf('async function bukaKameraDepanOtomatis()');
   const cameraEnd = html.indexOf('\nfunction showCameraError', cameraStart);
@@ -85,6 +93,7 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
     elements: elements,
     errors: errors,
     stream: stream,
+    faceLabelIsHidden: function() { return faceLabelClasses.has('hidden'); },
     trackWasStopped: function() { return trackStopped; },
     trackingStarted: function() { return trackingStarted; }
   };
@@ -111,11 +120,80 @@ test('attendance camera falls back to default video constraints and starts witho
   assert.equal(camera.elements.webcamVideo.srcObject, camera.stream);
   assert.equal(camera.elements.faceCanvas.width, 1280);
   assert.equal(camera.elements.faceCanvas.height, 720);
+  assert.equal(camera.faceLabelIsHidden(), false, 'The face label should be restored when reopening the camera');
   assert.equal(camera.trackingStarted(), true);
   assert.deepEqual(camera.errors, []);
   assert.doesNotMatch(html, /<video[^>]*id="webcamVideo"[^>]*transform:/);
   assert.doesNotMatch(html, /captureCtx\.(?:translate|scale)\(/);
   assert.match(html, /captureCtx\.drawImage\(video, 0, 0\)/);
+});
+
+test('automatic photo capture hides the face recognition label after saving the preview', function() {
+  for (const page of [html, deployedHtml]) {
+    assert.match(page, /class="fr-label-container" id="frLabelContainer"/);
+    assert.match(page, /const faceLabel = document\.getElementById\('frLabelContainer'\);\s*if \(faceLabel\) faceLabel\.classList\.add\('hidden'\);/);
+    assert.match(page, /faceLabel\.classList\.remove\('hidden'\)/);
+  }
+
+  const classes = new Set();
+  const elements = {
+    frLabelContainer: { classList: { add: function(name) { classes.add(name); } } },
+    frFilePreview: { style: { display: 'none' } },
+    frFilePreviewImg: { src: '' },
+    cameraStatusText: { innerHTML: '' }
+  };
+  const drawingContext = {
+    clearRect: function() {},
+    beginPath: function() {},
+    arc: function() {},
+    stroke: function() {},
+    fill: function() {},
+    fillRect: function() {},
+    moveTo: function() {},
+    lineTo: function() {},
+    createRadialGradient: function() { return { addColorStop: function() {} }; }
+  };
+  const captureCanvas = {
+    getContext: function() { return { drawImage: function() {} }; },
+    toDataURL: function() { return 'data:image/jpeg;base64,captured'; }
+  };
+  let intervalCallback;
+  const context = {
+    document: {
+      getElementById: function(id) { return elements[id]; },
+      createElement: function(name) {
+        assert.equal(name, 'canvas');
+        return captureCanvas;
+      }
+    },
+    Math: Math,
+    Date: Date,
+    setInterval: function(callback) { intervalCallback = callback; return 1; },
+    clearInterval: function() {},
+    console: { error: function() {} },
+    showToast: function() {},
+    faceTrackInterval: null,
+    capturedFaceFileBase64: ''
+  };
+  const trackingStart = html.indexOf('function runAIFaceTrackingLoop(');
+  const trackingEnd = html.indexOf('\n(function()', trackingStart);
+  assert.notEqual(trackingStart, -1, 'Face animation function is missing');
+  assert.notEqual(trackingEnd, -1, 'Face animation function boundary is missing');
+  vm.runInNewContext(html.slice(trackingStart, trackingEnd), context);
+  const video = { paused: false, ended: false, videoWidth: 640, videoHeight: 480 };
+  const canvas = {
+    width: 640,
+    height: 480,
+    getContext: function() { return drawingContext; }
+  };
+
+  context.runAIFaceTrackingLoop(video, canvas, elements.cameraStatusText);
+  for (let tick = 0; tick < 38; tick++) intervalCallback();
+
+  assert.equal(classes.has('hidden'), true);
+  assert.equal(elements.frFilePreview.style.display, 'block');
+  assert.equal(elements.frFilePreviewImg.src, 'data:image/jpeg;base64,captured');
+  assert.match(elements.cameraStatusText.innerHTML, /Foto tertangkap/);
 });
 
 test('attendance camera reports insecure origins without requesting camera access', async function() {

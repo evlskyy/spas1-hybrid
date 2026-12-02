@@ -6,10 +6,10 @@ const test = require('node:test');
 const root = path.join(__dirname, '..');
 
 test('all application back buttons share a static, consistent style in source and deploy HTML', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
     const styleStart = html.indexOf('button:is(.app-back-button');
-    const styleEnd = html.indexOf('/* ============================================= */', styleStart);
+    const styleEnd = html.indexOf('/* Assistant Sky uses', styleStart);
     assert.ok(styleStart >= 0 && styleEnd > styleStart, relativePath + ' should define the shared back button style');
 
     const styles = html.slice(styleStart, styleEnd);

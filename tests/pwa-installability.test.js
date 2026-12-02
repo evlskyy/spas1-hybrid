@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
@@ -22,7 +22,7 @@ test('main app advertises and registers the installable PWA', function() {
   assert.match(html, /apple-mobile-web-app-capable/);
   assert.match(html, /serviceWorker\.register\('\/service-worker\.js'/);
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.start_url, '/app/');
   assert.equal(manifest.scope, '/');
 });
 

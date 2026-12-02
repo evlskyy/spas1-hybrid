@@ -5,7 +5,9 @@ const vm = require('node:vm');
 const test = require('node:test');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const appHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+const registrationHtml = fs.readFileSync(path.join(root, 'daftar-sppg/index.html'), 'utf8');
+const registrationScript = fs.readFileSync(path.join(root, 'sppg-registration.js'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/volunteer-registration/index.ts'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/sppg_region_migration.sql'), 'utf8');
 const routeSource = fs.readFileSync(path.join(root, 'functions/api/regions.js'), 'utf8');
@@ -30,25 +32,30 @@ function loadRegionsRoute(fetchImpl) {
   return module.exports.onRequestGet;
 }
 
-test('SPPG form offers required cascading administrative regions and a generated editable slug', function() {
-  assert.match(html, /id="sppgApplicationProvince" required/);
-  assert.match(html, /id="sppgApplicationRegency" required/);
-  assert.match(html, /id="sppgApplicationDistrict" required/);
-  assert.match(html, /function updateSppgApplicationSlug\(\)/);
-  assert.match(html, /sppgApplicationSlugEdited = true/);
-  assert.match(html, /submittedSlug\.slice\(0, 63\)/);
-  assert.match(html, /provinceCode: province\.value/);
-  assert.match(html, /districtName: district\.selectedOptions\[0\]\.textContent\.trim\(\)/);
+test('all SPPG registrations use the landing form and its shared Supabase request schema', function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    assert.match(source, /<a id="btnApplySppg" href="\/daftar-sppg\/"/, relativePath);
+    assert.doesNotMatch(source, /<form id="sppgApplicationForm"/, relativePath);
+  }
+  for (const id of ['sppgName', 'sppgSlug', 'sppgProvince', 'sppgRegency', 'sppgDistrict', 'contactName', 'contactEmail', 'contactPhone']) {
+    assert.match(registrationHtml, new RegExp('id="' + id + '"'));
+  }
+  assert.match(registrationScript, /action: 'submitOrganizationRequest'/);
+  assert.match(registrationScript, /provinceCode: province\.value/);
+  assert.match(registrationScript, /districtCode: district\.value/);
+  assert.match(registrationScript, /localStaticPreviewHosts\.includes\(window\.location\.hostname\)/);
+  assert.match(registrationScript, /\/api\/regions memerlukan Cloudflare Pages Functions/);
+  assert.equal(registrationScript, fs.readFileSync(path.join(root, 'dist/sppg-registration.js'), 'utf8'));
+  assert.match(edgeFunction, /\.from\("spas1_organization_requests"\)\s*\.insert\(/);
 });
 
-test('SPPG registration dialog centers the fixed SPAS1 icon above its heading', function() {
-  for (const relativePath of ['index.html', 'dist/index.html']) {
+test('registration and login screens provide a direct route back to the public landing page', function() {
+  assert.match(registrationHtml, /class="landing-return" href="\/" aria-label="Kembali ke landing page"/);
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const appHtml = fs.readFileSync(path.join(root, relativePath), 'utf8');
-    const start = appHtml.indexOf('<div id="sppgApplicationOverlay"');
-    const end = appHtml.indexOf('<div id="invitePasswordOverlay"', start);
-    const overlay = appHtml.slice(start, end);
-    assert.match(overlay, /<img data-spas1-logo="true" src="assets\/spas1-mark\.png" alt="Ikon SPAS1" class="mx-auto mb-3 h-12 w-12/, relativePath);
-    assert.match(overlay, /<h2 id="sppgApplicationTitle" class="text-center text-xl font-black">Daftarkan SPPG<\/h2>/, relativePath);
+    assert.match(appHtml, /id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"/, relativePath);
+    assert.match(appHtml, /onclick="window\.location\.assign\('\/'\)"/, relativePath);
   }
 });
 

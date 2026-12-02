@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied } from "../_shared/mfa.ts";
 
 const moduleNames = ["stok", "bank_menu", "persiapan"] as const;
 type ModuleName = (typeof moduleNames)[number];
@@ -99,6 +100,9 @@ Deno.serve(async (request) => {
   try {
     const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user) throw new RequestError("Sesi login tidak valid.", 401);
+    if (!await isMfaSatisfied(adminClient, user.id, token)) {
+      throw new RequestError("Verifikasi kode Google Authenticator diperlukan untuk akun ini.", 403);
+    }
 
     const { data: membership, error: membershipError } = await adminClient
       .from("spas1_memberships")

@@ -1,0 +1,9 @@
+::selection {
+  color: #172033;
+  background: #FACC15;
+}
+
+::-moz-selection {
+  color: #172033;
+  background: #FACC15;
+}

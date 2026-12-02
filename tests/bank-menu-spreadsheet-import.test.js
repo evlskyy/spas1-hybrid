@@ -49,7 +49,7 @@ test('rejects malformed or ambiguous SPPG source rows', function() {
 
 test('source and deploy app import into the authenticated active SPPG only', function() {
   const root = path.join(__dirname, '..');
-  for (const file of ['index.html', 'dist/index.html']) {
+  for (const file of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(html, /bank-menu-spreadsheet-import\.js/);
     assert.match(html, /Unduh CSV Spreadsheet/);

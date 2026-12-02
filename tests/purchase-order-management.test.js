@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase', 'purchase_order_management_migration.sql'), 'utf8');
 const financeMigration = fs.readFileSync(path.join(root, 'supabase', 'finance_obligations_and_purchase_payments_migration.sql'), 'utf8');
 

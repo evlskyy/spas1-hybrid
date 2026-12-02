@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const lpj = fs.readFileSync(path.join(root, 'lpj.js'), 'utf8');
 const groupStart = html.indexOf('function groupAccountingReportDates(');
 const groupEnd = html.indexOf('\nfunction renderAccountingReportFolders', groupStart);
@@ -106,7 +106,7 @@ test('accounting archive reads existing Supabase reports and refreshes after sav
   assert.match(html, /supabaseRequest\('spas1_lpdh_reports'/);
   assert.match(html, /supabaseRequest\('spas1_lpj_reports'/);
   assert.match(html, /tab-accounting-folders/);
-  assert.match(html, /src="assets\/spas1-folder\.svg"/);
+  assert.match(html, /src="\/assets\/spas1-folder\.svg"/);
   assert.match(html, /loadAccountingReportFolders\(\);/);
   assert.match(lpj, /window\.loadAccountingReportFolders\(\)/);
   assert.match(html, /function openAccountingReportFromFolder\(reportType, date\)/);

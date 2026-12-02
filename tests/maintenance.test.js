@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const maintenanceHtml = fs.readFileSync(path.join(root, 'maintenance.html'), 'utf8');
+const deployedMaintenanceHtml = fs.readFileSync(path.join(root, 'dist', 'maintenance.html'), 'utf8');
 const middlewareSource = fs.readFileSync(path.join(root, 'functions', '_middleware.js'), 'utf8')
   .replace('export async function onRequest', 'async function onRequest') +
   '\nglobalThis.onRequest = onRequest;';
@@ -71,6 +72,25 @@ test('maintenance page uses the supplied licensed vector and SPAS1 logo assets',
   assert.doesNotMatch(maintenanceHtml, /mailto:/);
 });
 
+test('maintenance page matches the default terminal landing theme in source and deploy output', function() {
+  for (const page of [maintenanceHtml, deployedMaintenanceHtml]) {
+    assert.match(page, /<meta name="theme-color" content="#06120a">/);
+    assert.match(page, /color-scheme: dark;\s*font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;/);
+    assert.match(page, /background:\s*#06120a/);
+    assert.match(page, /background:\s*#00d563/);
+    assert.doesNotMatch(page, /fonts\.googleapis\.com|#a9e8dd|#c0f1e8/);
+  }
+});
+
+test('only the maintenance illustration panel uses the cream surface', function() {
+  for (const page of [maintenanceHtml, deployedMaintenanceHtml]) {
+    assert.match(page, /figure \{\s*overflow: hidden;\s*margin: 0;\s*padding: 10px 12px 12px;\s*border: 1px solid #d8c9a7;\s*border-radius: 18px;\s*background: #f8f1df;/);
+    assert.match(page, /figcaption \{[\s\S]*?background: #fffdf7;\s*color: #153a23;/);
+    assert.match(page, /\.maintenance-card \{[\s\S]*?background: linear-gradient\(145deg, #0b1c10, #102516\);/);
+    assert.match(page, /\.button-primary \{ border-color: transparent; background: #00d563; color: #06120a; \}/);
+  }
+});
+
 test('security middleware blocks repository files and adds browser hardening headers', async function() {
   for (const pathname of ['/README.md', '/.gitignore', '/.env', '/supabase_migration.sql', '/.git/config']) {
     const response = await context.onRequest({
@@ -82,7 +102,7 @@ test('security middleware blocks repository files and adds browser hardening hea
   }
 
   const response = await context.onRequest({
-    request: new Request('https://spas1.my.id/index.html'),
+    request: new Request('https://spas1.my.id/app/index.html'),
     env: { MAINTENANCE_MODE: 'false' },
     next: async () => new Response('<html></html>')
   });
@@ -95,7 +115,7 @@ test('security middleware blocks repository files and adds browser hardening hea
 });
 
 test('index uses pinned external assets and retains the custom XSS origin', function() {
-  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   assert.match(indexHtml, /https:\/\/xss\.spas1\.my\.id/);
   assert.match(indexHtml, /src="https:\/\/cdn\.jsdelivr\.net\/[^"]+"[^>]*integrity="sha384-/);
   assert.match(indexHtml, /href="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/[^"]+"[^>]*integrity="sha384-/);

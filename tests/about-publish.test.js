@@ -4,7 +4,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app/index.html'), 'utf8');
 const start = html.indexOf('async function callSupabase(action, payload)');
 const end = html.indexOf('\nfunction callSupabaseAction', start);
 const source = html.slice(start, end);

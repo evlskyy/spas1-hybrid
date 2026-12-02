@@ -4,7 +4,7 @@
   "short_name": "SPAS1",
   "description": "Aplikasi operasional multi-SPPG untuk menu, stok, relawan, persiapan, distribusi, dan administrasi.",
   "lang": "id",
-  "start_url": "/",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
