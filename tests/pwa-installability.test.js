@@ -2,11 +2,38 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const installScriptStart = html.indexOf('let spas1InstallPrompt = null;');
+const installScriptEnd = html.indexOf('</script>', installScriptStart);
+const installScript = html.slice(installScriptStart, installScriptEnd);
+
+function createInstallContext(standalone) {
+  const listeners = new Map();
+  const toastMessages = [];
+  let dialogOpened = false;
+  const context = {
+    console: { error() {} },
+    document: {
+      getElementById() {
+        return { showModal() { dialogOpened = true; } };
+      }
+    },
+    navigator: { standalone },
+    window: {
+      addEventListener(name, listener) { listeners.set(name, listener); },
+      matchMedia() { return { matches: standalone }; },
+      showToast(message) { toastMessages.push(message); }
+    }
+  };
+  vm.runInNewContext(installScript, context);
+  return { context, listeners, toastMessages, dialogOpened: () => dialogOpened };
+}
 
 function pngDimensions(filePath) {
   const image = fs.readFileSync(filePath);
@@ -18,12 +45,41 @@ function pngDimensions(filePath) {
 }
 
 test('main app advertises and registers the installable PWA', function() {
-  assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
-  assert.match(html, /apple-mobile-web-app-capable/);
-  assert.match(html, /serviceWorker\.register\('\/service-worker\.js'/);
+  for (const page of [html, deployedHtml]) {
+    assert.match(page, /rel="manifest" href="\/manifest\.webmanifest"/);
+    assert.match(page, /apple-mobile-web-app-capable/);
+    assert.match(page, /serviceWorker\.register\('\/service-worker\.js'/);
+    assert.match(page, /<button id="btnDownloadApp" type="button" onclick="installSpas1App\(\)"/);
+    assert.match(page, /beforeinstallprompt/);
+    assert.match(page, /id="spas1InstallDialog"/);
+    assert.match(page, /iPhone\/iPad:<\/strong> buka SPAS1 melalui Safari/);
+  }
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/app/');
   assert.equal(manifest.scope, '/');
+});
+
+test('install button uses the browser install prompt when available', async function() {
+  const install = createInstallContext(false);
+  let promptPrevented = false;
+  let promptShown = false;
+  install.listeners.get('beforeinstallprompt')({
+    preventDefault() { promptPrevented = true; },
+    async prompt() { promptShown = true; },
+    userChoice: Promise.resolve({ outcome: 'accepted' })
+  });
+
+  await install.context.window.installSpas1App();
+
+  assert.equal(promptPrevented, true);
+  assert.equal(promptShown, true);
+  assert.equal(install.toastMessages[0], 'SPAS1 berhasil dipasang di perangkat.');
+});
+
+test('install button opens device instructions when browser installation is unavailable', async function() {
+  const install = createInstallContext(false);
+  await install.context.window.installSpas1App();
+  assert.equal(install.dialogOpened(), true);
 });
 
 test('manifest icons have the required dimensions and maskable safe area', function() {

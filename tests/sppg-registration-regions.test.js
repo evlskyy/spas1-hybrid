@@ -32,10 +32,11 @@ function loadRegionsRoute(fetchImpl) {
   return module.exports.onRequestGet;
 }
 
-test('all SPPG registrations use the landing form and its shared Supabase request schema', function() {
+test('SPAS1 home offers installation while SPPG registration stays on its dedicated form', function() {
   for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
-    assert.match(source, /<a id="btnApplySppg" href="\/daftar-sppg\/"/, relativePath);
+    assert.match(source, /<button id="btnDownloadApp" type="button" onclick="installSpas1App\(\)"/, relativePath);
+    assert.doesNotMatch(source, /id="btnApplySppg"/, relativePath);
     assert.doesNotMatch(source, /<form id="sppgApplicationForm"/, relativePath);
   }
   for (const id of ['sppgName', 'sppgSlug', 'sppgProvince', 'sppgRegency', 'sppgDistrict', 'contactName', 'contactEmail', 'contactPhone']) {

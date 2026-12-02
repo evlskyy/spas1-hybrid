@@ -206,8 +206,8 @@ test('Gaya antarmuka offers all nine presets for the current browser', function(
   }
   assert.match(html, /body\[class\*="ui-theme-"\][\s\S]*#modul-absensi,#modul-menu,#modul-stok/);
   assert.match(html, /body\[class\*="ui-theme-"\][\s\S]*#view-home,#view-news-archive/);
-  assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
-  assert.match(deployHtml, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
+  assert.match(html, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnDownloadApp,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
+  assert.match(deployHtml, /body\[class\*="ui-theme-"\] #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnDownloadApp,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*border-radius: var\(--appearance-card-radius\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;/);
   assert.doesNotMatch(html, /adminUiStyleSelect|tab-ui-style|data-ui-style/);
   assert.match(deployHtml, /id="tab-appearance"/);
   assert.match(deployHtml, /id="adminAppearanceTheme"/);
@@ -265,7 +265,7 @@ test('appearance preview text stays readable in dark mode and controls are easie
 test('global themes override home launcher styles and unify secondary home actions', function() {
   assert.match(html, /body\[class\*="ui-theme-"\] #view-home #btnSuperAdminLogin\s*\{[\s\S]*background: var\(--appearance-surface\) !important/);
   assert.match(html, /#view-home #btnSuperAdminLogin :is\(\.home-utility-description,\.home-admin-access\)\s*\{[\s\S]*color: var\(--appearance-subtle\) !important/);
-  assert.match(html, /#view-home \.home-footer-layout :is\([\s\S]*#btnAboutUs,#btnProjectInfo,#btnApplySppg,#btnSponsor,[\s\S]*background: var\(--appearance-surface\) !important/);
+  assert.match(html, /#view-home \.home-footer-layout :is\([\s\S]*#btnAboutUs,#btnProjectInfo,#btnDownloadApp,#btnSponsor,[\s\S]*background: var\(--appearance-surface\) !important/);
 });
 
 test('Trakteer card follows selected appearance themes and themed hover states', function() {
@@ -279,13 +279,13 @@ test('Trakteer animated icon switches to black in light mode and white in dark m
   assert.match(html, /\.trakteer-icon, \.project-info-trakteer-icon \{[\s\S]*animation: trakteerWiggle 3s infinite/);
 });
 
-test('home registration, live demo, and sponsor icons switch between light and dark modes', function() {
-  assert.match(html, /body\.app-light-mode #view-home :is\(#btnApplySppg,\.home-live-demo-button,#btnSponsor\) > i \{ color: #111827 !important; \}/);
-  assert.match(html, /body:not\(\.app-light-mode\) #view-home :is\(#btnApplySppg,\.home-live-demo-button,#btnSponsor\) > i \{ color: #FFFFFF !important; \}/);
+test('home install, live demo, and sponsor icons switch between light and dark modes', function() {
+  assert.match(html, /body\.app-light-mode #view-home :is\(#btnDownloadApp,\.home-live-demo-button,#btnSponsor\) > i \{ color: #111827 !important; \}/);
+  assert.match(html, /body:not\(\.app-light-mode\) #view-home :is\(#btnDownloadApp,\.home-live-demo-button,#btnSponsor\) > i \{ color: #FFFFFF !important; \}/);
 });
 
 test('home action cards share module surfaces, get visible hover borders, and wrap on phones', function() {
-  assert.match(html, /body:not\(\[class\*="ui-theme-"\]\) #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*\) \{\s*background: #1C2541 !important;\s*border-color: #3A506B !important;\s*color: #E0E1DD !important;/);
+  assert.match(html, /body:not\(\[class\*="ui-theme-"\]\) #view-home \.home-footer-layout :is\([\s\S]*#btnProjectInfo,#btnDownloadApp,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*\) \{\s*background: #1C2541 !important;\s*border-color: #3A506B !important;\s*color: #E0E1DD !important;/);
   assert.match(html, /body\.app-light-mode:not\(\[class\*="ui-theme-"\]\) #view-home \.home-footer-layout :is\([\s\S]*\) \{\s*background: #FFFFFF !important;\s*border-color: #D1D5DB !important;\s*color: #111827 !important;/);
   assert.match(html, /#view-home \.home-dashboard-main \.grid > \.dark-card:hover,[\s\S]*#view-home \.home-footer-layout > \.home-news-launcher:hover,[\s\S]*border-color: var\(--appearance-accent, #34D399\) !important;\s*outline: 2px solid var\(--appearance-accent, #34D399\) !important;\s*outline-offset: 1px;\s*box-shadow: 0 0 0 2px var\(--appearance-accent, #34D399\) !important;/);
   assert.match(html, /@media \(max-width: 640px\) \{\s*#view-home \.home-footer-layout :is\([\s\S]*\) \{\s*min-width: 0 !important;\s*min-height: 44px;\s*height: auto !important;[\s\S]*white-space: normal !important;[\s\S]*overflow-wrap: anywhere;/);

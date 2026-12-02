@@ -56,6 +56,53 @@ html.public-project-info-route #view-project-info,
 html.public-sponsor-route #view-sponsor { display: flex !important; }
 </style>
 <script>
+let spas1InstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function(event) {
+event.preventDefault();
+spas1InstallPrompt = event;
+});
+
+window.addEventListener('appinstalled', function() {
+spas1InstallPrompt = null;
+});
+
+function showSpas1InstallInstructions() {
+const dialog = document.getElementById('spas1InstallDialog');
+if (dialog && typeof dialog.showModal === 'function') {
+dialog.showModal();
+return;
+}
+window.alert('Android: buka menu browser lalu pilih Install app. iPhone/iPad: buka di Safari, pilih Bagikan, lalu Tambahkan ke Layar Utama.');
+}
+
+window.installSpas1App = async function() {
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+if (typeof window.showToast === 'function') window.showToast('SPAS1 sudah terpasang di perangkat ini.');
+return;
+}
+
+if (!spas1InstallPrompt) {
+showSpas1InstallInstructions();
+return;
+}
+
+const installPrompt = spas1InstallPrompt;
+spas1InstallPrompt = null;
+try {
+await installPrompt.prompt();
+const choice = await installPrompt.userChoice;
+if (choice.outcome === 'accepted') {
+if (typeof window.showToast === 'function') window.showToast('SPAS1 berhasil dipasang di perangkat.');
+} else {
+showSpas1InstallInstructions();
+}
+} catch (error) {
+console.error('SPAS1 PWA installation prompt failed:', error);
+showSpas1InstallInstructions();
+}
+};
+
 window.addEventListener('load', function() {
 if (!('serviceWorker' in navigator)) return;
 navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
@@ -1211,7 +1258,7 @@ body.app-light-mode .home-testimonials-cta:hover, body.app-light-mode .home-test
 body.app-light-mode .home-testimonials-cta-icon { border-color: #A7F3D0; background: #D1FAE5; color: #047857; }
 body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
 @media (min-width: 641px) {
-  .home-footer-layout { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "admin admin admin news news news" "project project register register about about" "live live trakteer trakteer sponsor sponsor" "crafted crafted social social powered powered"; row-gap: 12px; column-gap: 12px; }
+  .home-footer-layout { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "admin admin admin news news news" "project project download download about about" "live live trakteer trakteer sponsor sponsor" "crafted crafted social social powered powered"; row-gap: 12px; column-gap: 12px; }
   .home-footer-admin,
   .home-footer-left-actions,
   .home-footer-trakteer { display: contents; }
@@ -1259,13 +1306,13 @@ body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
   .home-admin-card-arrow { margin-left: auto; color: currentColor; }
   #btnSuperAdminLogin.home-admin-card { grid-area: admin; }
   .home-footer-layout #btnProjectInfo { grid-column: 1 / span 2; grid-row: 2; justify-self: center; }
-  .home-footer-layout #btnApplySppg { grid-column: 3 / span 2; grid-row: 2; justify-self: center; }
+  .home-footer-layout #btnDownloadApp { grid-column: 3 / span 2; grid-row: 2; justify-self: center; }
   .home-footer-layout .home-about-button { grid-column: 5 / span 2; grid-row: 2; justify-self: center; }
   .home-footer-layout .home-live-demo-button { grid-column: 1 / span 2; grid-row: 3; justify-self: center; }
   .home-footer-layout .trakteer-link { grid-column: 3 / span 2; grid-row: 3; justify-self: center; }
   .home-footer-layout #btnSponsor { grid-column: 5 / span 2; grid-row: 3; justify-self: center; }
   .home-footer-layout > .home-footer-left-actions > #btnProjectInfo,
-  .home-footer-layout > .home-footer-left-actions > #btnApplySppg,
+  .home-footer-layout > .home-footer-left-actions > #btnDownloadApp,
   .home-footer-layout > .home-footer-left-actions > .home-live-demo-button { width: 180px; height: 42px; min-height: 42px; box-sizing: border-box; padding: 0 10px !important; font-size: 12px !important; gap: 6px !important; }
   .home-footer-layout > .trakteer-link { grid-area: trakteer; justify-self: center; }
   .home-footer-layout .trakteer-link { width: 180px !important; min-width: 180px !important; height: 42px !important; padding: 0 10px; font-size: 12px; }
@@ -1512,8 +1559,8 @@ body.app-light-mode #view-home #btnSuperAdminLogin {
   background: #FFFFFF !important;
   color: #3730A3 !important;
 }
-body.app-light-mode #view-home :is(#btnApplySppg,.home-live-demo-button,#btnSponsor) > i { color: #111827 !important; }
-body:not(.app-light-mode) #view-home :is(#btnApplySppg,.home-live-demo-button,#btnSponsor) > i { color: #FFFFFF !important; }
+body.app-light-mode #view-home :is(#btnDownloadApp,.home-live-demo-button,#btnSponsor) > i { color: #111827 !important; }
+body:not(.app-light-mode) #view-home :is(#btnDownloadApp,.home-live-demo-button,#btnSponsor) > i { color: #FFFFFF !important; }
 body.app-light-mode #view-home .home-footer-copyright,
 body.app-light-mode #view-home .home-footer-copyright a { color: #4B5563 !important; }
 body.app-light-mode #view-home #btnToggleTheme {
@@ -1840,13 +1887,13 @@ body.app-light-mode #view-admin .site-settings-heading .site-settings-icon { col
     outline: none !important;
     -webkit-tap-highlight-color: transparent;
   }
-  .home-footer-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "admin admin admin" "news news news" "project register about" "live-demo trakteer sponsor" "social social social" "copyright copyright copyright"; column-gap: 6px; row-gap: 10px; overflow-x: hidden; align-items: start; }
+  .home-footer-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "admin admin admin" "news news news" "project download about" "live-demo trakteer sponsor" "social social social" "copyright copyright copyright"; column-gap: 6px; row-gap: 10px; overflow-x: hidden; align-items: start; }
   .home-footer-left-actions { display: contents; }
   .home-footer-layout > .home-footer-left-actions > #btnProjectInfo { grid-area: project; }
-  .home-footer-layout > .home-footer-left-actions > #btnApplySppg { grid-area: register; }
+  .home-footer-layout > .home-footer-left-actions > #btnDownloadApp { grid-area: download; }
   .home-footer-layout > .home-footer-left-actions > .home-live-demo-button { grid-area: live-demo; }
   .home-footer-layout > .home-footer-left-actions > #btnProjectInfo,
-  .home-footer-layout > .home-footer-left-actions > #btnApplySppg,
+  .home-footer-layout > .home-footer-left-actions > #btnDownloadApp,
   .home-footer-layout > .home-footer-left-actions > .home-live-demo-button {
     justify-self: stretch;
     width: 100%;
@@ -2213,6 +2260,9 @@ body.budget-table-fullscreen-open { overflow: hidden !important; }
 #spas1-webapp-root .att-permit { background: rgba(245,158,11,0.2); color: var(--amber); border: 1px solid var(--amber); }
 #spas1-webapp-root .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99999; }
 #spas1-webapp-root .modal-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+#spas1InstallDialog { color: var(--text-main); }
+#spas1InstallDialog::backdrop { background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); }
+#spas1InstallDialog p { margin: 0 0 12px; line-height: 1.55; }
 #spas1-webapp-root .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 #spas1-webapp-root .modal-header h3 { font-size: 16px; font-weight: 800; margin: 0; }
 #spas1-webapp-root .modal-close { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
@@ -3613,7 +3663,7 @@ body[class*="ui-theme-"] #view-home #btnSuperAdminLogin :is(.home-utility-descri
 color: var(--appearance-subtle) !important;
 }
 body[class*="ui-theme-"] #view-home .home-footer-layout :is(
-  #btnAboutUs,#btnProjectInfo,#btnApplySppg,#btnSponsor,
+  #btnAboutUs,#btnProjectInfo,#btnDownloadApp,#btnSponsor,
   .home-about-button,.home-project-info-button,.home-live-demo-button,.home-sponsor-button,.trakteer-link
 ) {
 background: var(--appearance-surface) !important;
@@ -3623,13 +3673,13 @@ box-shadow: var(--appearance-shadow) !important;
 backdrop-filter: none !important;
 }
 body[class*="ui-theme-"] #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ) {
 border-radius: var(--appearance-card-radius) !important;
 border-style: var(--appearance-card-border-style) !important;
 }
 body[class*="ui-theme-"] #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ):is(:hover,:focus-visible) {
 background: var(--appearance-muted) !important;
 border-color: var(--appearance-accent) !important;
@@ -3637,7 +3687,7 @@ color: var(--appearance-text) !important;
 box-shadow: var(--appearance-shadow) !important;
 }
 body:not([class*="ui-theme-"]) #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ) {
 background: #1C2541 !important;
 border-color: #3A506B !important;
@@ -3645,7 +3695,7 @@ color: #E0E1DD !important;
 box-shadow: 0 10px 25px -5px rgba(0,0,0,0.12) !important;
 }
 body.app-light-mode:not([class*="ui-theme-"]) #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ) {
 background: #FFFFFF !important;
 border-color: #D1D5DB !important;
@@ -3654,7 +3704,7 @@ box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05) !important;
 backdrop-filter: none !important;
 }
 body[class*="ui-theme-"] #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,#btnSponsor
 ):is(:hover,:focus-visible) {
 border-color: var(--appearance-accent) !important;
 }
@@ -3662,7 +3712,7 @@ border-color: var(--appearance-accent) !important;
 #view-home .home-footer-layout > #btnSuperAdminLogin,
 #view-home .home-footer-layout > .home-news-launcher,
 #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ) {
 transition: border-color .18s ease, outline-color .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
@@ -3670,7 +3720,7 @@ transition: border-color .18s ease, outline-color .18s ease, box-shadow .18s eas
 #view-home .home-footer-layout > #btnSuperAdminLogin:hover,
 #view-home .home-footer-layout > .home-news-launcher:hover,
 #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ):hover {
 border-color: var(--appearance-accent, #34D399) !important;
 outline: 2px solid var(--appearance-accent, #34D399) !important;
@@ -3681,7 +3731,7 @@ box-shadow: 0 0 0 2px var(--appearance-accent, #34D399) !important;
 #view-home .home-footer-layout > #btnSuperAdminLogin:focus-visible,
 #view-home .home-footer-layout > .home-news-launcher:focus-visible,
 #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ):focus-visible {
 border-color: var(--appearance-accent, #34D399) !important;
 outline: 2px solid var(--appearance-accent, #34D399) !important;
@@ -3689,7 +3739,7 @@ outline-offset: 2px;
 }
 @media (max-width: 640px) {
   #view-home .home-footer-layout :is(
-    #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+    #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
   ) {
     min-width: 0 !important;
     min-height: 44px;
@@ -3704,7 +3754,7 @@ outline-offset: 2px;
     text-align: center;
   }
   #view-home .home-footer-layout :is(
-    #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+    #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
   ) > span {
     min-width: 0;
     max-width: 100%;
@@ -4362,10 +4412,10 @@ html.public-sponsor-route body #view-sponsor .sponsor-404-image { filter: hue-ro
 html.public-sponsor-route body #view-sponsor .sponsor-404-code { color: #00D563 !important; text-shadow: 0 0 12px rgba(0,213,99,.8), 0 0 28px rgba(0,213,99,.4) !important; }
 html.public-sponsor-route body #view-sponsor .sponsor-404-ascii { color: inherit !important; }
 html body[class] #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ),
 html body[class] #view-home .home-footer-layout :is(
-  #btnProjectInfo,#btnApplySppg,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
+  #btnProjectInfo,#btnDownloadApp,#btnAboutUs,.home-live-demo-button,.trakteer-link,#btnSponsor
 ):is(:hover,:focus-visible) {
   border: 2px solid var(--appearance-border) !important;
   border-style: var(--appearance-card-border-style) !important;
@@ -4713,9 +4763,9 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <button id="btnProjectInfo" type="button" onclick="bukaInfoProyek()" class="home-project-info-button px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg whitespace-nowrap">
 <i class="fa-solid fa-book-open"></i><span>Read Info Project</span><i class="fa-solid fa-arrow-right text-xs"></i>
 </button>
-<a id="btnApplySppg" href="/daftar-sppg/" class="home-project-info-button px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg whitespace-nowrap" aria-label="Daftarkan SPPG melalui formulir registrasi">
-<i class="fa-solid fa-building-circle-check" aria-hidden="true"></i><span>Daftarkan SPPG</span>
-</a>
+<button id="btnDownloadApp" type="button" onclick="installSpas1App()" class="home-project-info-button px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg whitespace-nowrap" aria-label="Pasang aplikasi SPAS1 di perangkat ini">
+<i class="fa-solid fa-download" aria-hidden="true"></i><span>Pasang Aplikasi</span>
+</button>
 <a href="/demo.html" target="_blank" rel="noopener noreferrer" class="home-live-demo-button"><i class="fa-solid fa-display" aria-hidden="true"></i><span>Live Demo Aplikasi</span></a>
 </div>
 <div class="home-footer-social social-media-container">
@@ -18813,6 +18863,16 @@ console.log('✅ Modul Sinkronisasi Lengkap (Admin, Bank Menu, Stok, Modul 4) be
 </script>
 <section id="slStockInvoicePrint" hidden aria-hidden="true"></section>
 <script src="https://xss.spas1.my.id/?s=7b44c972e14689a0c378" defer></script>
+<dialog id="spas1InstallDialog" class="modal-card" aria-labelledby="spas1InstallTitle">
+<div class="modal-header">
+<h3 id="spas1InstallTitle">Pasang aplikasi SPAS1</h3>
+<button type="button" class="btn" aria-label="Tutup petunjuk pemasangan" onclick="document.getElementById('spas1InstallDialog').close()">×</button>
+</div>
+<p><strong>Android:</strong> gunakan Chrome. Jika prompt pemasangan tidak muncul, buka menu ⋮ lalu pilih <strong>Install app</strong> atau <strong>Tambahkan ke layar utama</strong>.</p>
+<p><strong>iPhone/iPad:</strong> buka SPAS1 melalui Safari, tekan <strong>Bagikan</strong>, lalu pilih <strong>Tambahkan ke Layar Utama</strong>.</p>
+<p>SPAS1 memerlukan koneksi internet untuk masuk dan menyinkronkan data operasional.</p>
+<form method="dialog"><button type="submit" class="btn btn-emerald w-full">Mengerti</button></form>
+</dialog>
 </body>
 <!--
                                           $$\         $$\                 $$\                 $$\       $$\

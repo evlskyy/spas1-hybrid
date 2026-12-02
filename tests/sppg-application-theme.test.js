@@ -13,9 +13,12 @@ test('home background does not render the children illustration', function() {
   assert.doesNotMatch(html, /maintenance-children\.jpg/);
 });
 
-test('SPPG application routes to the single registration page instead of rendering a duplicate form', function() {
-  assert.match(html, /<a id="btnApplySppg" href="\/daftar-sppg\/"/);
-  assert.doesNotMatch(html, /<form id="sppgApplicationForm"/);
+test('home CTA installs SPAS1 while SPPG registration stays on its dedicated page', function() {
+  for (const page of [html, deployedHtml]) {
+    assert.match(page, /<button id="btnDownloadApp" type="button" onclick="installSpas1App\(\)"/);
+    assert.doesNotMatch(page, /id="btnApplySppg"/);
+    assert.doesNotMatch(page, /<form id="sppgApplicationForm"/);
+  }
   assert.match(registration, /<form id="sppgRegistrationForm"/);
   assert.match(registration, /color-scheme: dark/);
   assert.match(registration, /font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace/);
@@ -54,7 +57,7 @@ $$$$$$$  |$$$$$$$  |\$$$$$$$ |$$$$$$$  |$$$$$$\       $$ |  $$ |\$$$$$$$ |$$$$$$
 test('Sponsor button follows light and dark application themes', function() {
   for (const page of [html, deployedHtml]) {
     assert.match(page, /body\.app-light-mode #view-home h1, body\.app-light-mode #view-home h3, body\.app-light-mode #view-home p, body\.app-light-mode #view-home span \{ color: #111827 !important; \}/);
-    assert.match(page, /html body\[class\] #view-home \.home-footer-layout :is\([\s\S]*?#btnProjectInfo,#btnApplySppg,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*?\):is\(:hover,:focus-visible\) \{\s*border: 2px solid var\(--appearance-border\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;\s*border-radius: var\(--appearance-card-radius\) !important;/);
+    assert.match(page, /html body\[class\] #view-home \.home-footer-layout :is\([\s\S]*?#btnProjectInfo,#btnDownloadApp,#btnAboutUs,\.home-live-demo-button,\.trakteer-link,#btnSponsor[\s\S]*?\):is\(:hover,:focus-visible\) \{\s*border: 2px solid var\(--appearance-border\) !important;\s*border-style: var\(--appearance-card-border-style\) !important;\s*border-radius: var\(--appearance-card-radius\) !important;/);
     assert.doesNotMatch(page, /#view-home \.home-footer-layout #btnSponsor(?:\:is\([^)]*\))? \{[^}]*\b(?:background|color|box-shadow):/);
   }
 });

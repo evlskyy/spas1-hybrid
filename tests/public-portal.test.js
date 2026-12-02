@@ -104,7 +104,7 @@ test('the login route leads into the protected application at /app', function() 
   assert.match(app, /Admin SPPG gunakan email yang menerima undangan/);
   assert.match(app, /class="modal-card spas1-login-card"/);
   assert.match(app, /class="login-visual-panel"/);
-  assert.match(app, /<a id="btnApplySppg" href="\/daftar-sppg\/"/);
+  assert.match(app, /<button id="btnDownloadApp" type="button" onclick="installSpas1App\(\)"/);
   assert.match(app, /id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin\(\)"/);
   assert.match(app, /id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin\(true\)"/);
   assert.match(app, /id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"/);
@@ -125,7 +125,7 @@ test('the login route leads into the protected application at /app', function() 
   assert.match(deployedApp, /Admin SPPG gunakan email yang menerima undangan/);
   assert.match(deployedApp, /class="modal-card spas1-login-card"/);
   assert.match(deployedApp, /class="login-visual-panel"/);
-  assert.match(deployedApp, /<a id="btnApplySppg" href="\/daftar-sppg\/"/);
+  assert.match(deployedApp, /<button id="btnDownloadApp" type="button" onclick="installSpas1App\(\)"/);
   assert.match(deployedApp, /id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin\(\)"/);
   assert.match(deployedApp, /id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin\(true\)"/);
   assert.match(deployedApp, /id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"/);
