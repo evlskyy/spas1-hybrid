@@ -150,7 +150,7 @@ test('login route rewrites to the app document while preserving the browser URL'
       }
     });
 
-    assert.equal(forwardedUrl.pathname, '/app/index.html');
+    assert.equal(forwardedUrl.pathname, '/app/');
     assert.equal(forwardedUrl.search, '?source=landing');
     assert.equal(response.status, 200);
     assert.equal(await response.text(), 'app login document');

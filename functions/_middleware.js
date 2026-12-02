@@ -92,7 +92,7 @@ export async function onRequest({ request, env, next }) {
     if ((request.method === "GET" || request.method === "HEAD") &&
         (pathname === "/login" || pathname === "/login/")) {
       const appUrl = new URL(request.url);
-      appUrl.pathname = "/app/index.html";
+      appUrl.pathname = "/app/";
       return addSecurityHeaders(await next(new Request(appUrl, request)));
     }
     return addSecurityHeaders(await next());
