@@ -88,7 +88,15 @@ export async function onRequest({ request, env, next }) {
   if (maintenanceEnabled && maintenanceAssets.has(pathname)) {
     return addSecurityHeaders(await next());
   }
-  if (!maintenanceEnabled) return addSecurityHeaders(await next());
+  if (!maintenanceEnabled) {
+    if ((request.method === "GET" || request.method === "HEAD") &&
+        (pathname === "/login" || pathname === "/login/")) {
+      const appUrl = new URL(request.url);
+      appUrl.pathname = "/app/index.html";
+      return addSecurityHeaders(await next(new Request(appUrl, request)));
+    }
+    return addSecurityHeaders(await next());
+  }
 
   const maintenanceRequest = new Request(new URL("/maintenance", request.url));
   const page = await next(maintenanceRequest);

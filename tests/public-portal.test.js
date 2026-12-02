@@ -141,9 +141,6 @@ test('the login route leads into the protected application at /app', function() 
   assert.doesNotMatch(deployedLoginHandler, /if \(adminLogin\) showMainDashboardAfterPortalLogin/);
   assert.match(login, /window\.location\.replace\('\/login\/'\)/);
   assert.match(login, /href="\/login\/"/);
-  assert.match(read('_redirects'), /^\/login\/ \/app\/index\.html 200$/m);
-  assert.match(read('_redirects'), /^\/masuk\/ \/login\/ 301$/m);
-  assert.equal(read('_redirects'), read('dist/_redirects'));
   for (const loginPage of [app, deployedApp]) {
     const loginFieldsTable = loginPage.slice(loginPage.indexOf('<table class="login-fields-table"'), loginPage.indexOf('</table>', loginPage.indexOf('<table class="login-fields-table"')) + '</table>'.length);
     assert.match(loginPage, /#spas1-webapp-root #loginPortal \.login-fields-table \{ width: 100%;[^}]*border: 1px solid/);
@@ -252,8 +249,7 @@ test('source and published portal routes are synchronized', function() {
     ['index.html', 'dist/index.html'],
     ['daftar-sppg/index.html', 'dist/daftar-sppg/index.html'],
     ['masuk/index.html', 'dist/masuk/index.html'],
-    ['sppg-registration.js', 'dist/sppg-registration.js'],
-    ['_redirects', 'dist/_redirects']
+    ['sppg-registration.js', 'dist/sppg-registration.js']
   ]) {
     assert.equal(read(source), read(deployed), source + ' should match ' + deployed);
   }

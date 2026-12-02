@@ -1,4 +1,0 @@
-/login /app/index.html 200
-/login/ /app/index.html 200
-/masuk /login/ 301
-/masuk/ /login/ 301
