@@ -43,7 +43,7 @@ tanpa izin tertulis dari pemilik hak cipta, kecuali jika diizinkan hukum.
 <link rel="icon" type="image/png" href="/assets/spas1-mark.png">
 <link rel="apple-touch-icon" sizes="192x192" href="/assets/pwa-icon-192.png">
 <script>
-if (window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
+if (['/login', '/login/'].includes(window.location.pathname) || window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
 else if (window.location.hash === '#info-proyek') document.documentElement.classList.add('public-project-info-route');
 else if (window.location.hash === '#sponsor') document.documentElement.classList.add('public-sponsor-route');
 </script>
@@ -6851,22 +6851,94 @@ async function callSupabase(action, payload) {
 payload = payload || {};
 switch (action) {
 case 'verifyAdminLogin': {
-const auth = await supabaseLogin(payload.username, payload.password, '@admin.spas1.local');
+const result = await callSupabaseFunction('admin-account-auth', {
+action: 'login',
+username: payload.username,
+password: payload.password
+});
+if (!result || !result.session || !result.session.access_token || !result.session.refresh_token) {
+throw new Error('Respons login SUPER ADMIN tidak valid.');
+}
+const auth = await completeMfaAuthentication(result.session);
+window.SPAS1_SUPABASE_SESSION = auth.access_token;
+window.SPAS1_SUPABASE_REFRESH_TOKEN = auth.refresh_token;
+window.SPAS1_AUTH_TOKEN = auth.access_token;
 window.SPAS1_AUTH_ROLE = 'admin';
+if (typeof window.SPAS1_RELOAD_TENANT_LOCAL_STATE === 'function') window.SPAS1_RELOAD_TENANT_LOCAL_STATE();
 updatePlatformAdminControls();
 return { status: 'success', sessionToken: auth.access_token, role: 'admin', message: 'Login admin berhasil.' };
 }
 case 'verifyModuleLogin': {
-const auth = await supabaseLogin(payload.username, payload.password, '@module.spas1.local');
-window.SPAS1_AUTH_ROLE = payload.module || 'module';
-return { status: 'success', sessionToken: auth.access_token, module: payload.module, role: payload.module || 'module' };
+const module = String(payload.module || '');
+if (['stok', 'bank_menu', 'persiapan'].indexOf(module) === -1) throw new Error('Modul yang diminta tidak valid.');
+const loginAsAdmin = payload.loginAsAdmin === true;
+let auth;
+if (loginAsAdmin) {
+const result = await callSupabaseFunction('admin-account-auth', {
+action: 'login',
+username: payload.username,
+password: payload.password
+});
+if (!result || !result.session || !result.session.access_token || !result.session.refresh_token) {
+throw new Error('Respons login SUPER ADMIN tidak valid.');
+}
+auth = await completeMfaAuthentication(result.session);
+window.SPAS1_SUPABASE_SESSION = auth.access_token;
+window.SPAS1_SUPABASE_REFRESH_TOKEN = auth.refresh_token;
+window.SPAS1_AUTH_TOKEN = auth.access_token;
+window.SPAS1_AUTH_ROLE = 'admin';
+if (typeof window.SPAS1_RELOAD_TENANT_LOCAL_STATE === 'function') window.SPAS1_RELOAD_TENANT_LOCAL_STATE();
+} else {
+auth = await supabaseLogin(payload.username, payload.password, '@module.spas1.local');
+}
+try {
+await callSupabaseFunction('module-account-admin', { action: 'verifyLogin', module: module });
+} catch (error) {
+clearSupabaseSession();
+throw error;
+}
+window.SPAS1_AUTH_ROLE = loginAsAdmin ? 'admin' : module;
+return { status: 'success', sessionToken: auth.access_token, module: module, role: window.SPAS1_AUTH_ROLE };
 }
 case 'verifySyncPassword':
 case 'verifyEmployeeLogin': {
-const domain = action === 'verifyEmployeeLogin' ? '@relawan.spas1.local' : payload.module === 'admin' ? '@admin.spas1.local' : '@module.spas1.local';
 const identity = payload.nik || payload.username || payload.user;
 const password = payload.pin || payload.password;
-const auth = await supabaseLogin(identity, password, domain);
+const isAdminSync = action === 'verifySyncPassword' && window.SPAS1_AUTH_ROLE === 'admin';
+let auth;
+if (isAdminSync) {
+const result = await callSupabaseFunction('admin-account-auth', {
+action: 'login',
+username: identity,
+password: password
+});
+if (!result || !result.session || !result.session.access_token || !result.session.refresh_token) {
+throw new Error('Respons login SUPER ADMIN tidak valid.');
+}
+auth = await completeMfaAuthentication(result.session);
+window.SPAS1_SUPABASE_SESSION = auth.access_token;
+window.SPAS1_SUPABASE_REFRESH_TOKEN = auth.refresh_token;
+window.SPAS1_AUTH_TOKEN = auth.access_token;
+if (typeof window.SPAS1_RELOAD_TENANT_LOCAL_STATE === 'function') window.SPAS1_RELOAD_TENANT_LOCAL_STATE();
+} else {
+const domain = action === 'verifyEmployeeLogin' ? '@relawan.spas1.local' : payload.module === 'admin' ? '@admin.spas1.local' : '@module.spas1.local';
+auth = await supabaseLogin(identity, password, domain);
+}
+if (action === 'verifySyncPassword') {
+const requestedModule = String(payload.module || '');
+const verificationModule = requestedModule === 'admin' ? 'stok' : requestedModule;
+if (['stok', 'bank_menu', 'persiapan'].indexOf(verificationModule) === -1) {
+clearSupabaseSession();
+throw new Error('Modul yang diminta tidak valid.');
+}
+try {
+await callSupabaseFunction('module-account-admin', { action: 'verifyLogin', module: verificationModule });
+} catch (error) {
+clearSupabaseSession();
+throw error;
+}
+window.SPAS1_AUTH_ROLE = isAdminSync ? 'admin' : requestedModule;
+}
 if (action === 'verifyEmployeeLogin') {
 const rows = await supabaseRequest('MODUL1_DataRelawan', { query: { select: '"ID Relawan","Nama Lengkap",Divisi,Role,"Status Akun","Auth User ID"', '"ID Relawan"': 'eq.' + identity, '"Auth User ID"': 'eq.' + auth.user.id, limit: '1' } });
 const employee = rows[0];
@@ -12293,6 +12365,8 @@ document.getElementById('invitePasswordOverlay').classList.add('hidden');
 clearSupabaseSession();
 form.reset();
 showToast('Password admin berhasil dibuat. Silakan masuk dengan email undangan.');
+history.replaceState(null, document.title, '/login/');
+document.documentElement.classList.add('public-login-route');
 tampilkanAdminLogin();
 } catch(error) {
 message.textContent = error.message;
@@ -12483,9 +12557,9 @@ alert('Gagal login: ' + err.message);
 });
 });
 };
-window.handleLogout = function() { if (confirm('Kunci kembali portal dapur?')) { const token = window.SPAS1_AUTH_TOKEN; if (token) callSupabaseAction('logout', { authToken: token }); window.SPAS1_AUTH_TOKEN = ''; window.SPAS1_AUTH_ROLE = ''; clearSppgIdentityStatus(); document.getElementById('loginPortal').style.display = 'flex'; document.getElementById('dashboardActionButtons').style.display = 'none'; document.getElementById('loginUsername').value = ''; document.getElementById('loginPassword').value = ''; setModuleLoginBackground(true); } };
+window.handleLogout = function() { if (confirm('Kunci kembali portal dapur?')) { const token = window.SPAS1_AUTH_TOKEN; if (token) callSupabaseAction('logout', { authToken: token }); window.SPAS1_AUTH_TOKEN = ''; window.SPAS1_AUTH_ROLE = ''; history.replaceState(null, document.title, '/login/'); document.documentElement.classList.add('public-login-route'); clearSppgIdentityStatus(); document.getElementById('loginPortal').style.display = 'flex'; document.getElementById('dashboardActionButtons').style.display = 'none'; document.getElementById('loginUsername').value = ''; document.getElementById('loginPassword').value = ''; setModuleLoginBackground(true); } };
 function checkPortalAuth() { const isAuthed = ['admin', 'persiapan'].indexOf(window.SPAS1_AUTH_ROLE) !== -1 && Boolean(window.SPAS1_AUTH_TOKEN); const moduleActive = !document.getElementById('modul-joblist').classList.contains('hidden'); document.getElementById('loginPortal').style.display = isAuthed ? 'none' : 'flex'; document.getElementById('dashboardActionButtons').style.display = isAuthed ? 'flex' : 'none'; setModuleLoginBackground(!isAuthed && moduleActive); }
-function exitPublicLoginRoute() { if (!document.documentElement.classList.contains('public-login-route')) return; document.documentElement.classList.remove('public-login-route'); history.replaceState(null, document.title, window.location.pathname + window.location.search); }
+function exitPublicLoginRoute() { if (!document.documentElement.classList.contains('public-login-route')) return; document.documentElement.classList.remove('public-login-route'); history.replaceState(null, document.title, '/app/#App'); }
 document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') checkPortalAuth(); });
 let currentMainView = 'dashboard'; let pendingTargetView = null; let selectedDay = 'Senin'; let selectedRecipeDay = 'Senin'; let selectedBudgetDay = 'Senin'; let globalTargetPorsi = 2547; let recipeBankMenuLoadPending = false; let menuModalBankSelections = [];
 let porsiBesar = 1277;
@@ -14468,7 +14542,50 @@ window.printBudgetOnly = function() {
 function updateClock() { const now = new Date(); const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }; const dateEl = document.getElementById('currentDate'); const clockEl = document.getElementById('currentClock'); if (dateEl) dateEl.textContent = now.toLocaleDateString('id-ID', options); if (clockEl) clockEl.textContent = now.toTimeString().split(' ')[0] + ' WIB'; }
 setInterval(updateClock, 1000);
 function saveHaccpCheck() { haccpChecks = { cold: document.getElementById('haccpCold').checked, organo: document.getElementById('haccpOrgano').checked, sanitasi: document.getElementById('haccpSanitasi').checked, label: document.getElementById('haccpLabel').checked }; saveAppDataToCloud(); }
-function initApp() { initializePasswordVisibilityToggles(); loadAppDataFromCloud(); initializeInvitePasswordSetup(); applySiteSettings(currentSiteSettings); checkPortalAuth(); updateClock(); loadTheme(); loadAdminAppearance(); let savedTheme = null; let legacyLightTheme = false; try { savedTheme = localStorage.getItem('spas1m_custom_theme'); legacyLightTheme = localStorage.getItem('spas1m_theme') === 'light'; } catch(e){} if (['emerald', 'ocean', 'royal', 'light'].indexOf(savedTheme) !== -1) changeCustomTheme(savedTheme); else if (legacyLightTheme && !savedTheme) changeCustomTheme('light'); loadPublicSiteSettings(); loadPublicSiteContent(); loadPublicAnnouncements(); loadPublicMedia(); renderDayTabs(); renderRecipeView(); renderBudgetTable(); renderAkgPosters(); }
+function redirectUnauthenticatedAppRoute() {
+if (!['/app', '/app/', '/app/index.html'].includes(window.location.pathname)) return false;
+if (window.location.hash === '#login') {
+window.location.replace('/login/');
+return true;
+}
+const hash = window.location.hash.toLowerCase();
+if (['#info-proyek', '#sponsor', '#testimoni', '#info-terbaru'].includes(hash)) return false;
+const authCallback = new URLSearchParams(window.location.hash.slice(1));
+if (['invite', 'recovery'].includes(authCallback.get('type')) ||
+authCallback.has('error_description') || authCallback.has('error_code')) return false;
+const authenticated = Boolean(window.SPAS1_SUPABASE_SESSION && window.SPAS1_AUTH_TOKEN &&
+['admin', 'persiapan', 'bank_menu', 'stok'].includes(window.SPAS1_AUTH_ROLE));
+if (authenticated) return false;
+window.location.replace('/login/');
+return true;
+}
+function initApp() {
+initializePasswordVisibilityToggles();
+if (redirectUnauthenticatedAppRoute()) return;
+loadAppDataFromCloud();
+initializeInvitePasswordSetup();
+applySiteSettings(currentSiteSettings);
+checkPortalAuth();
+updateClock();
+loadTheme();
+loadAdminAppearance();
+let savedTheme = null;
+let legacyLightTheme = false;
+try {
+savedTheme = localStorage.getItem('spas1m_custom_theme');
+legacyLightTheme = localStorage.getItem('spas1m_theme') === 'light';
+} catch(e) {}
+if (['emerald', 'ocean', 'royal', 'light'].indexOf(savedTheme) !== -1) changeCustomTheme(savedTheme);
+else if (legacyLightTheme && !savedTheme) changeCustomTheme('light');
+loadPublicSiteSettings();
+loadPublicSiteContent();
+loadPublicAnnouncements();
+loadPublicMedia();
+renderDayTabs();
+renderRecipeView();
+renderBudgetTable();
+renderAkgPosters();
+}
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initApp); } else { setTimeout(initApp, 0); }
 })();
 function formatAnnouncementText(value) {
@@ -14549,8 +14666,7 @@ loadPublicSppgTestimonials();
 if (window.location.hash !== '#testimoni') history.replaceState(null, document.title, window.location.pathname + window.location.search + '#testimoni');
 window.scrollTo(0, 0);
 }
-if (window.location.hash === '#login') setTimeout(() => bukaModul('modul-joblist'), 0);
-else if (window.location.hash === '#testimoni') setTimeout(bukaTestimoni, 0);
+if (window.location.hash === '#testimoni') setTimeout(bukaTestimoni, 0);
 else if (window.location.hash === '#info-terbaru') bukaInfoTerbaru();
 else if (window.location.hash === '#info-proyek') setTimeout(bukaInfoProyek, 0);
 else if (window.location.hash === '#sponsor') setTimeout(bukaSponsor, 0);

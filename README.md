@@ -52,9 +52,10 @@ Frontend merupakan situs statis yang disajikan melalui Cloudflare Pages. Supabas
 
 - `/` adalah landing page publik SPAS1.
 - `/daftar-sppg/` menggunakan Edge Function `volunteer-registration`, data wilayah yang sama, dan verifikasi Cloudflare Turnstile untuk menyiapkan organisasi serta mengundang admin.
-- Admin mengikuti tautan undangan melalui email untuk membuat password, lalu masuk dengan email admin di `/masuk/` atau `/app/`. `/masuk/` meneruskan ke login aplikasi yang sudah ada; sesi dan pemeriksaan akses tetap ditangani aplikasi SPAS1.
-- PWA dibuka pada `/app/`. Rute aplikasi dan pendaftaran tidak dimasukkan ke indeks mesin pencari.
-- Supabase Auth **URL Configuration → Redirect URLs** harus mengizinkan `https://spas1.my.id/app/` serta URL `/app/` untuk domain preview atau pengembangan yang digunakan; tautan undangan diarahkan ke rute aplikasi tersebut.
+- Admin mengikuti tautan undangan melalui email untuk membuat password, lalu masuk melalui `/login/`. Setelah login berhasil, aplikasi berpindah ke `/app/#App`; `/masuk/` lama mengarah ke rute login yang baru.
+- Rute `/app/` memindahkan pengguna yang belum memiliki sesi ke `/login/`, kecuali halaman informasi publik dan callback undangan/pemulihan. Pemeriksaan login di browser hanya mengatur alur tampilan; Supabase Auth, Edge Functions, dan RLS tetap menjadi batas keamanan untuk data dan operasi.
+- PWA dibuka pada `/app/`; pengguna tanpa sesi diarahkan ke `/login/`. Rute aplikasi dan pendaftaran tidak dimasukkan ke indeks mesin pencari.
+- Supabase Auth **URL Configuration → Redirect URLs** harus mengizinkan `https://spas1.my.id/app/` serta URL `/app/` untuk domain preview atau pengembangan yang digunakan; tautan undangan tetap diarahkan ke `/app/` agar callback pembuatan password dapat diproses.
 
 ### PWA dan penggunaan offline
 

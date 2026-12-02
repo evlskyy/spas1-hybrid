@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -27,7 +28,7 @@ test('public homepage presents the product and routes users to registration or t
   const homepage = read('index.html');
   assert.match(homepage, /<title>SPAS1 — Platform Operasional SPPG<\/title>/);
   assert.match(homepage, /href="\/daftar-sppg\/"/);
-  assert.match(homepage, /href="\/masuk\/"/);
+  assert.match(homepage, /href="\/login\/"/);
   assert.match(homepage, /id="fitur"/);
   assert.match(homepage, /id="alur"/);
   assert.match(homepage, /\.brand img \{ display: block; flex: 0 0 auto; width: 38px; height: 38px; object-fit: contain; \}/);
@@ -92,7 +93,7 @@ test('registration page follows the shared light/dark theme while retaining its 
   assert.match(registration, /\.back strong \{ color: var\(--mint\); \}/);
 });
 
-test('the previous authenticated application is preserved at /app and remains the only login implementation', function() {
+test('the login route leads into the protected application at /app', function() {
   const app = read('app/index.html');
   const deployedApp = read('dist/app/index.html');
   const login = read('masuk/index.html');
@@ -107,7 +108,7 @@ test('the previous authenticated application is preserved at /app and remains th
   assert.match(app, /id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin\(\)"/);
   assert.match(app, /id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin\(true\)"/);
   assert.match(app, /id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"/);
-  assert.match(app, /if \(window\.location\.hash === '#login'\) setTimeout\(\(\) => bukaModul\('modul-joblist'\), 0\)/);
+  assert.doesNotMatch(app, /window\.location\.hash === '#login'\) setTimeout\(\(\) => bukaModul/);
   assert.match(app, /else if \(window\.location\.hash === '#info-proyek'\) setTimeout\(bukaInfoProyek, 0\)/);
   assert.match(app, /else if \(window\.location\.hash === '#sponsor'\) setTimeout\(bukaSponsor, 0\)/);
   assert.match(app, /onclick="kembaliKeHomeDariHalamanPublik\('#info-proyek'\)"/);
@@ -128,7 +129,7 @@ test('the previous authenticated application is preserved at /app and remains th
   assert.match(deployedApp, /id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin\(\)"/);
   assert.match(deployedApp, /id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin\(true\)"/);
   assert.match(deployedApp, /id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"/);
-  assert.match(deployedApp, /if \(window\.location\.hash === '#login'\) setTimeout\(\(\) => bukaModul\('modul-joblist'\), 0\)/);
+  assert.doesNotMatch(deployedApp, /window\.location\.hash === '#login'\) setTimeout\(\(\) => bukaModul/);
   assert.match(deployedApp, /else if \(window\.location\.hash === '#info-proyek'\) setTimeout\(bukaInfoProyek, 0\)/);
   assert.match(deployedApp, /else if \(window\.location\.hash === '#sponsor'\) setTimeout\(bukaSponsor, 0\)/);
   assert.match(deployedApp, /onclick="kembaliKeHomeDariHalamanPublik\('#info-proyek'\)"/);
@@ -138,8 +139,11 @@ test('the previous authenticated application is preserved at /app and remains th
   const deployedLoginHandler = deployedApp.slice(deployedApp.indexOf('window.handleLogin = function(loginAsAdmin)'), deployedApp.indexOf('window.handleLogout = function()'));
   assert.match(deployedLoginHandler, /if \(res && res\.status === 'success' && res\.sessionToken\) \{[\s\S]*?showMainDashboardAfterPortalLogin\(\);/);
   assert.doesNotMatch(deployedLoginHandler, /if \(adminLogin\) showMainDashboardAfterPortalLogin/);
-  assert.match(login, /window\.location\.replace\('\/app\/#login'\)/);
-  assert.match(login, /href="\/app\/#login"/);
+  assert.match(login, /window\.location\.replace\('\/login\/'\)/);
+  assert.match(login, /href="\/login\/"/);
+  assert.match(read('_redirects'), /^\/login\/ \/app\/index\.html 200$/m);
+  assert.match(read('_redirects'), /^\/masuk\/ \/login\/ 301$/m);
+  assert.equal(read('_redirects'), read('dist/_redirects'));
   for (const loginPage of [app, deployedApp]) {
     const loginFieldsTable = loginPage.slice(loginPage.indexOf('<table class="login-fields-table"'), loginPage.indexOf('</table>', loginPage.indexOf('<table class="login-fields-table"')) + '</table>'.length);
     assert.match(loginPage, /#spas1-webapp-root #loginPortal \.login-fields-table \{ width: 100%;[^}]*border: 1px solid/);
@@ -151,7 +155,8 @@ test('the previous authenticated application is preserved at /app and remains th
     assert.match(loginPage, /localStorage\.getItem\('spas1_main_theme'\) \|\| localStorage\.getItem\('spas1-landing-theme'\)/);
     assert.match(loginPage, /localStorage\.setItem\('spas1-landing-theme', currentTheme\)/);
     assert.ok(loginPage.indexOf("classList.add('ui-theme-terminal', 'ui-font-linux')") < loginPage.indexOf('id="loginPortal"'));
-    assert.match(loginPage, /if \(window\.location\.hash === '#login'\) document\.documentElement\.classList\.add\('public-login-route'\);/);
+    assert.match(loginPage, /\['\/login', '\/login\/'\]\.includes\(window\.location\.pathname\) \|\| window\.location\.hash === '#login'/);
+    assert.match(loginPage, /function redirectUnauthenticatedAppRoute\(\)/);
     assert.match(loginPage, /else if \(window\.location\.hash === '#info-proyek'\) document\.documentElement\.classList\.add\('public-project-info-route'\);/);
     assert.match(loginPage, /else if \(window\.location\.hash === '#sponsor'\) document\.documentElement\.classList\.add\('public-sponsor-route'\);/);
     assert.ok(loginPage.indexOf("classList.add('public-project-info-route')") < loginPage.indexOf('</head>'));
@@ -161,7 +166,7 @@ test('the previous authenticated application is preserved at /app and remains th
     assert.match(loginPage, /html\.public-login-route #view-home,[\s\S]*?#view-admin \{ display: none !important; \}/);
     assert.match(loginPage, /html\.public-login-route #spas1-webapp-root #loginPortal \{[^}]*display: flex !important/);
     assert.match(loginPage, /loadAuthenticatedSppgIdentityStatus\(\);\s*exitPublicLoginRoute\(\);/);
-    assert.match(loginPage, /function exitPublicLoginRoute\(\) \{ if \(!document\.documentElement\.classList\.contains\('public-login-route'\)\) return;/);
+    assert.match(loginPage, /function exitPublicLoginRoute\(\) \{ if \(!document\.documentElement\.classList\.contains\('public-login-route'\)\) return; document\.documentElement\.classList\.remove\('public-login-route'\); history\.replaceState\(null, document\.title, '\/app\/#App'\); \}/);
     assert.doesNotMatch(loginPage, /login-dashboard-preview \{[^}]*transform:\s*rotate/);
     assert.match(loginPage, /login-visual-copy h2 \{[^}]*color: #fff !important/);
     assert.match(loginPage, /login-visual-copy p \{[^}]*color: rgba\(255,255,255,\.88\) !important/);
@@ -210,12 +215,45 @@ test('SPPG registration uses the existing region proxy, Turnstile verification, 
   assert.equal(manifest.start_url, '/app/');
 });
 
+test('direct app routes require a live login while public pages and auth callbacks remain reachable', function() {
+  for (const appPath of ['app/index.html', 'dist/app/index.html']) {
+    const app = read(appPath);
+    const start = app.indexOf('function redirectUnauthenticatedAppRoute()');
+    const end = app.indexOf('\nfunction initApp()', start);
+    assert.notEqual(start, -1, appPath + ' is missing its route guard');
+    assert.notEqual(end, -1, appPath + ' is missing its route guard boundary');
+    const guard = app.slice(start, end) + '\nthis.redirectResult = redirectUnauthenticatedAppRoute();';
+    const runGuard = (pathname, hash, authenticated) => {
+      let destination = '';
+      const context = {
+        URLSearchParams,
+        window: {
+          location: { pathname, hash, replace: (value) => { destination = value; } },
+          SPAS1_SUPABASE_SESSION: authenticated ? 'session' : '',
+          SPAS1_AUTH_TOKEN: authenticated ? 'session' : '',
+          SPAS1_AUTH_ROLE: authenticated ? 'admin' : ''
+        }
+      };
+      vm.runInNewContext(guard, context);
+      return { result: context.redirectResult, destination };
+    };
+
+    assert.deepEqual(runGuard('/app/', '#App', false), { result: true, destination: '/login/' }, appPath);
+    assert.deepEqual(runGuard('/app/', '#App', true), { result: false, destination: '' }, appPath);
+    assert.deepEqual(runGuard('/app/', '#info-proyek', false), { result: false, destination: '' }, appPath);
+    assert.deepEqual(runGuard('/app/', '#type=invite&access_token=token', false), { result: false, destination: '' }, appPath);
+    assert.deepEqual(runGuard('/app/', '#login', false), { result: true, destination: '/login/' }, appPath);
+    assert.deepEqual(runGuard('/login/', '', false), { result: false, destination: '' }, appPath);
+  }
+});
+
 test('source and published portal routes are synchronized', function() {
   for (const [source, deployed] of [
     ['index.html', 'dist/index.html'],
     ['daftar-sppg/index.html', 'dist/daftar-sppg/index.html'],
     ['masuk/index.html', 'dist/masuk/index.html'],
-    ['sppg-registration.js', 'dist/sppg-registration.js']
+    ['sppg-registration.js', 'dist/sppg-registration.js'],
+    ['_redirects', 'dist/_redirects']
   ]) {
     assert.equal(read(source), read(deployed), source + ' should match ' + deployed);
   }

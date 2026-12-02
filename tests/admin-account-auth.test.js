@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+const deployedHtml = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/admin_account_usernames_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/admin-account-auth/index.ts'), 'utf8');
 const config = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
@@ -23,6 +24,19 @@ test('SUPER ADMIN login resolves usernames server-side and preserves Auth email 
   assert.match(edgeFunction, /spas1_admin_login_resolve_email/);
   assert.match(edgeFunction, /hashLoginKey\(userId\)/);
   assert.match(edgeFunction, /data\.user\.app_metadata\?\.role !== "admin"/);
+});
+
+test('published admin login uses the username-aware Edge Function and completes MFA', function() {
+  const start = deployedHtml.indexOf("case 'verifyAdminLogin':");
+  const end = deployedHtml.indexOf("\ncase 'verifyModuleLogin':", start);
+  const loginSource = deployedHtml.slice(start, end);
+
+  assert.notEqual(start, -1, 'Missing published admin login handler');
+  assert.notEqual(end, -1, 'Missing published admin login boundary');
+  assert.match(loginSource, /callSupabaseFunction\('admin-account-auth'/);
+  assert.match(loginSource, /action:\s*'login'/);
+  assert.match(loginSource, /completeMfaAuthentication\(result\.session\)/);
+  assert.doesNotMatch(loginSource, /supabaseLogin\(payload\.username,\s*payload\.password,\s*'@admin\.spas1\.local'\)/);
 });
 
 test('username and password fields use accessible floating labels on login screens', function() {
