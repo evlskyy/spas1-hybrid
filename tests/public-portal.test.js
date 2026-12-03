@@ -26,7 +26,7 @@ test('all SPAS1 pages use the shared yellow text-selection theme', function() {
 
 test('public homepage presents the product and routes users to registration or the existing login portal', function() {
   const homepage = read('index.html');
-  assert.match(homepage, /<title>Spas1_Hybrid - Aplikasi Web Komprehensif<\/title>/);
+  assert.match(homepage, /<title>Spas1_Hybrid - Sistem Aplikasi Operasional Multi SPPG<\/title>/);
   assert.match(homepage, /href="\/daftar-sppg\/"/);
   assert.match(homepage, /href="\/login\/"/);
   assert.match(homepage, /id="fitur"/);
