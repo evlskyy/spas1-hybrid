@@ -5361,7 +5361,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </section>
 <section id="slKitchenUsagePanel" class="hidden">
 <div class="sl-filter-bar"><div><h3 class="text-base font-black">Sisa Pemakaian Harian</h3><p class="text-xs text-gray-400 mt-1">Catat pemakaian dalam satuan utama dan pecahan. SUPER ADMIN dapat memindahkan seluruh sisa tercatat kembali ke stok gudang.</p></div><button type="button" onclick="loadDailyKitchenUsage()" class="sl-btn-export"><i class="fa-solid fa-rotate"></i> Muat Ulang</button></div>
-<button id="slKitchenUsageFolder" type="button" class="accounting-folder-card stock-folder-card" role="button" aria-label="Buka folder pemakaian harian" onclick="openKitchenUsageFolder(slSelectedStockDate)"><img class="accounting-folder-icon" src="/assets/spas1-folder.svg" alt="Folder"><span class="accounting-folder-card-main"><strong>Folder Pemakaian Koki</strong><small id="slKitchenUsageFolderMeta">Memuat folder harian...</small></span><span id="slKitchenUsageFolderCount" class="accounting-folder-card-count">0 transaksi</span></button>
+<button id="slKitchenUsageFolder" type="button" class="accounting-folder-card stock-folder-card" role="button" aria-label="Buka folder pemakaian harian" onclick="openKitchenUsageArchive()"><img class="accounting-folder-icon" src="/assets/spas1-folder.svg" alt="Folder"><span class="accounting-folder-card-main"><strong>Folder Pemakaian Koki</strong><small id="slKitchenUsageFolderMeta">Memuat folder harian...</small></span><span id="slKitchenUsageFolderCount" class="accounting-folder-card-count">0 transaksi</span></button>
 <div class="sl-daily-view-tabs" role="tablist" aria-label="Tampilan pemakaian koki"><button type="button" id="slKitchenActiveTab" class="sl-daily-view-tab" aria-pressed="true" onclick="setKitchenUsageArchiveView(false)">Aktif</button><button type="button" id="slKitchenSavedTab" class="sl-daily-view-tab" aria-pressed="false" onclick="setKitchenUsageArchiveView(true)">Tersimpan</button></div>
 <div class="sl-daily-table-wrapper"><table class="sl-table"><thead><tr><th>No</th><th>Bahan Keluar Gudang</th><th>Jumlah Dikeluarkan</th><th>Jumlah Dipakai Koki</th><th>Sisa di Dapur</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="slKitchenUsageRows"><tr><td colspan="7" class="text-center py-6">Memuat data pemakaian harian...</td></tr></tbody></table></div>
 </section>
@@ -5847,6 +5847,15 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="sl-purchase-archive-body">
 <div id="slPurchaseTransactionFolders" class="sl-purchase-archive-list" aria-label="Folder transaksi berdasarkan tanggal"><p class="text-xs text-gray-500">Memuat transaksi...</p></div>
 <div id="slPurchaseTransactionDetail" class="sl-purchase-archive-detail" aria-live="polite"><p class="text-sm text-gray-500">Pilih transaksi pembelian di sebelah kiri.</p></div>
+</div>
+</div>
+</section>
+<section id="slKitchenUsageArchiveModal" class="sl-purchase-archive-overlay" aria-hidden="true" aria-labelledby="slKitchenUsageArchiveTitle">
+<div class="sl-purchase-archive-card" role="dialog" aria-modal="true">
+<div class="sl-purchase-archive-header"><div><h2 id="slKitchenUsageArchiveTitle" class="text-lg font-black">Data Pemakaian Koki</h2><p class="mt-1 text-xs text-gray-400">Folder otomatis berdasarkan tanggal pemakaian. Pilih folder untuk melihat rincian dan menghapus catatan salah input.</p></div><button type="button" class="sl-movement-close" onclick="closeKitchenUsageArchive()">Tutup</button></div>
+<div class="sl-purchase-archive-body">
+<div id="slKitchenUsageArchiveFolders" class="sl-purchase-archive-list" aria-label="Folder pemakaian berdasarkan tanggal"><p class="text-xs text-gray-500">Memuat pemakaian...</p></div>
+<div id="slKitchenUsageArchiveDetail" class="sl-purchase-archive-detail" aria-live="polite"><p class="text-sm text-gray-500">Pilih folder tanggal untuk melihat rincian pemakaian.</p></div>
 </div>
 </div>
 </section>
@@ -6701,6 +6710,9 @@ let slPurchaseSuppliers = [];
 let slPurchaseTransactions = [];
 let slSelectedPurchaseTransactionId = '';
 let slSelectedPurchaseFolder = '';
+let slKitchenUsageTransactions = [];
+let slSelectedKitchenUsageFolder = '';
+let slSelectedKitchenUsageId = '';
 let slEditingPurchaseId = '';
 let slEditingPurchaseReport = null;
 let slPurchaseBarcodeStream = null;
@@ -8487,6 +8499,30 @@ limit: '1000'
 if (!Array.isArray(items)) throw new Error('Rincian folder belanja dari Supabase tidak valid.');
 return { status: 'success', reports: reports, items: items };
 }
+case 'fetchKitchenUsageArchive': {
+requireSupabaseSession();
+if (!['admin', 'stok', 'persiapan'].includes(window.SPAS1_AUTH_ROLE)) throw new Error('Login Stok Logistik diperlukan untuk membuka arsip pemakaian.');
+const usage = await supabaseRequest('modul3_stok_logistik_pemakaian_harian', {
+query: { select: '*', Status: 'eq.Aktif', order: 'Tanggal.desc', limit: '2000' }
+});
+if (!Array.isArray(usage)) throw new Error('Daftar arsip pemakaian dari Supabase tidak valid.');
+const movementIds = usage.map(function(row) { return String(row['Transaksi Keluar ID'] || ''); }).filter(function(id) {
+return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+});
+let movements = [];
+const movementBatches = [];
+for (let index = 0; index < movementIds.length; index += 100) movementBatches.push(movementIds.slice(index, index + 100));
+if (movementBatches.length) {
+const movementResults = await Promise.all(movementBatches.map(function(batch) {
+return supabaseRequest('modul3_stok_logistik_transaksi', {
+query: { select: '*', ID: 'in.(' + batch.join(',') + ')', Tipe: 'eq.Keluar', Status: 'eq.Aktif', limit: '100' }
+});
+}));
+if (movementResults.some(function(rows) { return !Array.isArray(rows); })) throw new Error('Rincian transaksi arsip pemakaian dari Supabase tidak valid.');
+movements = movementResults.flat();
+}
+return { status: 'success', usage: usage, movements: movements };
+}
 case 'fetchDailyKitchenUsage': {
 requireSupabaseSession();
 if (!['admin', 'stok', 'persiapan'].includes(window.SPAS1_AUTH_ROLE)) throw new Error('Login Stok Logistik diperlukan untuk melihat pemakaian harian.');
@@ -8721,6 +8757,21 @@ p_note: note
 });
 if (!result || !result.usage) throw new Error('Sisa pemakaian tidak berhasil dikonfirmasi oleh Supabase.');
 return { status: 'success', data: result.usage, message: 'Pemakaian harian berhasil disimpan.' };
+}
+case 'cancelKitchenUsage': {
+requireSupabaseSession();
+if (!['admin', 'persiapan'].includes(window.SPAS1_AUTH_ROLE)) throw new Error('Pembatalan pemakaian hanya dapat dilakukan oleh Koki atau SUPER ADMIN.');
+const movementId = String(payload.movementId || '');
+const reason = String(payload.reason || '').trim();
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(movementId) || reason.length < 5) {
+throw new Error('ID pemakaian dan alasan pembatalan minimal 5 karakter wajib diisi.');
+}
+const result = await supabaseRpc('cancel_stok_logistik_kitchen_usage', {
+p_movement_id: movementId,
+p_reason: reason
+});
+if (!result || !result.usage) throw new Error('Pemakaian harian tidak berhasil dibatalkan.');
+return { status: 'success', data: result.usage, message: 'Pemakaian harian berhasil dibatalkan dan alokasi FEFO dikembalikan.' };
 }
 case 'returnKitchenUsageRemainder': {
 requireSupabaseSession();
@@ -12416,6 +12467,148 @@ selectStockWorkday(String(date));
 selectDailyStockView('kitchen');
 showToast('✅ Folder pemakaian ' + String(date) + ' dibuka.');
 }
+async function openKitchenUsageArchive(openDate) {
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (!modal) return;
+modal.classList.remove('has-purchase-detail');
+slSelectedKitchenUsageFolder = '';
+modal.classList.add('visible');
+modal.setAttribute('aria-hidden', 'false');
+await loadKitchenUsageArchive();
+const targetDate = String(openDate || '');
+if (targetDate && slKitchenUsageTransactions.some(function(row) { return row.folderDate === targetDate; })) {
+openKitchenUsageArchiveFolder(targetDate);
+}
+}
+function closeKitchenUsageArchive() {
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (modal) {
+modal.classList.remove('visible');
+modal.classList.remove('has-purchase-detail');
+modal.setAttribute('aria-hidden', 'true');
+}
+slSelectedKitchenUsageFolder = '';
+slSelectedKitchenUsageId = '';
+}
+async function loadKitchenUsageArchive() {
+const list = document.getElementById('slKitchenUsageArchiveFolders');
+const detail = document.getElementById('slKitchenUsageArchiveDetail');
+if (!list || !detail) return;
+list.innerHTML = '<p class="text-xs text-gray-500">Memuat pemakaian...</p>';
+try {
+const result = await callSupabase('fetchKitchenUsageArchive', {});
+if (!result || !Array.isArray(result.usage) || !Array.isArray(result.movements)) throw new Error('Respons arsip pemakaian tidak valid.');
+slKitchenUsageTransactions = [];
+const movementMap = new Map(result.movements.map(function(row) { return [String(row.ID), row]; }));
+result.usage.forEach(function(row) {
+const movementId = String(row['Transaksi Keluar ID'] || '');
+const movement = movementMap.get(movementId) || {};
+slKitchenUsageTransactions.push(Object.assign({}, row, {
+movementId: movementId,
+name: movement['Nama Item'] || 'Pemakaian dapur',
+category: movement.Kategori || '-',
+unit: movement.Satuan || '',
+smallUnit: movement['Satuan Pecahan'] || '',
+conversionFactor: movement['Faktor Konversi'] || null,
+folderDate: String(row.Tanggal || '').slice(0, 10)
+}));
+});
+renderKitchenUsageArchiveFolders();
+} catch (error) {
+list.innerHTML = '<p class="text-xs text-rose-400">Gagal memuat arsip: ' + escapeHtml(error.message) + '</p>';
+}
+}
+function renderKitchenUsageArchiveFolders() {
+const list = document.getElementById('slKitchenUsageArchiveFolders');
+const detail = document.getElementById('slKitchenUsageArchiveDetail');
+if (!list || !detail) return;
+const grouped = new Map();
+slKitchenUsageTransactions.forEach(function(row) {
+if (!grouped.has(row.folderDate)) grouped.set(row.folderDate, []);
+grouped.get(row.folderDate).push(row);
+});
+if (!grouped.size) {
+slSelectedKitchenUsageFolder = '';
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (modal) modal.classList.remove('has-purchase-detail');
+list.innerHTML = '<p class="text-xs text-gray-500">Belum ada pemakaian tersimpan pada minggu ini.</p>';
+detail.innerHTML = '<p class="text-sm text-gray-500">Belum ada rincian pemakaian tersimpan.</p>';
+return;
+}
+const dates = Array.from(grouped.keys()).sort().reverse();
+if (!grouped.has(slSelectedKitchenUsageFolder)) slSelectedKitchenUsageFolder = '';
+list.innerHTML = dates.map(function(date) {
+const rows = grouped.get(date);
+return '<button type="button" class="sl-purchase-archive-folder" aria-current="' + String(date === slSelectedKitchenUsageFolder) + '" onclick="openKitchenUsageArchiveFolder(this.dataset.date)" data-date="' + escapeHtml(date) + '"><img class="accounting-folder-icon" src="/assets/spas1-folder.svg" alt="Folder"><span><strong>' + escapeHtml(formatPurchaseDate(date + 'T12:00:00+07:00')) + '</strong><small>Pemakaian Koki</small></span><span class="sl-purchase-archive-folder-count">' + rows.length + ' baris</span></button>';
+}).join('');
+if (slSelectedKitchenUsageFolder) {
+openKitchenUsageArchiveFolder(slSelectedKitchenUsageFolder);
+} else {
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (modal) modal.classList.remove('has-purchase-detail');
+detail.innerHTML = '<p class="text-sm text-gray-500">Pilih folder tanggal untuk melihat rincian pemakaian.</p>';
+}
+}
+function openKitchenUsageArchiveFolder(date) {
+const normalizedDate = String(date || '');
+if (!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate) || !slKitchenUsageTransactions.some(function(row) { return row.folderDate === normalizedDate; })) return;
+slSelectedKitchenUsageFolder = normalizedDate;
+slSelectedKitchenUsageId = '';
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (modal) modal.classList.add('has-purchase-detail');
+renderKitchenUsageArchiveFoldersOnly();
+renderKitchenUsageArchiveDetail();
+}
+function renderKitchenUsageArchiveFoldersOnly() {
+const list = document.getElementById('slKitchenUsageArchiveFolders');
+if (!list) return;
+const grouped = new Map();
+slKitchenUsageTransactions.forEach(function(row) {
+if (!grouped.has(row.folderDate)) grouped.set(row.folderDate, []);
+grouped.get(row.folderDate).push(row);
+});
+list.innerHTML = Array.from(grouped.keys()).sort().reverse().map(function(folderDate) {
+const rows = grouped.get(folderDate);
+return '<button type="button" class="sl-purchase-archive-folder" aria-current="' + String(folderDate === slSelectedKitchenUsageFolder) + '" onclick="openKitchenUsageArchiveFolder(this.dataset.date)" data-date="' + escapeHtml(folderDate) + '"><img class="accounting-folder-icon" src="/assets/spas1-folder.svg" alt="Folder"><span><strong>' + escapeHtml(formatPurchaseDate(folderDate + 'T12:00:00+07:00')) + '</strong><small>Pemakaian Koki</small></span><span class="sl-purchase-archive-folder-count">' + rows.length + ' baris</span></button>';
+}).join('');
+}
+function renderKitchenUsageArchiveDetail() {
+const detail = document.getElementById('slKitchenUsageArchiveDetail');
+if (!detail) return;
+const rows = slKitchenUsageTransactions.filter(function(row) { return row.folderDate === slSelectedKitchenUsageFolder; });
+if (!rows.length) {
+detail.innerHTML = '<p class="text-sm text-gray-500">Tidak ada rincian pada folder ini.</p>';
+return;
+}
+detail.innerHTML = '<button type="button" class="sl-purchase-detail-back btn-kembali-animated" onclick="closeKitchenUsageFolderDetail()"><i class="fa-solid fa-arrow-left"></i> Kembali ke semua folder</button><div class="mb-3"><h3 class="text-base font-black">Pemakaian ' + escapeHtml(formatPurchaseDate(slSelectedKitchenUsageFolder + 'T12:00:00+07:00')) + '</h3></div>' +
+'<div class="sl-daily-table-wrapper"><table class="sl-table"><thead><tr><th>Bahan</th><th>Jumlah Dikeluarkan</th><th>Jumlah Dipakai</th><th>Sisa Dapur</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>' + rows.map(function(row) {
+const movementId = escapeHtml(row.movementId);
+return '<tr><td>' + escapeHtml(row.name) + '<br><small>' + escapeHtml(row.category) + '</small></td><td>' + escapeHtml(formatStockEquivalent(Number(row['Jumlah Keluar']) || 0, row.unit, row.smallUnit, row.conversionFactor)) + '</td><td>' + escapeHtml(formatStockEquivalent(Number(row['Jumlah Dipakai']) || 0, row.unit, row.smallUnit, row.conversionFactor)) + '</td><td>' + escapeHtml(formatStockEquivalent(Number(row['Sisa Dapur']) || 0, row.unit, row.smallUnit, row.conversionFactor)) + '</td><td>' + escapeHtml(row.Catatan || '-') + '</td><td><button type="button" class="sl-btn-export" style="background:#DC2626" data-movement-id="' + movementId + '" onclick="deleteKitchenUsageArchive(this)"><i class="fa-solid fa-trash"></i> Hapus</button></td></tr>';
+}).join('') + '</tbody></table></div>';
+}
+function closeKitchenUsageFolderDetail() {
+slSelectedKitchenUsageFolder = '';
+const modal = document.getElementById('slKitchenUsageArchiveModal');
+if (modal) modal.classList.remove('has-purchase-detail');
+renderKitchenUsageArchiveFolders();
+}
+async function deleteKitchenUsageArchive(button) {
+const movementId = String(button.dataset.movementId || '');
+if (!movementId) return;
+if (!confirm('Hapus catatan pemakaian ini? Jumlah yang dipakai akan dikembalikan dan alokasi FEFO dikoreksi.')) return;
+const reason = prompt('Masukkan alasan hapus (minimal 5 karakter).');
+if (reason === null) return;
+button.disabled = true;
+try {
+await callSupabase('cancelKitchenUsage', { movementId: movementId, reason: reason });
+await loadKitchenUsageArchive();
+await loadDailyKitchenUsage();
+showToast('✅ Catatan pemakaian berhasil dihapus dan FEFO dikoreksi.');
+} catch (error) {
+showToast('❌ Gagal menghapus pemakaian: ' + error.message);
+button.disabled = false;
+}
+}
 function setKitchenUsageArchiveView(openArchive) {
 slKitchenUsageArchiveOpen = Boolean(openArchive);
 const activeTab = document.getElementById('slKitchenActiveTab');
@@ -12520,6 +12713,7 @@ note: note
 });
 await loadDailyKitchenUsage();
 setKitchenUsageArchiveView(true);
+await openKitchenUsageArchive(slSelectedStockDate);
 const folderLabel = slSelectedStockDate || localDateInputValue();
 showToast('✅ Tersimpan di folder pemakaian ' + folderLabel + '. ' + result.message + ' Sisa dapur: ' + formatStockEquivalent(issued - usedQuantity, row.dataset.unit, row.dataset.smallUnit, factor) + '.');
 } catch (error) {

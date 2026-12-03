@@ -153,6 +153,15 @@ test('purchase order detail expands to a full-page view with a back control', fu
   assert.match(html, /body\.app-light-mode \.sl-purchase-detail-back \{[^}]*#047857/);
 });
 
+test('kitchen usage archive opens date folders in the same full-detail mode as purchase folders', function() {
+  assert.match(html, /case 'fetchKitchenUsageArchive':[\s\S]*modul3_stok_logistik_pemakaian_harian[\s\S]*order: 'Tanggal\.desc'/);
+  assert.match(html, /function openKitchenUsageArchiveFolder\(date\)[\s\S]*classList\.add\('has-purchase-detail'\)/);
+  assert.match(html, /function closeKitchenUsageFolderDetail\(\)[\s\S]*classList\.remove\('has-purchase-detail'\)/);
+  assert.match(html, /function renderKitchenUsageArchiveFolders\(\)[\s\S]*Pilih folder tanggal untuk melihat rincian pemakaian/);
+  assert.match(html, /async function deleteKitchenUsageArchive\(button\)[\s\S]*cancelKitchenUsage/);
+  assert.match(html, /await openKitchenUsageArchive\(slSelectedStockDate\)/);
+});
+
 test('purchase archive folder cards use high-contrast colors in the default light theme', function() {
   assert.match(html, /body\.app-light-mode \.sl-purchase-archive-folder \{ border-color:#94A3B8;background:#F1F5F9;color:#0F172A; \}/);
   assert.match(html, /body\.app-light-mode \.sl-purchase-archive-folder\[aria-current="true"\] \{ border-color:#047857;background:#D1FAE5;color:#064E3B; \}/);

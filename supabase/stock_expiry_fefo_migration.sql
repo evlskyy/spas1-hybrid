@@ -172,7 +172,7 @@ begin
     end loop;
   end if;
 
-  if coalesce(new."Jumlah Dipakai", 0) <= 0 then
+  if coalesce(new."Status", 'Aktif') <> 'Aktif' or coalesce(new."Jumlah Dipakai", 0) <= 0 then
     new."Alokasi FEFO" := '[]'::jsonb;
     return new;
   end if;
@@ -187,6 +187,51 @@ revoke all on function public.sync_stok_logistik_usage_fefo() from public, anon;
 
 drop trigger if exists sync_stok_logistik_usage_fefo on public."modul3_stok_logistik_pemakaian_harian";
 create trigger sync_stok_logistik_usage_fefo
-before insert or update of "Jumlah Dipakai", "Alokasi FEFO", "Item ID"
+before insert or update of "Jumlah Dipakai", "Alokasi FEFO", "Item ID", "Status"
 on public."modul3_stok_logistik_pemakaian_harian"
 for each row execute function public.sync_stok_logistik_usage_fefo();
+
+create or replace function public.cancel_stok_logistik_kitchen_usage(
+  p_movement_id uuid,
+  p_reason text
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_usage public."modul3_stok_logistik_pemakaian_harian"%rowtype;
+  v_sppg_id uuid := public.spas1_current_sppg_id();
+begin
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') not in ('admin', 'module') then
+    raise exception 'Akses pemakaian dapur diperlukan untuk membatalkan catatan.';
+  end if;
+  if v_sppg_id is null then raise exception 'Keanggotaan SPPG aktif diperlukan.'; end if;
+  if p_movement_id is null or length(coalesce(btrim(p_reason), '')) < 5 then
+    raise exception 'ID pemakaian dan alasan pembatalan minimal 5 karakter wajib diisi.';
+  end if;
+
+  select * into v_usage
+  from public."modul3_stok_logistik_pemakaian_harian"
+  where "Transaksi Keluar ID" = p_movement_id
+    and sppg_id = v_sppg_id
+    and "Status" = 'Aktif'
+  for update;
+  if not found then raise exception 'Catatan pemakaian tidak ditemukan atau sudah dibatalkan.'; end if;
+
+  update public."modul3_stok_logistik_pemakaian_harian"
+  set "Status" = 'Dibatalkan',
+      "Dibatalkan Pada" = clock_timestamp(),
+      "Dibatalkan Oleh" = auth.uid(),
+      "Alasan Pembatalan" = left(btrim(p_reason), 500)
+  where "Transaksi Keluar ID" = p_movement_id
+    and sppg_id = v_sppg_id
+    and "Status" = 'Aktif'
+  returning * into v_usage;
+
+  return jsonb_build_object('usage', to_jsonb(v_usage));
+end;
+$$;
+
+revoke all on function public.cancel_stok_logistik_kitchen_usage(uuid, text) from public, anon;
+grant execute on function public.cancel_stok_logistik_kitchen_usage(uuid, text) to authenticated;

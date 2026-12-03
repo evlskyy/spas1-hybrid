@@ -33,6 +33,9 @@ test('kitchen usage exposes a dated folder and save confirmation', function() {
   assert.match(html, /slKitchenSavedTab/);
   assert.match(html, /setKitchenUsageArchiveView\(true\)/);
   assert.match(html, /Tersimpan di folder pemakaian/);
+  assert.match(html, /Data Pemakaian Koki/);
+  assert.match(html, /renderKitchenUsageArchiveDetail/);
+  assert.match(html, /deleteKitchenUsageArchive/);
 });
 
 test('menu requirements calculate portions, unit conversions, and shortage', function() {
