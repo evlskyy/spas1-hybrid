@@ -60,9 +60,13 @@ test('Support Sky displays only the verified manual transfer destinations', func
   assert.equal((sourcePage.match(/class="transfer-owner">Atas nama <strong>Setiawan<\/strong><\/span>/g) || []).length, 3);
   assert.match(sourcePage, /\.transfer-owner strong \{ color: #000; font-weight: 850; \}/);
   assert.match(sourcePage, /body:not\(\.app-light-mode\) \.transfer-owner strong \{ color: var\(--appearance-text\); \}/);
-  assert.match(sourcePage, /class="qris-icon"[\s\S]*<span>QRIS belum tersedia<\/span>/);
+  assert.match(sourcePage, /<aside class="support-warning" aria-labelledby="supportWarningTitle">[\s\S]*<h3 class="support-warning-heading" id="supportWarningTitle">[\s\S]*Perhatian<\/h3>/);
+  assert.match(sourcePage, /tidak pernah menunjuk pihak mana pun[\s\S]*Tidak ada biaya atau donasi wajib[\s\S]*Dukungan di halaman ini bersifat sukarela/);
+  assert.match(sourcePage, /class="support-warning-links"[\s\S]*href="https:\/\/www\.instagram\.com\/evlskyy\/"[\s\S]*Instagram · @evlskyy[\s\S]*href="https:\/\/github\.com\/evlskyy\/spas1-v2"[\s\S]*GitHub · @evlskyy/);
+  assert.match(sourcePage, /permintaan pembayaran lain[\s\S]*patut dianggap <strong>penipuan<\/strong>/);
+  assert.match(sourcePage, /Domain resmi:<\/strong> <a href="https:\/\/spas1\.my\.id\/"[\s\S]*>spas1\.my\.id<\/a>[\s\S]*Waspadai domain palsu:<\/strong> spas1\.xyz/);
   assert.doesNotMatch(sourcePage, /\bBCA\b/);
-  assert.match(sourcePage, /QRIS belum tersedia[\s\S]*QRIS statis resmi/);
+  assert.doesNotMatch(sourcePage, /QRIS belum tersedia|QRIS statis resmi/);
   assert.match(sourcePage, /navigator\.clipboard\.writeText/);
   assert.equal((sourcePage.match(/data-copy-type="Nomor rekening"/g) || []).length, 2);
   assert.equal((sourcePage.match(/data-copy-type="Nomor HP"/g) || []).length, 1);

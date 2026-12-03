@@ -28,6 +28,15 @@ test('SPPG registration includes a visible link back to the public landing page'
   assert.match(registration, /class="landing-return" href="\/" aria-label="Kembali ke landing page"/);
 });
 
+test('SPAS1 project identity explains each icon beside its meaning', function() {
+  for (const page of [html, deployedHtml]) {
+    assert.match(page, /<p class="home-project-mark-legend-item"><img data-spas1-logo="true"[^>]*alt=""[^>]*><span><strong>Ikon S:<\/strong> huruf S menandai identitas SPAS1\.<\/span><\/p>/);
+    assert.match(page, /<p class="home-project-mark-legend-item"><i class="fa-solid fa-comment-dots" aria-hidden="true"><\/i><span><strong>Balon percakapan:<\/strong> melambangkan komunikasi dan koordinasi kerja tim SPPG\.<\/span><\/p>/);
+    assert.match(page, /home-project-color-swatch-white[^>]*aria-hidden="true"><\/span><span><strong>Warna putih pada huruf S:<\/strong> melambangkan kejelasan dan keterbukaan informasi\./);
+    assert.match(page, /home-project-color-swatch-turquoise[^>]*aria-hidden="true"><\/span><span><strong>Warna toska pada balon percakapan:<\/strong> melambangkan komitmen terhadap gizi sehat dan pelayanan yang bermanfaat bagi masyarakat\./);
+  }
+});
+
 test('sponsor 404 keeps its original ASCII title font responsive and keeps generated hybrid art in the footer', function() {
   assert.match(html, /\.sponsor-404-panel \{[^}]*width: min\(640px, 100%\);/);
   assert.match(html, /body:has\(#view-sponsor:not\(\.hidden\)\) #view-sponsor \.sponsor-404-panel \{[^}]*background: #0B1C10 !important/);

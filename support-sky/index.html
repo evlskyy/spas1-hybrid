@@ -136,11 +136,16 @@
     .copy-transfer { min-height: 34px; margin-top: 12px; padding: 0 10px; border: 1px solid var(--appearance-border); border-radius: 7px; background: var(--appearance-muted); color: var(--appearance-text); font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
     .copy-transfer:hover, .copy-transfer:focus-visible { border-color: var(--appearance-accent); outline: none; }
     .transfer-message { position: fixed; z-index: 20; top: 50%; left: 50%; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; margin: 0; padding: 10px 14px; transform: translate(-50%, -50%); border: 1px solid var(--appearance-border); border-radius: 999px; background: var(--appearance-muted); color: var(--appearance-text); box-shadow: var(--appearance-shadow); font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; pointer-events: none; }
-    .qris-note { margin: 14px 0 0; padding: 12px; border: 1px solid var(--appearance-border); border-radius: 8px; background: var(--appearance-muted); color: var(--appearance-text); font-size: 11px; line-height: 1.6; }
-    .qris-note strong { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--appearance-accent); }
-    .qris-icon { display: grid; width: 32px; height: 30px; flex: 0 0 32px; place-items: center; border: 1px solid rgba(19, 122, 54, .35); border-radius: 7px; background: #eaf5ec; color: #137a36; }
-    .qris-icon svg { display: block; width: 22px; height: 22px; }
-    body[class*="ui-theme-"] :is(.transfer-panel,.transfer-account,.copy-transfer,.qris-note) { border-color: var(--appearance-border); }
+    .support-warning { display: grid; gap: 9px; margin: 14px 0 0; padding: 13px; border: 1px solid rgba(245, 158, 11, .38); border-radius: 8px; background: rgba(245, 158, 11, .08); color: var(--appearance-text); font-size: 11px; line-height: 1.6; }
+    .support-warning-heading { display: flex; align-items: center; gap: 8px; margin: 0; color: #fbbf24; font-size: 14px; font-weight: 850; }
+    .support-warning-icon { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border: 1px solid rgba(245, 158, 11, .42); border-radius: 7px; background: rgba(245, 158, 11, .12); }
+    .support-warning-icon svg { display: block; width: 17px; height: 17px; }
+    .support-warning p { margin: 0; }
+    .support-warning-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .support-warning-links .profile-social-link { min-height: 32px; }
+    .support-warning-domains { display: grid; gap: 3px; }
+    .support-warning-domains strong { color: #fbbf24; }
+    body[class*="ui-theme-"] :is(.transfer-panel,.transfer-account,.copy-transfer,.support-warning) { border-color: var(--appearance-border); }
     .back { display: inline-flex; align-items: center; gap: 7px; margin-top: 19px; color: #91a4bc; font-size: 12px; font-weight: 700; text-decoration: none; }
     .back:hover { color: #e0f2fe; }
     .footer { margin-top: 21px; color: #63748a; font-size: 10px; line-height: 1.6; text-align: center; }
@@ -303,10 +308,17 @@
           </article>
         </div>
         <p id="transferCopyMessage" class="transfer-message" role="status" aria-live="polite" hidden></p>
-        <div class="qris-note">
-          <strong><span class="qris-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3h7v7H3zm2 2v3h3V5zm9-2h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zm9-2h2v2h-2zm3 0h4v2h-4zm-3 3h3v4h-2v-2h-1zm5 1h2v3h-4v-2h2z" fill="currentColor"/><path d="M14 11h2v2h-2zm4 0h2v2h-2z" fill="currentColor"/></svg></span><span>QRIS belum tersedia</span></strong>
-          Untuk menerima pembayaran QR yang dapat dipindai dan langsung dibayar melalui aplikasi bank atau dompet digital, unggah QRIS statis resmi yang diterbitkan bank atau penyedia QRIS Anda. Nomor rekening/HP saja tidak dapat diubah menjadi QR pembayaran yang valid.
-        </div>
+        <aside class="support-warning" aria-labelledby="supportWarningTitle">
+          <h3 class="support-warning-heading" id="supportWarningTitle"><span class="support-warning-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.5A1.7 1.7 0 0 0 3.9 20h16.2a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg></span>Perhatian</h3>
+          <p>Saya tidak pernah menunjuk pihak mana pun untuk meminta uang atau menggalang dana atas nama tim/developer <strong>SPAS1 Hybrid</strong>. Tidak ada biaya atau donasi wajib untuk menggunakan aplikasi. Dukungan di halaman ini bersifat sukarela kepada developer, bukan pembayaran layanan aplikasi.</p>
+          <p>Perubahan domain atau pembaruan versi akan diumumkan melalui akun resmi saya. Untuk project publik, ikuti:</p>
+          <nav class="support-warning-links" aria-label="Akun resmi untuk pengumuman SPAS1 Hybrid">
+            <a class="profile-social-link profile-social-link-instagram" href="https://www.instagram.com/evlskyy/" target="_blank" rel="noopener noreferrer" aria-label="Instagram resmi @evlskyy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm8.7 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg><span>Instagram · @evlskyy</span></a>
+            <a class="profile-social-link" href="https://github.com/evlskyy/spas1-v2" target="_blank" rel="noopener noreferrer" aria-label="GitHub resmi @evlskyy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.87c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.64.35-1.08.64-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.58 9.58 0 0 1 12 6.82c.85 0 1.71.11 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86V21c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg><span>GitHub · @evlskyy</span></a>
+          </nav>
+          <p>Selain nomor rekening dan nomor HP yang tercantum di atas, permintaan pembayaran lain yang mengatasnamakan SPAS1 Hybrid bukan dari saya dan patut dianggap <strong>penipuan</strong>.</p>
+          <div class="support-warning-domains"><span><strong>Domain resmi:</strong> <a href="https://spas1.my.id/" target="_blank" rel="noopener noreferrer">spas1.my.id</a></span><span><strong>Waspadai domain palsu:</strong> spas1.xyz dan domain lain selain spas1.my.id.</span></div>
+        </aside>
       </dialog>
     </main>
     <p class="footer">Support Sky adalah halaman dukungan pengembangan SPAS1, bukan donasi amal yang dapat diklaim sebagai pengurang pajak.</p>

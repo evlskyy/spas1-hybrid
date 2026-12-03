@@ -255,16 +255,27 @@
       .feature-icon { margin-bottom: 17px; }
       .workflow { gap: 24px; padding: 23px 19px; border-radius: 17px; }
       .closing { padding: 38px 19px; }
-      .footer-row { grid-template-columns: 1fr; justify-items: center; align-items: center; gap: 14px; font-size: 11px; text-align: center; }
-      .footer-row > .brand { justify-self: center; }
-      .footer-utilities { align-items: center; flex-direction: row; gap: 9px; justify-self: center; }
-      .footer-contact { justify-self: center; text-align: center; }
+      .footer-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: stretch; align-items: center; gap: 4px; font-size: 9px; text-align: left; }
+      .footer-row > .brand { grid-column: 1; justify-self: start; gap: 5px; font-size: 12px; }
+      .footer-row > .brand img { width: 28px; height: 28px; }
+      .footer-utilities { grid-column: 2; align-items: center; flex-direction: row; gap: 0; justify-self: center; padding: 0 7px; border-right: 1px solid var(--line); border-left: 1px solid var(--line); }
+      .footer-powered { gap: 4px; }
+      .footer-powered a, .footer-powered img { width: 18px; height: 18px; }
+      .footer-contact { grid-column: 3; justify-self: end; max-width: 100%; text-align: right; white-space: normal; font-size: 9px; line-height: 1.35; }
     }
     @media (max-width: 400px) {
       .nav { gap: 6px; }
       .brand { gap: 6px; font-size: 14px; }
       .brand img { width: 30px; height: 30px; }
       .brand small { display: none; }
+      .footer-row > .brand { gap: 4px; font-size: 11px; }
+      .footer-row > .brand img { width: 24px; height: 24px; }
+      .footer-row > .brand small { display: block; font-size: 8px; }
+      .footer-utilities { padding: 0 4px; }
+      .footer-powered { gap: 2px; }
+      .footer-powered-label { font-size: 8px; }
+      .footer-powered a, .footer-powered img { width: 14px; height: 14px; }
+      .footer-contact { font-size: 8px; }
       .nav-actions { gap: 5px; }
       .nav-actions .button { padding: 0 8px; font-size: 10px; white-space: nowrap; }
       .nav-actions .button-primary span { display: none; }
@@ -422,7 +433,7 @@
           <a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt=""></a>
         </nav>
       </div>
-      <span class="footer-contact">© 2026 SPAS1 · iamsky · Build with ❤️</span>
+      <span class="footer-contact">© 2026 SPAS1 · iamsky · made with ❤️</span>
     </div>
   </footer>
   <script>
