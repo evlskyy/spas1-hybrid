@@ -150,6 +150,8 @@ test('guided camera steps run before automatic local photo capture', function() 
   for (const page of [html, deployedHtml]) {
     assert.match(page, /class="fr-guided-scan hidden" id="frGuidedScan"/);
     assert.match(page, /Gerakan tidak dideteksi dan wajah tidak diverifikasi/);
+    assert.match(page, /\.fr-guided-ring::before[\s\S]*?mask: radial-gradient/);
+    assert.match(page, /Gerakkan kepala perlahan untuk melengkapi lingkaran/);
   }
 
   const classes = new Set();
@@ -209,7 +211,7 @@ test('guided camera steps run before automatic local photo capture', function() 
 
   context.runAIFaceTrackingLoop(video, canvas, elements.cameraStatusText);
   for (let tick = 0; tick < 13; tick++) intervalCallback();
-  assert.equal(elements.frGuidedStepLabel.textContent, 'Putar kepala perlahan ke kiri');
+  assert.equal(elements.frGuidedStepLabel.textContent, 'Lanjutkan gerakan kepala secara perlahan');
   assert.equal(elements.frGuidedStepCount.textContent, 'LANGKAH 2 DARI 4');
   assert.equal(elements.frFilePreview.style.display, 'none');
   for (let tick = 13; tick < 48; tick++) intervalCallback();
