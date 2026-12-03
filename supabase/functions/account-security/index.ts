@@ -224,8 +224,31 @@ async function handleAction(
       friendlyName: "Google Authenticator - SPAS1",
       issuer: "SPAS1",
     });
-    if (error || !data.id || !data.totp?.qr_code || !data.totp?.secret) {
-      throw new RequestError("QR autentikator tidak dapat dibuat. Silakan coba lagi.", 502);
+    if (error) {
+      const diagnosticId = crypto.randomUUID();
+      console.error("TOTP enrollment failed:", {
+        diagnosticId,
+        code: error.code,
+        status: error.status,
+        message: error.message,
+      });
+      throw new RequestError(
+        `QR autentikator tidak dapat dibuat. Referensi: ${diagnosticId}. Jika berulang, hubungi pengelola.`,
+        502,
+      );
+    }
+    if (!data?.id || !data.totp?.qr_code || !data.totp?.secret) {
+      const diagnosticId = crypto.randomUUID();
+      console.error("TOTP enrollment returned an incomplete response:", {
+        diagnosticId,
+        hasFactorId: Boolean(data?.id),
+        hasQrCode: Boolean(data?.totp?.qr_code),
+        hasSecret: Boolean(data?.totp?.secret),
+      });
+      throw new RequestError(
+        `QR autentikator tidak dapat dibuat. Referensi: ${diagnosticId}. Jika berulang, hubungi pengelola.`,
+        502,
+      );
     }
     return {
       status: "success",

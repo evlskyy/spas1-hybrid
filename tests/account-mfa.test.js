@@ -98,6 +98,18 @@ test('2FA enrollment is limited to active SPPG admins and supports safe lifecycl
   assert.match(migration, /namespace\.nspname = 'storage' and relation\.relname = 'objects'/);
 });
 
+test('TOTP enrollment failures return a diagnostic reference and log no enrollment secrets', function() {
+  const start = accountSecurity.indexOf('const { data, error } = await userClient.auth.mfa.enroll({');
+  const end = accountSecurity.indexOf('\n    return {', start);
+  assert.ok(start >= 0 && end > start, 'TOTP enrollment should have a bounded error-handling block');
+  const enrollment = accountSecurity.slice(start, end);
+
+  assert.match(enrollment, /TOTP enrollment failed:[\s\S]*?diagnosticId,[\s\S]*?code: error\.code,[\s\S]*?status: error\.status,[\s\S]*?message: error\.message/);
+  assert.match(enrollment, /TOTP enrollment returned an incomplete response:[\s\S]*?hasFactorId:[\s\S]*?hasQrCode:[\s\S]*?hasSecret:/);
+  assert.equal((enrollment.match(/Referensi: \$\{diagnosticId\}/g) || []).length, 2);
+  assert.doesNotMatch(enrollment, /qrCode:\s*data\.totp|secret:\s*data\.totp|access_token|refresh_token/);
+});
+
 test('2FA cancel closes stale enrollment forms in both app builds', function() {
   for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
