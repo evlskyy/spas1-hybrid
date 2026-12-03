@@ -9522,6 +9522,7 @@ document.getElementById('adminMfaQrCode').src = result.qrCode;
 document.getElementById('adminMfaSecret').textContent = result.secret;
 document.getElementById('adminMfaCode').value = '';
 setup.classList.remove('hidden');
+if (button) button.classList.add('hidden');
 setAdminMfaMessage('Pindai QR, lalu masukkan kode 6 digit untuk mengaktifkan 2FA.', true);
 document.getElementById('adminMfaCode').focus();
 } catch (error) {
@@ -9578,6 +9579,17 @@ document.getElementById('adminMfaSecret').textContent = '';
 setAdminMfaMessage('Google Authenticator berhasil diaktifkan.', true);
 await loadAdminMfaSettings();
 } catch (error) {
+if (error.message && error.message.startsWith('Pendaftaran autentikator tidak ditemukan.')) {
+setup.classList.add('hidden');
+setup.dataset.factorId = '';
+document.getElementById('adminMfaQrCode').removeAttribute('src');
+document.getElementById('adminMfaSecret').textContent = '';
+codeInput.value = '';
+const enableButton = document.getElementById('adminMfaEnableButton');
+if (enableButton) enableButton.classList.remove('hidden');
+setAdminMfaMessage('QR sebelumnya sudah tidak aktif. Klik Aktifkan Google Authenticator untuk memulai ulang.', false);
+return;
+}
 setAdminMfaMessage(error.message || '2FA gagal diaktifkan.', false);
 } finally {
 button.disabled = false;
@@ -9594,6 +9606,8 @@ setup.dataset.factorId = '';
 document.getElementById('adminMfaQrCode').removeAttribute('src');
 document.getElementById('adminMfaSecret').textContent = '';
 document.getElementById('adminMfaCode').value = '';
+const enableButton = document.getElementById('adminMfaEnableButton');
+if (enableButton) enableButton.classList.remove('hidden');
 }
 if (!factorId) {
 closeEnrollment();

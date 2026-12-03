@@ -245,6 +245,109 @@ test('2FA status warns when Supabase has a verified factor but SPAS1 enforcement
   }
 });
 
+test('2FA enrollment prevents replacing the pending QR and closes a stale form', async function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    const start = html.indexOf('async function completeAdminMfaEnrollment()');
+    const end = html.indexOf('\nasync function cancelAdminMfaEnrollment()', start);
+    assert.ok(start >= 0 && end > start, relativePath + ' should define the enrollment completion handler');
+
+    const hiddenClasses = [];
+    const setup = {
+      dataset: { factorId: 'stale-factor' },
+      classList: { add: function(value) { hiddenClasses.push(value); } }
+    };
+    const qrCode = { removeAttribute: function(name) { this.removedAttribute = name; } };
+    const secret = { textContent: 'stale-secret' };
+    const code = { value: '123456' };
+    const enableButton = { classList: { remove: function(value) { hiddenClasses.push('enable-' + value); } } };
+    const verifyButton = { disabled: false };
+    const messages = [];
+    const context = {
+      document: {
+        getElementById: function(id) {
+          return {
+            adminMfaEnrollment: setup,
+            adminMfaCode: code,
+            adminMfaVerifyButton: verifyButton,
+            adminMfaQrCode: qrCode,
+            adminMfaSecret: secret,
+            adminMfaEnableButton: enableButton
+          }[id] || null;
+        }
+      },
+      window: { SPAS1_SUPABASE_REFRESH_TOKEN: 'refresh-token' },
+      callSupabaseFunction: async function() {
+        throw new Error('Pendaftaran autentikator tidak ditemukan. Mulai ulang proses aktivasi.');
+      },
+      setAdminMfaMessage: function(message, success) { messages.push({ message, success }); }
+    };
+    vm.runInNewContext(html.slice(start, end) + '\nthis.completeAdminMfaEnrollment = completeAdminMfaEnrollment;', context);
+
+    await context.completeAdminMfaEnrollment();
+
+    assert.deepEqual(hiddenClasses, ['hidden', 'enable-hidden'], relativePath);
+    assert.equal(setup.dataset.factorId, '', relativePath);
+    assert.equal(qrCode.removedAttribute, 'src', relativePath);
+    assert.equal(secret.textContent, '', relativePath);
+    assert.equal(code.value, '', relativePath);
+    assert.equal(verifyButton.disabled, false, relativePath);
+    assert.deepEqual(messages.at(-1), {
+      message: 'QR sebelumnya sudah tidak aktif. Klik Aktifkan Google Authenticator untuk memulai ulang.',
+      success: false
+    });
+  }
+});
+
+test('2FA enrollment hides the restart button while a QR setup is pending', async function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    const start = html.indexOf('async function startAdminMfaEnrollment()');
+    const end = html.indexOf('\nasync function completeAdminMfaEnrollment()', start);
+    assert.ok(start >= 0 && end > start, relativePath + ' should define the enrollment start handler');
+
+    let enableButtonHidden = false;
+    const enableButton = {
+      disabled: false,
+      classList: {
+        add: function(value) { if (value === 'hidden') enableButtonHidden = true; }
+      }
+    };
+    const setup = { dataset: {}, classList: { remove: function() {} } };
+    const context = {
+      document: {
+        getElementById: function(id) {
+          return {
+            adminMfaEnableButton: enableButton,
+            adminMfaEnrollment: setup,
+            adminMfaQrCode: {},
+            adminMfaSecret: {},
+            adminMfaCode: { value: '', focus: function() {} }
+          }[id] || null;
+        }
+      },
+      window: { SPAS1_SUPABASE_REFRESH_TOKEN: 'refresh-token' },
+      callSupabaseFunction: async function() {
+        return {
+          status: 'success',
+          factorId: 'factor-id',
+          qrCode: 'data:image/png;base64,QR',
+          secret: 'test-secret',
+          session: {}
+        };
+      },
+      updateSupabaseSessionTokens: function() {},
+      setAdminMfaMessage: function() {}
+    };
+    vm.runInNewContext(html.slice(start, end) + '\nthis.startAdminMfaEnrollment = startAdminMfaEnrollment;', context);
+
+    await context.startAdminMfaEnrollment();
+
+    assert.equal(enableButtonHidden, true, relativePath);
+    assert.equal(enableButton.disabled, false, relativePath);
+  }
+});
+
 test('service-role account actions reject enrolled AAL1 sessions', function() {
   for (const relativePath of [
     'supabase/functions/admin-account-auth/index.ts',
