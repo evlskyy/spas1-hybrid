@@ -196,6 +196,41 @@ test('automatic photo capture hides the face recognition label after saving the 
   assert.match(elements.cameraStatusText.innerHTML, /Foto tertangkap/);
 });
 
+test('attendance scan cleanup stops animation and clears photo state on logout', function() {
+  for (const page of [html, deployedHtml]) {
+    const classes = new Set();
+    const elements = {
+      'screen-scan-wajah': { classList: { add: function(name) { classes.add(name); } } },
+      frFilePreview: { style: { display: 'block' } },
+      frFilePreviewImg: { removeAttribute: function(name) { this.removedAttribute = name; } },
+      frFileInputGallery: { value: 'gallery.jpg' },
+      frFileInputCamera: { value: 'camera.jpg' },
+      faceCanvas: { width: 640, height: 480, getContext: function() { return { clearRect: function() {} }; } }
+    };
+    const context = {
+      document: { getElementById: function(id) { return elements[id]; } },
+      capturedFaceFileBase64: 'data:image/jpeg;base64,captured',
+      stopCamera: function() { context.cameraStopped = true; }
+    };
+    const cleanupStart = page.indexOf('function resetAttendanceScan()');
+    const cleanupEnd = page.indexOf('\nfunction kembaliKeMenuAbsen()', cleanupStart);
+    assert.notEqual(cleanupStart, -1, 'Attendance scan cleanup function is missing');
+    assert.notEqual(cleanupEnd, -1, 'Attendance scan cleanup function boundary is missing');
+    vm.runInNewContext(page.slice(cleanupStart, cleanupEnd), context);
+
+    context.resetAttendanceScan();
+
+    assert.equal(context.cameraStopped, true);
+    assert.equal(classes.has('hidden'), true);
+    assert.equal(elements.frFilePreview.style.display, 'none');
+    assert.equal(elements.frFilePreviewImg.removedAttribute, 'src');
+    assert.equal(elements.frFileInputGallery.value, '');
+    assert.equal(elements.frFileInputCamera.value, '');
+    assert.equal(context.capturedFaceFileBase64, '');
+    assert.match(page, /function logoutKaryawan\(\) \{ resetAttendanceScan\(\);/);
+  }
+});
+
 test('attendance camera reports insecure origins without requesting camera access', async function() {
   let requestCount = 0;
   const camera = createCameraContext(false, async function() {
