@@ -21,7 +21,7 @@
   const SYNONYM_GROUPS = [
     ["absen", "absensi", "kehadiran", "presensi", "relawan"],
     ["bank", "menu", "gizi", "nutrisi", "akg"],
-    ["stok", "logistik", "gudang", "persediaan", "nota", "pembelian"],
+    ["stok", "logistik", "gudang", "persediaan", "nota", "pembelian", "fefo", "kedaluwarsa", "batch", "kekurangan", "belanja"],
     ["persiapan", "distribusi", "dapur", "haccp", "porsi"],
     ["admin", "super", "akses", "login", "masuk", "akun"],
     ["laporan", "akuntan", "lpdh", "lpj", "keuangan", "audit", "kas"],

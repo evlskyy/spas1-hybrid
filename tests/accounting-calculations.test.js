@@ -25,6 +25,13 @@ test('Pagu PO converts units case-insensitively and rejects incompatible units',
   assert.equal(context.calculateBudgetCost({ unit: 'gram', priceUnit: 'liter', price: 12000 }, 2000), null);
 });
 
+test('kitchen usage exposes a dated folder and save confirmation', function() {
+  assert.match(html, /id="slKitchenUsageFolder"/);
+  assert.match(html, /function renderKitchenUsageFolder\(savedCount\)/);
+  assert.match(html, /Folder Pemakaian Koki ·/);
+  assert.match(html, /Tersimpan di folder pemakaian/);
+});
+
 test('menu requirements calculate portions, unit conversions, and shortage', function() {
   const calculator = require('../menu-requirement-calculator.js');
   const rows = calculator.calculateMenuRequirement(300, [
@@ -133,6 +140,8 @@ test('LPJ budget realization follows cash-book expense categories', function() {
 });
 
 test('READ INFO PROJECT documents calculation behavior for all four modules', function() {
+  assert.match(html, /kekurangan belanja[\s\S]*?bernilai nol/i);
+  assert.match(html, /FEFO kedaluwarsa[\s\S]*?kedaluwarsa paling cepat/i);
   assert.match(html, /Pagu Anggaran PO[\s\S]*?FK/i);
   assert.match(html, /LPDH[\s\S]*?Saldo kas akhir/i);
   assert.match(html, /LPJ[\s\S]*?serapan/i);
