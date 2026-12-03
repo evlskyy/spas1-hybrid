@@ -148,7 +148,8 @@ test('the login route leads into the protected application at /app', function() 
   assert.match(login, /window\.location\.replace\('\/login\/'\)/);
   assert.match(login, /href="\/login\/"/);
   for (const loginPage of [app, deployedApp]) {
-    assert.match(loginPage, /id="publicAttendanceLoginLink"[^>]*href="\/absensi\/"[^>]*>[\s\S]*?Absensi Relawan/);
+    assert.match(loginPage, /id="publicAttendanceLoginLink"[^>]*href="\/absensi\/"[^>]*>[\s\S]*?<strong>Absensi Relawan &amp; Registrasi Relawan<\/strong><small>Masuk dengan ID dan PIN relawan<\/small>/);
+    assert.match(loginPage, /Akses terbatas untuk akun terdaftar · ©2026 CraftedSkyy with ❤️/);
     const loginFieldsTable = loginPage.slice(loginPage.indexOf('<table class="login-fields-table"'), loginPage.indexOf('</table>', loginPage.indexOf('<table class="login-fields-table"')) + '</table>'.length);
     assert.match(loginPage, /#spas1-webapp-root #loginPortal \.login-fields-table \{ width: 100%;[^}]*border: 1px solid/);
     assert.equal((loginFieldsTable.match(/<tr>/g) || []).length, 2);

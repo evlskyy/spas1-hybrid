@@ -20,6 +20,9 @@ test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its port
   assert.match(source, /id="portalSuperSpas1LoginSubmit"[^>]*onclick="handleSuperSpas1Login\(\)"/);
   assert.match(source, /portalSuperSpas1LoginSubmit"[^>]*><img src="\/assets\/spas1-mark\.png"/);
   assert.match(source, /body\.super-spas1-session #view-admin #adminPortalTitle::before[^}]*spas1-mark\.png/);
+  assert.match(source, /id="adminPortalLogoFrame"[\s\S]*?data-spas1-logo="true"[^>]*class="admin-portal-spas1-logo"/);
+  assert.match(source, /body\.super-spas1-session #view-admin #adminPortalLogoFrame \[data-brand-logo="true"\] \{ display: none !important; \}/);
+  assert.match(source, /body\.super-spas1-session #view-admin #adminPortalLogoFrame \.admin-portal-spas1-logo \{ display: block !important; \}/);
   assert.match(source, /class="login-super-spas1-mark"/);
   assert.match(source, /#loginModeTabSuperSpas1\[aria-selected="true"\] \{ border-color: #4338ca; background: #4338ca; color: #fff; \}/);
   assert.match(source, /includes\(publicLoginPath\) \|\| window\.location\.hash === '#login'\) document\.documentElement\.classList\.add\('public-login-route'\)/);

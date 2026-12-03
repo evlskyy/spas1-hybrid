@@ -10,7 +10,10 @@ const deployed = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8')
 test('public attendance route exposes only the existing volunteer attendance module', function() {
   assert.equal(deployed, source);
   assert.match(source, /id="publicAttendanceLoginLink"[^>]*href="\/absensi\/"[^>]*>[\s\S]*?Absensi Relawan/);
-  assert.match(source, /public-attendance-route[\s\S]*?#modul-absensi \{[^}]*display: flex !important/);
+  assert.match(source, /html\.public-attendance-route #modul-joblist,[\s\S]*?html\.public-attendance-route #view-admin \{ display: none !important; \}/);
+  assert.match(source, /html\.public-attendance-route #modul-absensi \{[^}]*z-index: 1000000;[^}]*display: flex !important/);
+  assert.match(source, /html\.public-attendance-route #versionWelcomeOverlay,[\s\S]*?html\.public-attendance-route #superAdminWelcomeOverlay \{ display: none !important; \}/);
+  assert.doesNotMatch(source, /public-attendance-route #spas1-webapp-root #modul-absensi/);
   assert.match(source, /if \(document\.documentElement\.classList\.contains\('public-attendance-route'\)\) \{\s*bukaModul\('modul-absensi'\);/);
 
   const employeeLogin = source.slice(
