@@ -528,11 +528,13 @@ body.app-light-mode .mn-login-footer, body.app-light-mode .sl-login-footer { col
 @keyframes frBlinkWarning { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 @keyframes frFaceRingRotate { to { transform: rotate(360deg); } }
 @keyframes frFaceScan { 0%, 10% { top: 19%; opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 90%, 100% { top: 81%; opacity: 0; } }
-@keyframes frFaceNodePulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes frFaceNodePulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes frFaceOutlinePulse { 0%, 100% { opacity: .72; filter: drop-shadow(0 0 2px rgba(125, 211, 252, .35)); } 50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(125, 211, 252, .85)); } }
 .fr-rotating-circle, .fr-rotating-arc, .fr-scan-line, .fr-corner { display: none !important; }
-.fr-face-id { position: absolute; left: 50%; top: 50%; width: min(62%, 210px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 18; filter: drop-shadow(0 7px 18px rgba(37, 99, 235, .22)); }
+.fr-face-id { position: absolute; left: 50%; top: 50%; width: min(62%, 210px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 18; filter: drop-shadow(0 7px 18px rgba(37, 99, 235, .28)); }
 .fr-face-id svg { width: 100%; height: 100%; display: block; }
 .fr-face-id-ring { transform-origin: 100px 100px; animation: frFaceRingRotate 18s linear infinite; }
+.fr-face-id-outline { animation: frFaceOutlinePulse 2.4s ease-in-out infinite; }
 .fr-face-id-nodes { animation: frFaceNodePulse 1.8s ease-in-out infinite; }
 .fr-face-id-scan { position: absolute; left: 24%; width: 52%; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent, #55AEEF 18%, #FFFFFF 50%, #55AEEF 82%, transparent); box-shadow: 0 0 7px #55AEEF, 0 0 14px rgba(85, 174, 239, .7); animation: frFaceScan 3s ease-in-out infinite; }
 .fr-grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(100, 180, 255, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100, 180, 255, 0.08) 1px, transparent 1px); background-size: 30px 30px; pointer-events: none; z-index: 5; }
@@ -5195,13 +5197,13 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
       <circle cx="100" cy="100" r="92" fill="none" stroke="#55AEEF" stroke-width="3.5" stroke-dasharray="2 5" stroke-linecap="round" />
       <circle cx="100" cy="100" r="82" fill="none" stroke="#55AEEF" stroke-width="1.5" stroke-dasharray="1 8" opacity=".8" />
     </g>
-    <g class="fr-face-id-outline" fill="none" stroke="#86C84A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M63 92 C63 59 79 42 100 42 C121 42 137 59 137 92" />
-      <path d="M63 92 L63 112 C63 139 79 158 100 158 C121 158 137 139 137 112 L137 92" />
-      <path d="M78 88 C86 82 94 82 102 88" />
-      <path d="M102 88 C110 82 118 82 126 88" />
-      <path d="M100 90 L96 118 L104 118" />
-      <path d="M82 132 C92 140 108 140 118 132" />
+    <g class="fr-face-id-outline" fill="none" stroke="#CDEAFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M65 96 C65 63 79 45 100 45 C121 45 135 63 135 96" />
+      <path d="M65 96 L65 112 C65 139 79 157 100 157 C121 157 135 139 135 112 L135 96" />
+      <path d="M78 92 C86 87 94 87 102 92" />
+      <path d="M98 92 C106 87 114 87 122 92" />
+      <path d="M100 94 L96 118 L104 118" />
+      <path d="M82 132 C92 139 108 139 118 132" />
     </g>
     <g class="fr-face-id-lines" fill="none" stroke="#55AEEF" stroke-width="2.2" stroke-linecap="round">
       <path d="M44 64 L44 48 L60 48" />
