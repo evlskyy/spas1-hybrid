@@ -159,6 +159,41 @@ test('2FA cancel closes the form when its pending factor is already gone', async
   }
 });
 
+test('2FA enrollment explains QR scanning and supports copying the manual setup key', async function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    assert.match(html, /Buka Google Authenticator, tekan <strong>\+<\/strong>, lalu pilih <strong>Pindai kode QR<\/strong>/);
+    assert.match(html, /Kamera HP biasa mungkin tidak otomatis membuka Google Authenticator/);
+    assert.match(html, /onclick="copyAdminMfaSecret\(\)"/);
+
+    const start = html.indexOf('async function copyAdminMfaSecret()');
+    const end = html.indexOf('\nasync function completeAdminMfaEnrollment()', start);
+    assert.ok(start >= 0 && end > start, relativePath + ' should define the manual key copy handler');
+    const messages = [];
+    let copiedText = '';
+    const context = {
+      document: {
+        getElementById: function() { return { textContent: '  ABCD1234  ' }; }
+      },
+      navigator: {
+        clipboard: {
+          writeText: async function(text) { copiedText = text; }
+        }
+      },
+      setAdminMfaMessage: function(message, success) { messages.push({ message, success }); }
+    };
+    vm.runInNewContext(html.slice(start, end), context);
+
+    await context.copyAdminMfaSecret();
+
+    assert.equal(copiedText, 'ABCD1234', relativePath);
+    assert.deepEqual(messages.at(-1), {
+      message: 'Kunci setup disalin. Masukkan kunci tersebut secara manual di Google Authenticator.',
+      success: true
+    });
+  }
+});
+
 test('service-role account actions reject enrolled AAL1 sessions', function() {
   for (const relativePath of [
     'supabase/functions/admin-account-auth/index.ts',

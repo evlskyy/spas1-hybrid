@@ -6408,9 +6408,9 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <p id="adminMfaStatus" class="mt-3 text-xs leading-5 text-gray-600" role="status" aria-live="polite">Memeriksa status 2FA...</p>
 <button id="adminMfaEnableButton" type="button" onclick="startAdminMfaEnrollment()" class="mt-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">Aktifkan Google Authenticator</button>
 <div id="adminMfaEnrollment" class="hidden mt-4 max-w-md space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-<p class="text-xs leading-5 text-gray-700">Pindai QR ini dari Google Authenticator, lalu masukkan kode terbaru untuk menyelesaikan aktivasi.</p>
+<p class="text-xs leading-5 text-gray-700">Buka Google Authenticator, tekan <strong>+</strong>, lalu pilih <strong>Pindai kode QR</strong> untuk memindai QR ini. Kamera HP biasa mungkin tidak otomatis membuka Google Authenticator. Jika halaman ini dibuka di HP yang sama, tampilkan dan salin kunci manual.</p>
 <img id="adminMfaQrCode" class="h-48 w-48 rounded-lg border border-gray-200 bg-white p-2" alt="QR code pendaftaran Google Authenticator">
-<details class="text-xs text-gray-600"><summary class="cursor-pointer font-semibold">Tidak bisa memindai? Tampilkan kunci manual</summary><code id="adminMfaSecret" class="mt-2 block break-all rounded bg-white p-2 font-mono"></code></details>
+<details class="text-xs text-gray-600"><summary class="cursor-pointer font-semibold">Tidak bisa memindai? Tampilkan kunci manual</summary><code id="adminMfaSecret" class="mt-2 block break-all rounded bg-white p-2 font-mono"></code><button type="button" onclick="copyAdminMfaSecret()" class="mt-2 rounded-lg border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700">Salin kunci setup</button><p class="mt-1">Di Google Authenticator, tekan <strong>+</strong> lalu pilih <strong>Masukkan kunci penyiapan</strong>. Jangan bagikan kunci ini kepada siapa pun.</p></details>
 <form class="space-y-2" onsubmit="event.preventDefault(); completeAdminMfaEnrollment();">
 <label for="adminMfaCode" class="block text-xs font-semibold text-gray-700">Kode 6 digit dari aplikasi autentikator
 <input id="adminMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" placeholder="000000">
@@ -9526,6 +9526,22 @@ document.getElementById('adminMfaCode').focus();
 setAdminMfaMessage(error.message || 'QR autentikator tidak dapat dibuat.', false);
 } finally {
 if (button) button.disabled = false;
+}
+}
+async function copyAdminMfaSecret() {
+const secret = document.getElementById('adminMfaSecret').textContent.trim();
+if (!secret) {
+setAdminMfaMessage('Kunci setup belum tersedia.', false);
+return;
+}
+try {
+if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+throw new Error('Clipboard tidak tersedia.');
+}
+await navigator.clipboard.writeText(secret);
+setAdminMfaMessage('Kunci setup disalin. Masukkan kunci tersebut secara manual di Google Authenticator.', true);
+} catch (error) {
+setAdminMfaMessage('Kunci tidak dapat disalin. Pilih dan salin kunci secara manual.', false);
 }
 }
 async function completeAdminMfaEnrollment() {
