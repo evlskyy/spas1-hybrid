@@ -44,6 +44,7 @@ test('Support Sky displays only the verified manual transfer destinations', func
   assert.match(sourcePage, /hallosky@spas1\.my\.id/);
   assert.doesNotMatch(sourcePage, /profile-social-links[\s\S]*aria-label="Support Sky"|>Support Sky<\/span>/);
   assert.match(sourcePage, /<a class="support-cta" href="#transferOptions" aria-controls="transferOptions" aria-expanded="false">/);
+  assert.match(sourcePage, /Admin SPPG yang ingin mencatat laporan sukarela[\s\S]*href="\/app\/"[\s\S]*Laporan Support Sky[\s\S]*Laporan ini bukan verifikasi transaksi/);
   assert.match(sourcePage, /<dialog id="transferOptions" class="transfer-panel" aria-labelledby="transferHeading">/);
   assert.match(sourcePage, /\.transfer-panel::backdrop \{[^}]*backdrop-filter: blur\(8px\);/);
   assert.match(sourcePage, /function revealTransferOptions\(\) \{\s*if \(!transferPanel\.open\) \{\s*transferPanel\.showModal\(\);\s*transferPanel\.scrollTop = 0;/);

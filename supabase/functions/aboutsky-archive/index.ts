@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied } from "../_shared/mfa.ts";
 
 const bucketName = "aboutsky-private-archive";
 const signedUrlLifetimeSeconds = 600;
@@ -141,6 +142,22 @@ Deno.serve(async (request) => {
       console.error("AboutSky denied-access log failed:", getErrorMessage(error) || "Unknown error");
     }
     return jsonResponse({ error: "Arsip hanya dapat dibuka oleh SUPER ADMIN SPAS1." }, 403, responseOrigin);
+  }
+
+  let mfaSatisfied: boolean;
+  try {
+    mfaSatisfied = await isMfaSatisfied(adminClient, user.id, token);
+  } catch (error) {
+    console.error("AboutSky archive MFA status check failed:", getErrorMessage(error) || "Unknown error");
+    return jsonResponse({ error: "Status 2FA tidak dapat diperiksa. Coba lagi nanti." }, 503, responseOrigin);
+  }
+  if (!mfaSatisfied) {
+    try {
+      await logArchiveAccess(adminClient, user.id, folderId, "denied");
+    } catch (error) {
+      console.error("AboutSky denied-access log failed:", getErrorMessage(error) || "Unknown error");
+    }
+    return jsonResponse({ error: "Verifikasi Google Authenticator diperlukan untuk membuka arsip ini." }, 403, responseOrigin);
   }
 
   try {

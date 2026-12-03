@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+
+test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its portal controls', function() {
+  const source = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const deployed = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8');
+  assert.equal(deployed, source);
+  assert.match(source, /function hasSuperSpas1Claim\(\) \{\s*return hasAdminAppMetadataFlag\('super_spas1'\);/);
+  assert.match(source, /if \(hasSuperSpas1Claim\(\)\) \{\s*enterSuperSpas1Portal\(\);/);
+  assert.match(source, /id="superSpas1Group" class="sidebar-settings-group hidden/);
+  assert.match(source, /id="tab-super-spas1"/);
+  assert.match(source, /id="tab-support-report"/);
+  assert.match(source, /body\.super-spas1-session #view-admin #adminHomeButton/);
+  assert.doesNotMatch(source, /admin-sidebar-main > :not\(:first-child\)/);
+});
+
+test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery'\]\.indexOf\(tabId\) === -1\)/);
+  assert.match(html, /const wasSuperSpas1Session = document\.body\.classList\.contains\('super-spas1-session'\);[\s\S]*?if \(wasSuperSpas1Session\) \{\s*document\.body\.classList\.remove\('super-spas1-session'\);[\s\S]*?document\.getElementById\('view-admin'\)\.classList\.add\('hidden'\);/);
+  assert.match(html, /window\.SPAS1_SUPABASE_SESSION = '';\s*window\.SPAS1_SUPABASE_REFRESH_TOKEN = '';/);
+});
+
+test('SUPER SPAS1 dashboard and Support Sky reports are protected by claim and MFA checks', function() {
+  const edge = fs.readFileSync(path.join(root, 'supabase/functions/super-spas1/index.ts'), 'utf8');
+  const security = fs.readFileSync(path.join(root, 'supabase/functions/account-security/index.ts'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'supabase/support_sky_reports_migration.sql'), 'utf8');
+  assert.match(edge, /user\.app_metadata\?\.super_spas1 !== true/);
+  assert.match(edge, /spas1_mfa_enforced_users/);
+  assert.match(edge, /isMfaSatisfied\(adminClient, user\.id, token\)/);
+  assert.match(edge, /jwtAssuranceLevel\(token\) !== "aal2"/);
+  assert.match(edge, /supportDataNote: "Status Support Sky adalah laporan sukarela yang belum diverifikasi/);
+  assert.match(security, /if \(user\.app_metadata\?\.role === "admin" && user\.app_metadata\?\.super_spas1 === true\) return;/);
+  assert.match(migration, /alter table public\.spas1_support_reports enable row level security;/i);
+  assert.match(migration, /revoke all on public\.spas1_support_reports from public, anon, authenticated;/i);
+  assert.match(migration, /grant all on public\.spas1_support_reports to service_role;/i);
+});
+
+test('inline app scripts remain syntactically valid after portal changes', function() {
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  let scriptCount = 0;
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    if (/\bsrc\s*=/.test(match[1]) || /application\/ld\+json/i.test(match[1])) continue;
+    new vm.Script(match[2], { filename: `app-inline-${++scriptCount}` });
+  }
+  assert.ok(scriptCount > 0);
+});

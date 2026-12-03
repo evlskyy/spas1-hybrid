@@ -114,6 +114,14 @@ async function getActiveSppgAdmin(
   }
 }
 
+async function requireMfaAdministrator(
+  adminClient: SupabaseClientInstance,
+  user: { id: string; app_metadata?: Record<string, unknown> },
+) {
+  if (user.app_metadata?.role === "admin" && user.app_metadata?.super_spas1 === true) return;
+  await getActiveSppgAdmin(adminClient, user);
+}
+
 async function isEnforced(adminClient: SupabaseClientInstance, userId: string) {
   const { data, error } = await adminClient
     .from("spas1_mfa_enforced_users")
@@ -159,7 +167,7 @@ async function handleAction(
     if (!await isEnforced(adminClient, user.id)) {
       return { status: "success", mfaRequired: false, session };
     }
-    await getActiveSppgAdmin(adminClient, user);
+    await requireMfaAdministrator(adminClient, user);
     const factor = (await getTotpFactors(userClient)).find((candidate) =>
       candidate.status === "verified"
     );
@@ -175,7 +183,7 @@ async function handleAction(
     if (!await isEnforced(adminClient, user.id)) {
       throw new RequestError("Akun ini tidak memerlukan tantangan 2FA.", 400);
     }
-    await getActiveSppgAdmin(adminClient, user);
+    await requireMfaAdministrator(adminClient, user);
     const factorId = text(input.factorId);
     const challengeId = text(input.challengeId);
     const code = text(input.code);
@@ -197,7 +205,7 @@ async function handleAction(
     return { status: "success", session: await getSession(userClient) };
   }
 
-  await getActiveSppgAdmin(adminClient, user);
+  await requireMfaAdministrator(adminClient, user);
 
   if (action === "status") {
     const enabled = await isEnforced(adminClient, user.id);

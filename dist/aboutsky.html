@@ -138,17 +138,16 @@ body.light-mode .cert-card { background: rgba(255, 255, 255, 0.8); border-color:
 .cert-seal { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #10B981, #0EA5E9); display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; }
 .cert-id { text-align: center; margin-top: 20px; font-size: 11px; color: #64748b; }
 .cert-id strong { color: #0F172A; }
-.error404-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(10px); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+.error404-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(4px); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 .error404-modal.show { display: flex; }
-.error404-content { background: linear-gradient(135deg, #050a0f 0%, #0a1520 50%, #051015 100%); border-radius: 12px; max-width: 600px; width: 100%; padding: 40px; text-align: center; box-shadow: 0 0 60px rgba(16, 185, 129, 0.3), 0 0 120px rgba(16, 185, 129, 0.1), inset 0 0 60px rgba(16, 185, 129, 0.05); position: relative; border: 1px solid rgba(16, 185, 129, 0.3); overflow: hidden; }
-.error404-content::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #10B981, transparent); animation: scanline 3s linear infinite; pointer-events: none; }
-.error404-content::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 70%); pointer-events: none; }
-.error404-art { font-family: monospace; font-size: 14px; line-height: 1.2; color: #10B981; margin: 20px 0; white-space: pre; display: inline-block; text-align: left; text-shadow: 0 0 10px #10B981, 0 0 20px rgba(16, 185, 129, 0.5); animation: glitch 2s ease-in-out infinite; position: relative; z-index: 2; }
-.error404-title { font-size: 48px; font-weight: 900; color: #10B981; letter-spacing: 8px; margin: 20px 0 10px 0; font-family: monospace; text-shadow: 0 0 20px #10B981, 0 0 40px rgba(16, 185, 129, 0.6), 0 0 60px rgba(16, 185, 129, 0.3); animation: glitch 2s ease-in-out infinite; position: relative; z-index: 2; }
-.error404-subtitle { font-size: 24px; font-weight: 700; color: #10B981; letter-spacing: 4px; font-family: monospace; text-shadow: 0 0 15px #10B981, 0 0 30px rgba(16, 185, 129, 0.5); position: relative; z-index: 2; }
-.error404-close-btn { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10B981; cursor: pointer; font-size: 18px; z-index: 10; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
-.error404-close-btn:hover { background: rgba(16, 185, 129, 0.3); border-color: #10B981; transform: rotate(90deg); box-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
-.error404-message { font-size: 18px; color: rgba(16, 185, 129, 0.8); margin-top: 25px; line-height: 1.6; position: relative; z-index: 2; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3); font-weight: 600; }
+.sponsor-page { width: min(100%, 1100px); min-height: 520px; padding: 28px; }
+.sponsor-404 { box-sizing: border-box; width: 100%; min-height: 430px; display: grid; place-items: center; padding: 12px; text-align: center; }
+.sponsor-404-panel { position: relative; box-sizing: border-box; width: min(640px, 100%); padding: clamp(56px, 8vw, 72px) clamp(18px, 5vw, 32px) clamp(28px, 5vw, 38px); border: 1px solid #23633C; border-radius: 4px; background: #0B1C10; color: #D6FFE0; box-shadow: 0 0 28px rgba(0, 213, 99, 0.14), inset 0 0 24px rgba(0, 213, 99, 0.04); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.sponsor-404-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 1px solid #00D563; border-radius: 50%; background: #06120A; color: #00D563; display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 14px rgba(0, 213, 99, 0.24); transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.sponsor-404-close:hover, .sponsor-404-close:focus-visible { transform: rotate(90deg); background: #00D563; color: #06120A; outline: none; }
+.sponsor-404-image { display: block; width: clamp(112px, 34vw, 190px); height: auto; aspect-ratio: 1; margin: 0 auto clamp(20px, 5vw, 34px); object-fit: contain; image-rendering: pixelated; filter: hue-rotate(-60deg) drop-shadow(0 0 8px rgba(0, 213, 99, 0.8)); }
+.sponsor-404-code { width: 100%; margin: 0 0 12px; color: #00D563; font-family: inherit; font-size: 0; font-weight: 700; line-height: 1; text-shadow: 0 0 12px rgba(0, 213, 99, 0.8), 0 0 28px rgba(0, 213, 99, 0.4); }
+.sponsor-404-ascii { display: block; width: 100%; margin: 0; overflow: hidden; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: clamp(2px, 0.7vw, 8px); font-weight: 700; letter-spacing: 0; line-height: 1.12; text-shadow: inherit; white-space: pre; }
 .blog-content { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out, opacity 0.3s ease-out; opacity: 0; }
 .blog-content.expanded { max-height: 2000px; opacity: 1; transition: max-height 0.8s ease-in, opacity 0.5s ease-in; }
 .blog-content p { margin-bottom: 12px; line-height: 1.7; }
@@ -187,6 +186,18 @@ body.light-mode .arsip-card { background: rgba(255, 255, 255, 0.8); border-color
 .arsip-card.unlocked .arsip-card-icon { background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(14, 165, 233, 0.2)); color: #10B981; }
 .arsip-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(10px); z-index: 10001; display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
 .arsip-modal.show { display: flex; }
+.aboutsky-mfa-modal { position: fixed; inset: 0; z-index: 10003; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.88); }
+.aboutsky-mfa-modal.show { display: flex; }
+.aboutsky-mfa-card { width: min(100%, 390px); padding: 24px; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 18px; background: #111827; color: #F8FAFC; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); }
+.aboutsky-mfa-card h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.aboutsky-mfa-card p { margin: 10px 0; color: #CBD5E1; font-size: 13px; line-height: 1.55; }
+.aboutsky-mfa-card label { display: block; margin-top: 16px; color: #E2E8F0; font-size: 12px; font-weight: 700; }
+.aboutsky-mfa-card input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #475569; border-radius: 10px; background: #0B132B; color: #F8FAFC; font-size: 18px; letter-spacing: 0.25em; text-align: center; }
+.aboutsky-mfa-card input:focus { outline: 2px solid #10B981; outline-offset: 2px; }
+.aboutsky-mfa-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.aboutsky-mfa-actions button { padding: 9px 13px; border: 1px solid #475569; border-radius: 9px; background: #1F2937; color: #E2E8F0; font-size: 12px; font-weight: 700; cursor: pointer; }
+.aboutsky-mfa-actions button[type="submit"] { border-color: #059669; background: #059669; color: #fff; }
+.aboutsky-mfa-message { min-height: 18px; margin: 8px 0 0 !important; color: #FCA5A5 !important; font-size: 12px !important; }
 .arsip-modal-content { background: #1C2541; border-radius: 20px; max-width: 450px; width: 100%; padding: 40px 30px; position: relative; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); text-align: center; }
 body.light-mode .arsip-modal-content { background: white; }
 .arsip-modal-icon { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2)); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; font-size: 36px; color: #F59E0B; }
@@ -256,11 +267,10 @@ body.light-mode .file-item:hover { background: rgba(241, 245, 249, 0.8); border-
 .cert-name { font-size: 24px; }
 .cert-description { font-size: 14px; }
 .cert-footer { flex-direction: column; gap: 20px; align-items: center; }
-.error404-content { padding: 20px; }
-.error404-art { font-size: 10px; }
-.error404-title { font-size: 32px; letter-spacing: 4px; }
-.error404-subtitle { font-size: 18px; letter-spacing: 2px; }
-.error404-message { font-size: 14px; }
+.sponsor-page { width: 100%; min-height: 0; padding: 0 8px; }
+.sponsor-404 { min-height: 0; padding: 8px; }
+.sponsor-404-panel { width: 100%; padding: 54px 16px 28px; }
+.sponsor-404-code { font-size: clamp(2rem, 9vw, 2.7rem); }
 .arsip-grid { grid-template-columns: 1fr; }
 .arsip-modal-content { padding: 30px 20px; }
 .arsip-content-header { padding: 20px; flex-direction: column; text-align: center; }
@@ -647,21 +657,36 @@ body.light-mode .file-item:hover { background: rgba(241, 245, 249, 0.8); border-
 </div>
 </div></div>
 
-<!-- ERROR 404 MODAL - DARK WEB THEME -->
+<!-- Sponsor page follows the SPAS1 sponsor view -->
 <div class="error404-modal" id="error404Modal">
-<div class="error404-content">
-<button type="button" class="error404-close-btn" onclick="closeError404Modal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-<div class="error404-art">    .  .
-.-----.
-| x x |
-|  ^  |
-| '-' |
-'-----'
--   -
-|___|</div>
-<div class="error404-title">ERROR404</div>
-<div class="error404-subtitle">NOTFOUND</div>
-<p class="error404-message">Halaman sponsor sedang dalam pencairan...<br>Gotchaaa...🤑</p>
+<main class="sponsor-page">
+<div class="sponsor-404">
+<div class="sponsor-404-panel">
+<button type="button" class="sponsor-404-close" onclick="closeError404Modal()" aria-label="Kembali dari halaman Sponsor" title="Kembali"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+<img class="sponsor-404-image" src="/assets/sponsor-error-404-robot-cyan.png" alt="Ilustrasi robot pixel dari gambar Sponsor">
+<h1 class="sponsor-404-code" aria-label="ERROR 404 NOT FOUND"><span class="sponsor-404-ascii" aria-hidden="true">                                                        $$\   $$\  $$$$$$\  $$\   $$\
+                                                        $$ |  $$ |$$$ __$$\ $$ |  $$ |
+ $$$$$$\   $$$$$$\   $$$$$$\   $$$$$$\   $$$$$$\        $$ |  $$ |$$$$\ $$ |$$ |  $$ |
+$$  __$$\ $$  __$$\ $$  __$$\ $$  __$$\ $$  __$$\       $$$$$$$$ |$$\$$\$$ |$$$$$$$$ |
+$$$$$$$$ |$$ |  \__|$$ |  \__|$$ /  $$ |$$ |  \__|      \_____$$ |$$ \$$$$ |\_____$$ |
+$$   ____|$$ |      $$ |      $$ |  $$ |$$ |                  $$ |$$ |\$$$ |      $$ |
+\$$$$$$$\ $$ |      $$ |      \$$$$$$  |$$ |                  $$ |\$$$$$$  /      $$ |
+ \_______|\__|      \__|       \______/ \__|                  \__| \______/       \__|
+
+
+
+                     $$\            $$$$$$\                                     $$\
+                     $$ |          $$  __$$\                                    $$ |
+$$$$$$$\   $$$$$$\ $$$$$$\         $$ /  \__|$$$$$$\  $$\   $$\ $$$$$$$\   $$$$$$$ |
+$$  __$$\ $$  __$$\\_$$  _|        $$$$\    $$  __$$\ $$ |  $$ |$$  __$$\ $$  __$$ |
+$$ |  $$ |$$ /  $$ | $$ |          $$  _|   $$ /  $$ |$$ |  $$ |$$ |  $$ |$$ /  $$ |
+$$ |  $$ |$$ |  $$ | $$ |$$\       $$ |     $$ |  $$ |$$ |  $$ |$$ |  $$ |$$ |  $$ |
+$$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$$$ |
+\__|  \__| \______/   \____/       \__|      \______/  \______/ \__|  \__| \_______|
+</span></h1>
+</div>
+</div>
+</main>
 </div>
 </div>
 
@@ -678,6 +703,18 @@ body.light-mode .file-item:hover { background: rgba(241, 245, 249, 0.8); border-
 <button onclick="checkArsipPassword(this)" class="btn-primary w-full justify-center" type="button" style="margin-top: 8px;"><i class="fa-solid fa-unlock"></i> Buka Folder</button>
 <p style="margin-top: 16px; font-size: 11px; opacity: 0.5;">Hak Akses Terbatas Oleh Skyy</p>
 </div>
+</div>
+
+<div id="aboutSkyMfaModal" class="aboutsky-mfa-modal" role="dialog" aria-modal="true" aria-labelledby="aboutSkyMfaTitle" aria-hidden="true">
+<form class="aboutsky-mfa-card" onsubmit="submitAboutSkyMfaChallenge(event)">
+<h2 id="aboutSkyMfaTitle">Verifikasi dua langkah 2FA</h2>
+<p>Masukkan kode 6 digit dari Google Authenticator untuk menyelesaikan login SUPER ADMIN.</p>
+<label for="aboutSkyMfaCode">Kode autentikator
+<input id="aboutSkyMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000">
+</label>
+<p id="aboutSkyMfaMessage" class="aboutsky-mfa-message" role="alert" aria-live="polite"></p>
+<div class="aboutsky-mfa-actions"><button type="button" onclick="cancelAboutSkyMfaChallenge()">Batal</button><button type="submit">Verifikasi</button></div>
+</form>
 </div>
 
 <!-- ARSIP CONTENT MODAL -->
@@ -965,32 +1002,128 @@ document.getElementById('arsipLoginSubtitle').textContent = hasSession
 : 'Masuk dengan akun SUPER ADMIN SPAS1 untuk mengakses folder ini.';
 }
 
-async function signInAboutSkyAdmin(username, password) {
-var identity = username.indexOf('@') === -1
-? username + '@admin.spas1.local'
-: username;
-var response = await fetch(ABOUTSKY_SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+async function callAboutSkySupabaseFunction(functionName, payload, accessToken) {
+var response = await fetch(ABOUTSKY_SUPABASE_URL + '/functions/v1/' + encodeURIComponent(functionName), {
 method: 'POST',
 cache: 'no-store',
 credentials: 'omit',
 headers: {
 'apikey': ABOUTSKY_SUPABASE_KEY,
+'Authorization': 'Bearer ' + (accessToken || ABOUTSKY_SUPABASE_KEY),
 'Content-Type': 'application/json'
 },
-body: JSON.stringify({ email: identity, password: password })
+body: JSON.stringify(payload || {})
 });
 var result;
 try {
 result = await response.json();
 } catch (error) {
-throw new Error('Supabase Auth mengembalikan respons yang tidak valid.');
+throw new Error('Backend Supabase mengembalikan respons yang tidak valid.');
 }
-if (!response.ok || !result || typeof result.access_token !== 'string') {
-var loginError = new Error('Login SUPER ADMIN gagal. Periksa kembali kredensial.');
-loginError.status = response.status;
-throw loginError;
+if (!response.ok) throw new Error(result && result.error ? result.error : 'Supabase Function HTTP ' + response.status);
+return result;
 }
-return result.access_token;
+
+var aboutSkyMfaChallengeResolver = null;
+function requestAboutSkyMfaCode(message) {
+var modal = document.getElementById('aboutSkyMfaModal');
+var input = document.getElementById('aboutSkyMfaCode');
+var status = document.getElementById('aboutSkyMfaMessage');
+if (!modal || !input || !status || aboutSkyMfaChallengeResolver) {
+throw new Error('Dialog verifikasi 2FA AboutSky tidak tersedia.');
+}
+return new Promise(function(resolve) {
+aboutSkyMfaChallengeResolver = resolve;
+status.textContent = message || '';
+input.value = '';
+modal.classList.add('show');
+modal.setAttribute('aria-hidden', 'false');
+input.focus();
+});
+}
+
+function submitAboutSkyMfaChallenge(event) {
+event.preventDefault();
+var input = document.getElementById('aboutSkyMfaCode');
+var status = document.getElementById('aboutSkyMfaMessage');
+var code = input ? input.value.trim() : '';
+if (!/^\d{6}$/.test(code)) {
+status.textContent = 'Masukkan kode 6 digit dari aplikasi autentikator.';
+return;
+}
+var resolve = aboutSkyMfaChallengeResolver;
+aboutSkyMfaChallengeResolver = null;
+document.getElementById('aboutSkyMfaModal').classList.remove('show');
+document.getElementById('aboutSkyMfaModal').setAttribute('aria-hidden', 'true');
+resolve(code);
+}
+
+function cancelAboutSkyMfaChallenge() {
+var resolve = aboutSkyMfaChallengeResolver;
+if (!resolve) return;
+aboutSkyMfaChallengeResolver = null;
+document.getElementById('aboutSkyMfaModal').classList.remove('show');
+document.getElementById('aboutSkyMfaModal').setAttribute('aria-hidden', 'true');
+resolve('');
+}
+
+async function completeAboutSkyMfaAuthentication(session) {
+if (!session || !session.access_token || !session.refresh_token) {
+throw new Error('Sesi login SUPER ADMIN tidak valid.');
+}
+var challenge = await callAboutSkySupabaseFunction('account-security', {
+action: 'loginChallenge',
+refreshToken: session.refresh_token
+}, session.access_token);
+if (!challenge || challenge.status !== 'success') throw new Error('Status verifikasi 2FA tidak valid.');
+if (challenge.session && challenge.session.access_token && challenge.session.refresh_token) session = challenge.session;
+if (challenge.mfaRequired !== true) return session;
+if (!challenge.factorId || !challenge.challengeId) throw new Error('Tantangan 2FA dari server tidak valid.');
+var previousError = '';
+while (true) {
+var code = await requestAboutSkyMfaCode(previousError);
+if (!code) throw new Error('Login dibatalkan karena verifikasi 2FA belum selesai.');
+var result = await callAboutSkySupabaseFunction('account-security', {
+action: 'verifyLogin',
+factorId: challenge.factorId,
+challengeId: challenge.challengeId,
+code: code,
+refreshToken: session.refresh_token
+}, session.access_token);
+if (result && result.status === 'invalid_code' && result.session &&
+result.session.access_token && result.session.refresh_token) {
+session = result.session;
+challenge = await callAboutSkySupabaseFunction('account-security', {
+action: 'loginChallenge',
+refreshToken: session.refresh_token
+}, session.access_token);
+if (!challenge || challenge.status !== 'success' || challenge.mfaRequired !== true ||
+!challenge.factorId || !challenge.challengeId) {
+throw new Error('Tantangan 2FA berikutnya tidak dapat dibuat.');
+}
+if (challenge.session && challenge.session.access_token && challenge.session.refresh_token) session = challenge.session;
+previousError = 'Kode salah atau kedaluwarsa. Periksa waktu perangkat lalu coba lagi.';
+continue;
+}
+if (!result || !result.session || !result.session.access_token || !result.session.refresh_token) {
+throw new Error('Respons verifikasi 2FA tidak valid.');
+}
+return result.session;
+}
+}
+
+async function signInAboutSkyAdmin(username, password) {
+var result = await callAboutSkySupabaseFunction('admin-account-auth', {
+action: 'login',
+username: username,
+password: password
+});
+if (!result || !result.session || typeof result.session.access_token !== 'string' ||
+typeof result.session.refresh_token !== 'string') {
+throw new Error('Respons login SUPER ADMIN tidak valid.');
+}
+var session = await completeAboutSkyMfaAuthentication(result.session);
+return session.access_token;
 }
 
 async function requestAboutSkyArchive(folderId, accessToken) {

@@ -97,6 +97,23 @@ test('AboutSky archive uses Supabase without Apps Script CSP access', async func
   assert.ok(!appPolicy.includes('https://script.google.com'));
 });
 
+test('AboutSky Sponsor view matches the SPAS1 Sponsor design and Supabase project', function() {
+  const page = fs.readFileSync(path.join(root, 'aboutsky.html'), 'utf8');
+  const publishedPage = fs.readFileSync(path.join(root, 'dist/aboutsky.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const pageProject = page.match(/const ABOUTSKY_SUPABASE_URL = '([^']+)'/);
+  const appProject = app.match(/window\.SPAS1_SUPABASE_URL = '([^']+)'/);
+
+  assert.ok(pageProject);
+  assert.ok(appProject);
+  assert.equal(publishedPage, page);
+  assert.equal(pageProject[1], appProject[1]);
+  assert.ok(page.includes('class="sponsor-404-panel"'));
+  assert.ok(page.includes('src="/assets/sponsor-error-404-robot-cyan.png"'));
+  assert.ok(page.includes('aria-label="ERROR 404 NOT FOUND"'));
+  assert.ok(!page.includes('Halaman sponsor sedang dalam pencairan'));
+});
+
 test('AboutSky private archives authenticate with Supabase and use private signed links', function() {
   const page = fs.readFileSync(path.join(root, 'aboutsky.html'), 'utf8');
   const archiveFunction = fs.readFileSync(
@@ -105,17 +122,57 @@ test('AboutSky private archives authenticate with Supabase and use private signe
   );
   const migration = fs.readFileSync(path.join(root, 'supabase', 'aboutsky_migration.sql'), 'utf8');
 
-  assert.ok(page.includes('/auth/v1/token?grant_type=password'));
+  assert.ok(page.includes("callAboutSkySupabaseFunction('admin-account-auth'"));
+  assert.ok(page.includes("callAboutSkySupabaseFunction('account-security'"));
+  assert.ok(page.includes('async function completeAboutSkyMfaAuthentication(session)'));
+  assert.ok(!page.includes('/auth/v1/token?grant_type=password'));
   assert.ok(page.includes('/functions/v1/aboutsky-archive'));
   assert.ok(!page.includes('ABOUTSKY_GAS_URL'));
   assert.ok(!page.includes('callAboutSkyGAS'));
   assert.ok(archiveFunction.includes('userClient.auth.getUser(token)'));
   assert.ok(archiveFunction.includes('user.app_metadata?.role !== "admin"'));
+  assert.ok(archiveFunction.includes('isMfaSatisfied(adminClient, user.id, token)'));
   assert.ok(archiveFunction.includes('.createSignedUrl(record.storage_path, signedUrlLifetimeSeconds'));
   assert.ok(archiveFunction.includes('{ download: true }'));
   assert.ok(migration.includes("values ('aboutsky-private-archive', 'aboutsky-private-archive', false"));
   assert.ok(migration.includes('alter table public.aboutsky_archive_files enable row level security'));
   assert.ok(migration.includes('revoke all on public.aboutsky_archive_files from public, anon, authenticated'));
+});
+
+test('AboutSky admin login resolves usernames through the shared auth flow and supports MFA', async function() {
+  const page = fs.readFileSync(path.join(root, 'aboutsky.html'), 'utf8');
+  const start = page.indexOf('async function callAboutSkySupabaseFunction');
+  const end = page.indexOf('\nasync function requestAboutSkyArchive', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+
+  const calls = [];
+  const session = { access_token: 'access-token', refresh_token: 'refresh-token' };
+  const context = {
+    ABOUTSKY_SUPABASE_URL: 'https://kgmmbjcpztioelowwdra.supabase.co',
+    ABOUTSKY_SUPABASE_KEY: 'public-anon-key',
+    fetch: async function(url, options) {
+      const request = { url, options, body: JSON.parse(options.body) };
+      calls.push(request);
+      return {
+        ok: true,
+        json: async function() {
+          if (url.endsWith('/functions/v1/admin-account-auth')) {
+            return { status: 'success', session };
+          }
+          return { status: 'success', mfaRequired: false, session };
+        }
+      };
+    }
+  };
+  vm.runInNewContext(page.slice(start, end) + '\nglobalThis.signIn = signInAboutSkyAdmin;', context);
+
+  assert.equal(await context.signIn('admin-name', 'password'), 'access-token');
+  assert.equal(calls[0].url, 'https://kgmmbjcpztioelowwdra.supabase.co/functions/v1/admin-account-auth');
+  assert.deepEqual(calls[0].body, { action: 'login', username: 'admin-name', password: 'password' });
+  assert.equal(calls[1].url, 'https://kgmmbjcpztioelowwdra.supabase.co/functions/v1/account-security');
+  assert.equal(calls[1].body.action, 'loginChallenge');
+  assert.equal(calls[1].body.refreshToken, 'refresh-token');
 });
 
 test('AboutSky reuses SPAS1 Supabase key and serves the supplied profile photo locally', function() {

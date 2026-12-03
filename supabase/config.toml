@@ -15,3 +15,6 @@ verify_jwt = false
 
 [functions.account-security]
 verify_jwt = false
+
+[functions.super-spas1]
+verify_jwt = false

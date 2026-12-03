@@ -1705,6 +1705,12 @@ body.app-light-mode #view-admin .site-settings-heading p { color: #4B5563 !impor
 .sidebar-settings-toggle.is-current { background: rgba(79, 70, 229, 0.1); color: #4338CA; }
 .admin-settings-subnav { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid #E5E7EB; margin-left: 15px; }
 .admin-settings-subnav .sidebar-link { padding-top: 9px; padding-bottom: 9px; font-size: 11px; }
+body.super-spas1-session #view-admin #adminThemeToggle,
+body.super-spas1-session #view-admin #adminHomeButton { display: none !important; }
+body.super-spas1-session #view-admin #adminSettingsGroup,
+body.super-spas1-session #view-admin #superAksesGroup,
+body.super-spas1-session #view-admin #akuntanGroup,
+body.super-spas1-session #view-admin #superGiziGroup { display: none !important; }
 .site-logo-preview-shell { display: grid; width: 76px; height: 76px; flex: 0 0 76px; place-items: center; overflow: hidden; border: 1px solid #D1D5DB; border-radius: 14px; background: #F8FAFC; }
 .site-logo-preview-shell img { width: 100%; height: 100%; object-fit: contain; }
 body:not(.app-light-mode) #view-admin { background-color: #0B132B !important; color: #E2E8F0 !important; }
@@ -5722,14 +5728,14 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <img data-brand-logo="true" src="/assets/yayasan-placeholder.svg" alt="Logo Yayasan" class="w-full h-full object-cover rounded-lg" />
 </div>
 <div>
-<h3 class="font-bold text-sm text-gray-900">SUPER ADMIN</h3>
+<h3 id="adminPortalTitle" class="font-bold text-sm text-gray-900">SUPER ADMIN</h3>
 <p class="text-[10px] text-gray-500" data-brand-field="sppg" hidden></p>
 </div>
 </div>
 <button id="adminThemeToggle" type="button" onclick="toggleMainAppTheme()" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-bold flex items-center justify-center md:justify-start gap-2 transition" aria-label="Ganti ke mode gelap">
 <i id="adminThemeIcon" class="fa-solid fa-moon text-indigo-500"></i><span>Mode <span id="adminThemeLabel">Gelap</span></span>
 </button>
-<button type="button" onclick="kembaliKeHome()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center md:justify-start gap-2 transition"><i class="fa-solid fa-house"></i><span>Menu Utama</span></button>
+<button id="adminHomeButton" type="button" onclick="kembaliKeHome()" class="w-full px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center md:justify-start gap-2 transition"><i class="fa-solid fa-house"></i><span>Menu Utama</span></button>
 <nav class="order-3 md:order-6 flex md:flex-col gap-2 text-xs font-semibold overflow-x-auto pb-2 md:pb-0">
 <div id="adminSettingsGroup" class="sidebar-settings-group">
 <button id="nav-settings-toggle" type="button" onclick="toggleAdminSettingsMenu()" aria-expanded="false" aria-controls="adminSettingsSubnav" class="sidebar-settings-toggle text-xs p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap">
@@ -5758,7 +5764,13 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="nav-tab-account-recovery" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-shield w-5"></i> <span>Keamanan &amp; Pemulihan</span></button>
 <button id="nav-tab-registrations" onclick="switchAdminTab('tab-registrations', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-clock w-5"></i> <span>Registrasi</span><span id="volunteerRegistrationBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Permohonan menunggu">0</span></button>
 <button id="nav-tab-organization-requests" class="hidden sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap" onclick="switchAdminTab('tab-organization-requests', this)"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
+<button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
 </div>
+</div>
+<div id="superSpas1Group" class="sidebar-settings-group hidden order-4">
+<div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
+<button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
+<button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
 <div id="akuntanGroup" class="sidebar-settings-group order-6 md:order-5">
 <button id="nav-akuntan-toggle" type="button" onclick="toggleAkuntanMenu()" aria-expanded="false" aria-controls="akuntanSubnav" class="sidebar-settings-toggle text-xs p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap">
@@ -6441,6 +6453,40 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 <div id="organizationRequestList" class="space-y-3" aria-live="polite"><div class="light-card rounded-2xl p-4 text-sm text-gray-500">Permohonan dimuat setelah admin platform membuka tab ini.</div></div>
 </section>
+<section id="tab-super-spas1" class="admin-tab space-y-4 hidden">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Dashboard SUPER SPAS1</h2><p class="mt-1 text-xs text-gray-500">Pemantauan lintas-SPPG, status admin aktif, 2FA, dan laporan sukarela Support Sky.</p></div>
+<div class="flex flex-wrap gap-2"><button type="button" onclick="switchAdminTab('tab-account-recovery', document.getElementById('nav-tab-super-spas1-security'))" class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800"><i class="fa-solid fa-shield-halved"></i> Keamanan &amp; 2FA</button><button type="button" onclick="loadSuperSpas1Dashboard()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-rotate"></i> Muat Ulang</button></div>
+</div>
+<div class="light-card rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900">Laporan Support Sky bersifat sukarela dan belum diverifikasi. “Belum dilaporkan” bukan bukti bahwa SPPG belum mendukung. Status 2FA diringkas dari seluruh akun admin aktif di tiap SPPG.</div>
+<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+<article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">Total SPPG terdaftar</p><strong id="superSpas1TotalSppg" class="mt-2 block text-2xl font-black text-indigo-700">—</strong></article>
+<article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">SPPG aktif</p><strong id="superSpas1ActiveSppg" class="mt-2 block text-2xl font-black text-emerald-700">—</strong></article>
+<article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">Semua admin aktif memakai 2FA</p><strong id="superSpas1MfaSppg" class="mt-2 block text-2xl font-black text-sky-700">—</strong></article>
+<article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">Laporan Support Sky</p><strong id="superSpas1SupportReports" class="mt-2 block text-2xl font-black text-rose-700">—</strong></article>
+</div>
+<p id="superSpas1DashboardStatus" class="text-xs leading-5 text-gray-600" role="status" aria-live="polite">Dashboard dimuat setelah autentikasi 2FA.</p>
+<div class="light-card overflow-hidden rounded-xl border border-gray-200">
+<div class="overflow-x-auto"><table class="w-full min-w-[900px] text-xs">
+<thead class="bg-gray-100 text-gray-700"><tr><th class="px-3 py-3 text-left">SPPG</th><th class="px-3 py-3 text-left">Status</th><th class="px-3 py-3 text-center">Admin aktif</th><th class="px-3 py-3 text-left">2FA admin</th><th class="px-3 py-3 text-left">Support Sky</th></tr></thead>
+<tbody id="superSpas1OrganizationRows"><tr><td class="px-3 py-4 text-gray-500" colspan="5">Data belum dimuat.</td></tr></tbody>
+</table></div>
+</div>
+</section>
+<section id="tab-support-report" class="admin-tab space-y-4 hidden">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Laporan sukarela Support Sky</h2><p class="mt-1 text-xs text-gray-500">Admin SPPG melaporkan untuk SPPG sendiri. SUPER ADMIN platform dapat memilih SPPG.</p></div>
+<a href="/support-sky/?from=app" class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-center text-xs font-bold text-emerald-800">Lihat Support Sky</a>
+</div>
+<div class="light-card max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-5 text-amber-900">Laporan ini hanya pernyataan sukarela; sistem tidak memverifikasi transfer dan tidak meminta nominal atau bukti transaksi. Laporan yang tidak ada ditampilkan sebagai “Belum dilaporkan”.</div>
+<div class="light-card max-w-2xl space-y-3 rounded-xl border border-gray-200 p-4">
+<label id="supportReportSppgLabel" class="hidden text-xs font-bold text-gray-700" for="supportReportSppgSelect">SPPG untuk laporan
+<select id="supportReportSppgSelect" class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" onchange="loadSupportSkyReportStatus()"><option value="">Pilih SPPG</option></select>
+</label>
+<p id="supportReportStatus" class="text-xs leading-5 text-gray-600" role="status" aria-live="polite">Memuat status laporan...</p>
+<div class="flex flex-wrap gap-2"><button id="supportReportSubmitButton" type="button" onclick="submitSupportSkyReport()" class="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white">Saya sudah mendukung secara sukarela</button><button id="supportReportWithdrawButton" type="button" onclick="withdrawSupportSkyReport()" class="hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-700">Batalkan laporan</button></div>
+</div>
+</section>
 <section id="tab-gizi" class="admin-tab space-y-4 hidden">
 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 <div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Kalkulator AKG per Porsi</h2><p class="mt-1 text-xs text-gray-500">Masukkan berat bahan per porsi dan nilai zat gizi pada setiap 100 g bahan.</p></div>
@@ -6881,7 +6927,7 @@ throw new Error('Identitas SPPG pada sesi Supabase tidak valid.');
 return tenantId.toLowerCase();
 }
 
-function hasPlatformAdminClaim() {
+function hasAdminAppMetadataFlag(flagName) {
 if (window.SPAS1_AUTH_ROLE !== 'admin') return false;
 const token = window.SPAS1_SUPABASE_SESSION || '';
 const payloadPart = token.split('.')[1];
@@ -6891,16 +6937,198 @@ const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
 const binary = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
 const bytes = Uint8Array.from(binary, function(character) { return character.charCodeAt(0); });
 const payload = JSON.parse(new TextDecoder().decode(bytes));
-return payload && payload.app_metadata && payload.app_metadata.platform_admin === true;
+return Boolean(payload && payload.app_metadata && payload.app_metadata[flagName] === true);
 } catch (error) {
-console.error('Klaim admin platform tidak dapat dibaca:', error);
+console.error('Klaim admin tidak dapat dibaca:', error);
 return false;
 }
+}
+
+function hasPlatformAdminClaim() {
+return hasAdminAppMetadataFlag('platform_admin');
+}
+
+function hasSuperSpas1Claim() {
+return hasAdminAppMetadataFlag('super_spas1');
 }
 
 function updatePlatformAdminControls() {
 const navButton = document.getElementById('nav-tab-organization-requests');
 if (navButton) navButton.classList.toggle('hidden', !hasPlatformAdminClaim());
+const superSpas1Group = document.getElementById('superSpas1Group');
+if (superSpas1Group) superSpas1Group.classList.toggle('hidden', !hasSuperSpas1Claim());
+}
+
+async function loadSuperSpas1Dashboard() {
+const status = document.getElementById('superSpas1DashboardStatus');
+const rows = document.getElementById('superSpas1OrganizationRows');
+if (!status || !rows) return;
+status.textContent = 'Memuat ringkasan organisasi dan keamanan...';
+try {
+const result = await callSupabaseFunction('super-spas1', { action: 'dashboard' });
+if (!result || result.status !== 'success' || !result.summary || !Array.isArray(result.organizations)) {
+throw new Error('Respons dashboard SUPER SPAS1 tidak valid.');
+}
+document.getElementById('superSpas1TotalSppg').textContent = String(result.summary.totalOrganizations);
+document.getElementById('superSpas1ActiveSppg').textContent = String(result.summary.activeOrganizations);
+document.getElementById('superSpas1MfaSppg').textContent = String(result.summary.organizationsWithAllAdminsOnMfa);
+document.getElementById('superSpas1SupportReports').textContent = String(result.summary.supportReports);
+rows.replaceChildren();
+if (!result.organizations.length) {
+const emptyRow = document.createElement('tr');
+const emptyCell = document.createElement('td');
+emptyCell.colSpan = 5;
+emptyCell.className = 'px-3 py-4 text-gray-500';
+emptyCell.textContent = 'Belum ada organisasi terdaftar.';
+emptyRow.appendChild(emptyCell);
+rows.appendChild(emptyRow);
+} else {
+result.organizations.forEach(function(organization) {
+const row = document.createElement('tr');
+row.className = 'border-t border-gray-100';
+const cells = [
+organization.name || 'SPPG tanpa nama',
+organization.status === 'active' ? 'Aktif / terdaftar' : String(organization.status || 'Status tidak diketahui'),
+String(organization.activeAdminCount || 0),
+organization.mfaStatus === 'all'
+? 'Semua admin aktif (' + organization.mfaAdminCount + '/' + organization.activeAdminCount + ')'
+: organization.mfaStatus === 'partial'
+? 'Sebagian admin (' + organization.mfaAdminCount + '/' + organization.activeAdminCount + ')'
+: organization.mfaStatus === 'no_admin'
+? 'Belum ada admin aktif'
+: 'Belum aktif (0/' + (organization.activeAdminCount || 0) + ')',
+organization.supportReported
+? 'Dilaporkan sukarela' + (organization.supportReportedAt
+? ' · ' + new Date(organization.supportReportedAt).toLocaleString('id-ID')
+: '')
+: 'Belum dilaporkan'
+];
+cells.forEach(function(value, index) {
+const cell = document.createElement('td');
+cell.className = 'px-3 py-3 align-top text-gray-700';
+cell.textContent = String(value);
+if (index === 0) cell.classList.add('font-bold');
+row.appendChild(cell);
+});
+rows.appendChild(row);
+});
+}
+status.textContent = (result.supportDataNote || 'Data dashboard dimuat.') +
+' Terakhir diperbarui ' + new Date().toLocaleString('id-ID') + '.';
+} catch (error) {
+status.textContent = error.message || 'Dashboard SUPER SPAS1 tidak dapat dimuat.';
+}
+}
+
+async function loadSupportSkyReportOrganizations() {
+const select = document.getElementById('supportReportSppgSelect');
+const label = document.getElementById('supportReportSppgLabel');
+if (!select || !label || !hasPlatformAdminClaim()) return;
+label.classList.remove('hidden');
+const result = await callSupabaseFunction('super-spas1', { action: 'listOrganizations' });
+if (!result || result.status !== 'success' || !Array.isArray(result.organizations)) {
+throw new Error('Daftar SPPG untuk laporan tidak valid.');
+}
+const previous = select.value;
+select.replaceChildren();
+const placeholder = document.createElement('option');
+placeholder.value = '';
+placeholder.textContent = 'Pilih SPPG aktif';
+select.appendChild(placeholder);
+result.organizations.filter(function(organization) {
+return organization.status === 'active';
+}).forEach(function(organization) {
+const option = document.createElement('option');
+option.value = organization.id;
+option.textContent = organization.name || 'SPPG tanpa nama';
+select.appendChild(option);
+});
+if (Array.from(select.options).some(function(option) { return option.value === previous; })) {
+select.value = previous;
+}
+select.dataset.organizationsLoaded = 'true';
+}
+
+async function loadSupportSkyReportStatus() {
+const status = document.getElementById('supportReportStatus');
+const submitButton = document.getElementById('supportReportSubmitButton');
+const withdrawButton = document.getElementById('supportReportWithdrawButton');
+const select = document.getElementById('supportReportSppgSelect');
+const label = document.getElementById('supportReportSppgLabel');
+if (!status || !submitButton || !withdrawButton) return;
+status.textContent = 'Memeriksa status laporan...';
+submitButton.disabled = true;
+withdrawButton.classList.add('hidden');
+try {
+let sppgId = '';
+if (hasPlatformAdminClaim()) {
+if (label) label.classList.remove('hidden');
+if (select && select.dataset.organizationsLoaded !== 'true') await loadSupportSkyReportOrganizations();
+sppgId = select ? select.value : '';
+if (!sppgId) {
+status.textContent = 'Pilih SPPG aktif untuk melihat atau mengirim laporan.';
+return;
+}
+} else if (label) {
+label.classList.add('hidden');
+}
+const result = await callSupabaseFunction('super-spas1', {
+action: 'supportStatus',
+sppgId: sppgId
+});
+if (!result || result.status !== 'success') throw new Error('Status laporan Support Sky tidak valid.');
+if (result.reported) {
+const reportedAt = result.reportedAt ? new Date(result.reportedAt) : null;
+status.textContent = 'Laporan sukarela sudah tercatat' +
+(reportedAt && Number.isFinite(reportedAt.getTime()) ? ' pada ' + reportedAt.toLocaleString('id-ID') : '') +
+'. Laporan ini belum diverifikasi.';
+submitButton.disabled = true;
+withdrawButton.classList.remove('hidden');
+} else {
+status.textContent = 'Belum ada laporan untuk SPPG ini. Ini bukan bukti bahwa SPPG belum mendukung.';
+submitButton.disabled = false;
+}
+} catch (error) {
+status.textContent = error.message || 'Status laporan Support Sky tidak dapat dimuat.';
+}
+}
+
+async function submitSupportSkyReport() {
+const status = document.getElementById('supportReportStatus');
+const select = document.getElementById('supportReportSppgSelect');
+if (!status) return;
+status.textContent = 'Menyimpan laporan sukarela...';
+try {
+const result = await callSupabaseFunction('super-spas1', {
+action: 'submitSupportReport',
+sppgId: hasPlatformAdminClaim() && select ? select.value : ''
+});
+if (!result || result.status !== 'success' || result.reported !== true) {
+throw new Error('Laporan Support Sky belum dapat disimpan.');
+}
+await loadSupportSkyReportStatus();
+} catch (error) {
+status.textContent = error.message || 'Laporan Support Sky belum dapat disimpan.';
+}
+}
+
+async function withdrawSupportSkyReport() {
+const status = document.getElementById('supportReportStatus');
+const select = document.getElementById('supportReportSppgSelect');
+if (!status || !window.confirm('Batalkan laporan sukarela Support Sky untuk SPPG ini?')) return;
+status.textContent = 'Membatalkan laporan...';
+try {
+const result = await callSupabaseFunction('super-spas1', {
+action: 'withdrawSupportReport',
+sppgId: hasPlatformAdminClaim() && select ? select.value : ''
+});
+if (!result || result.status !== 'success' || result.reported !== false) {
+throw new Error('Laporan Support Sky belum dapat dibatalkan.');
+}
+await loadSupportSkyReportStatus();
+} catch (error) {
+status.textContent = error.message || 'Laporan Support Sky belum dapat dibatalkan.';
+}
 }
 
 async function loadCurrentSppgAccountStatus() {
@@ -7143,10 +7371,19 @@ return response;
 }
 
 function clearSupabaseSession() {
+const wasSuperSpas1Session = document.body.classList.contains('super-spas1-session');
 window.SPAS1_SUPABASE_SESSION = '';
 window.SPAS1_SUPABASE_REFRESH_TOKEN = '';
 window.SPAS1_AUTH_TOKEN = '';
 window.SPAS1_AUTH_ROLE = '';
+if (wasSuperSpas1Session) {
+document.body.classList.remove('super-spas1-session');
+document.getElementById('view-admin').classList.add('hidden');
+document.getElementById('view-home').classList.remove('hidden');
+document.body.classList.add('home-screen-active');
+document.getElementById('loginPortal').style.display = 'flex';
+document.getElementById('adminPortalTitle').textContent = 'SUPER ADMIN';
+}
 clearSppgIdentityStatus();
 const status = document.getElementById('currentSppgAccountStatus');
 if (status) {
@@ -9986,6 +10223,8 @@ function enterSuperAdminPortal(message, welcomeStorageWarning) {
 showToast(welcomeStorageWarning
 ? 'Selamat datang! Browser tidak menyimpan status sambutan; pop-up mungkin muncul lagi saat login berikutnya.'
 : message || 'Selamat datang di SUPER ADMIN.');
+document.body.classList.remove('super-spas1-session');
+document.getElementById('adminPortalTitle').textContent = 'SUPER ADMIN';
 document.getElementById('view-home').classList.add('hidden');
 document.getElementById('view-tutorial').classList.add('hidden');
 document.getElementById('view-admin').classList.remove('hidden');
@@ -9997,6 +10236,20 @@ window.requestAnimationFrame(function() {
 setTimeout(function() { tarikDataSupabaseAdmin(); }, 50);
 setTimeout(function() { loadVolunteerRegistrationRequests(null, { notify: true, quiet: true }); }, 350);
 });
+}
+function enterSuperSpas1Portal() {
+document.body.classList.add('super-spas1-session');
+document.getElementById('adminPortalTitle').textContent = 'SUPER SPAS1';
+document.getElementById('view-home').classList.add('hidden');
+document.getElementById('view-tutorial').classList.add('hidden');
+document.getElementById('view-admin').classList.remove('hidden');
+document.getElementById('loginPortal').style.display = 'none';
+document.getElementById('dashboardActionButtons').style.display = 'none';
+document.body.classList.remove('home-screen-active');
+resetAdminNavigationState();
+updatePlatformAdminControls();
+showToast('Selamat datang di dashboard SUPER SPAS1.');
+switchAdminTab('tab-super-spas1', document.getElementById('nav-tab-super-spas1'));
 }
 function verifikasiAdmin() {
 const u = document.getElementById('adminUser').value.trim();
@@ -10014,6 +10267,10 @@ window.SPAS1_AUTH_ROLE = 'admin';
 updatePlatformAdminControls();
 adminAboutLoaded = false;
 tutupAdminLogin();
+if (hasSuperSpas1Claim()) {
+enterSuperSpas1Portal();
+return;
+}
 pendingSuperAdminWelcomeMessage = res.message;
 if (hasCompletedSuperAdminWelcome()) enterSuperAdminPortal(pendingSuperAdminWelcomeMessage);
 else showSuperAdminWelcome();
@@ -10025,7 +10282,8 @@ alert('❌ Gagal: ' + err.message);
 });
 }
 function keluarAdminPortal() {
-if (!confirm('Logout dari portal SUPER ADMIN?')) return;
+const portalName = document.body.classList.contains('super-spas1-session') ? 'SUPER SPAS1' : 'SUPER ADMIN';
+if (!confirm('Logout dari portal ' + portalName + '?')) return;
 const token = window.SPAS1_AUTH_TOKEN;
 if (token) callSupabaseAction('logout', { authToken: token }, function(res) {
   if (!res || res.status !== 'success') console.error('Sesi admin lokal sudah ditutup, tetapi server tidak mengonfirmasi logout.', res);
@@ -10035,6 +10293,10 @@ if (token) callSupabaseAction('logout', { authToken: token }, function(res) {
 });
 window.SPAS1_AUTH_TOKEN = '';
 window.SPAS1_AUTH_ROLE = '';
+window.SPAS1_SUPABASE_SESSION = '';
+window.SPAS1_SUPABASE_REFRESH_TOKEN = '';
+document.body.classList.remove('super-spas1-session');
+document.getElementById('adminPortalTitle').textContent = 'SUPER ADMIN';
 updatePlatformAdminControls();
 volunteerRegistrationPendingCount = null;
 updateVolunteerRegistrationBadge(0);
@@ -10062,7 +10324,7 @@ setSignaturePadValue('lpdhAccountant', '', 'lpdhAccountantSignaturePad', 'lpdhAc
 resetLpjForm();
 document.getElementById('announcementDate').value = localDateInputValue();
 document.getElementById('mediaDate').value = localDateInputValue();
-showToast('✅ Berhasil logout dari Admin Portal');
+showToast('✅ Berhasil logout dari portal ' + portalName);
 }
 function groupAccountingReportDates(lpdhDates, lpjDates) {
 const folders = new Map();
@@ -10310,6 +10572,15 @@ if (tabId === 'tab-organization-requests' && !hasPlatformAdminClaim()) {
 alert('Tab permohonan SPPG hanya tersedia untuk admin platform.');
 return;
 }
+if (tabId === 'tab-super-spas1' && !hasSuperSpas1Claim()) {
+alert('Dashboard hanya tersedia untuk akun SUPER SPAS1.');
+return;
+}
+if (document.body.classList.contains('super-spas1-session') &&
+['tab-super-spas1', 'tab-account-recovery'].indexOf(tabId) === -1) {
+alert('Akun SUPER SPAS1 hanya dapat membuka dashboard global dan pengaturan keamanan.');
+return;
+}
 document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
 document.querySelectorAll('.sidebar-link').forEach(b => { b.classList.remove('active'); b.style.backgroundColor = ''; b.style.color = ''; });
 document.getElementById(tabId).classList.remove('hidden');
@@ -10318,7 +10589,7 @@ const settingsTab = ['tab-appearance', 'tab-settings', 'tab-about', 'tab-testimo
 const settingsToggle = document.getElementById('nav-settings-toggle');
 if (settingsToggle) settingsToggle.classList.toggle('is-current', settingsTab);
 if (settingsTab) toggleAdminSettingsMenu(true);
-const superAksesTab = ['tab-laporan', 'tab-karyawan', 'tab-module-access', 'tab-account-recovery', 'tab-registrations', 'tab-organization-requests'].indexOf(tabId) !== -1;
+const superAksesTab = ['tab-laporan', 'tab-karyawan', 'tab-module-access', 'tab-account-recovery', 'tab-registrations', 'tab-organization-requests', 'tab-support-report'].indexOf(tabId) !== -1;
 const superAksesToggle = document.getElementById('nav-super-akses-toggle');
 if (superAksesToggle) superAksesToggle.classList.toggle('is-current', superAksesTab);
 if (superAksesTab) toggleSuperAksesMenu(true);
@@ -10346,6 +10617,8 @@ if (tabId === 'tab-account-recovery') { loadAdminAccountProfile(); loadAdminMfaS
 if (tabId === 'tab-module-access') loadModuleAccountsAdmin();
 if (tabId === 'tab-registrations') loadVolunteerRegistrationRequests();
 if (tabId === 'tab-organization-requests') loadOrganizationRequests();
+if (tabId === 'tab-super-spas1') loadSuperSpas1Dashboard();
+if (tabId === 'tab-support-report') loadSupportSkyReportStatus();
 if (tabId === 'tab-audit') { initializeStockAuditDate(); loadStockMovements(); }
 if (tabId === 'tab-stock-opname') { initializeStockOpnameDate(); loadStockOpnames(); }
 if (tabId === 'tab-finance') { initializeFinanceDate(); loadFinanceTransactions(); }
