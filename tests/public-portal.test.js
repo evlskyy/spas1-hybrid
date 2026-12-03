@@ -158,7 +158,7 @@ test('the login route leads into the protected application at /app', function() 
     assert.match(loginPage, /localStorage\.getItem\('spas1_main_theme'\) \|\| localStorage\.getItem\('spas1-landing-theme'\)/);
     assert.match(loginPage, /localStorage\.setItem\('spas1-landing-theme', currentTheme\)/);
     assert.ok(loginPage.indexOf("classList.add('ui-theme-terminal', 'ui-font-linux')") < loginPage.indexOf('id="loginPortal"'));
-    assert.match(loginPage, /\['\/login', '\/login\/'\]\.includes\(window\.location\.pathname\) \|\| window\.location\.hash === '#login'/);
+    assert.match(loginPage, /\['\/login', '\/login\/', '\/superspas1', '\/superspas1\/'\]\.includes\(publicLoginPath\) \|\| window\.location\.hash === '#login'/);
     assert.match(loginPage, /function redirectUnauthenticatedAppRoute\(\)/);
     assert.match(loginPage, /else if \(window\.location\.hash === '#info-proyek'\) document\.documentElement\.classList\.add\('public-project-info-route'\);/);
     assert.match(loginPage, /else if \(window\.location\.hash === '#sponsor'\) document\.documentElement\.classList\.add\('public-sponsor-route'\);/);
@@ -169,7 +169,8 @@ test('the login route leads into the protected application at /app', function() 
     assert.match(loginPage, /html\.public-login-route #view-home,[\s\S]*?#view-admin \{ display: none !important; \}/);
     assert.match(loginPage, /html\.public-login-route #spas1-webapp-root #loginPortal \{[^}]*display: flex !important/);
     assert.match(loginPage, /loadAuthenticatedSppgIdentityStatus\(\);\s*exitPublicLoginRoute\(\);/);
-    assert.match(loginPage, /function exitPublicLoginRoute\(\) \{ if \(!document\.documentElement\.classList\.contains\('public-login-route'\)\) return; document\.documentElement\.classList\.remove\('public-login-route'\); history\.replaceState\(null, document\.title, '\/app\/#App'\); \}/);
+    assert.match(loginPage, /function exitPublicLoginRoute\(destination\) \{ if \(!document\.documentElement\.classList\.contains\('public-login-route'\)\) return; document\.documentElement\.classList\.remove\('public-login-route'\); history\.replaceState\(null, document\.title, destination \|\| '\/app\/#App'\); \}/);
+    assert.match(loginPage, /exitPublicLoginRoute\('\/SuperSpas1'\);\s*enterSuperSpas1Portal\(\);/);
     assert.doesNotMatch(loginPage, /login-dashboard-preview \{[^}]*transform:\s*rotate/);
     assert.match(loginPage, /login-visual-copy h2 \{[^}]*color: #fff !important/);
     assert.match(loginPage, /login-visual-copy p \{[^}]*color: rgba\(255,255,255,\.88\) !important/);

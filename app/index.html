@@ -43,7 +43,8 @@ tanpa izin tertulis dari pemilik hak cipta, kecuali jika diizinkan hukum.
 <link rel="icon" type="image/png" href="/assets/spas1-mark.png">
 <link rel="apple-touch-icon" sizes="192x192" href="/assets/pwa-icon-192.png">
 <script>
-if (['/login', '/login/'].includes(window.location.pathname) || window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
+const publicLoginPath = window.location.pathname.toLowerCase();
+if (['/login', '/login/', '/superspas1', '/superspas1/'].includes(publicLoginPath) || window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
 else if (window.location.hash === '#info-proyek') document.documentElement.classList.add('public-project-info-route');
 else if (window.location.hash === '#sponsor') document.documentElement.classList.add('public-sponsor-route');
 </script>
@@ -4297,7 +4298,8 @@ gtag('config', 'G-4933FEDV2TW');
 #spas1-webapp-root #loginPortal .login-super-spas1-submit-button:hover { background: #047857; }
 #spas1-webapp-root #loginPortal .login-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 18px 0 0; padding: 4px; border: 1px solid var(--appearance-border, #d1d5db); border-radius: 12px; background: var(--appearance-muted, #f3f4f6); }
 #spas1-webapp-root #loginPortal .login-mode-tab { min-height: 38px; padding: 7px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--appearance-subtle, #64748b); font-size: 11px; font-weight: 800; cursor: pointer; }
-#spas1-webapp-root #loginPortal .login-mode-tab[aria-selected="true"] { border-color: var(--appearance-border, #d1d5db); background: var(--appearance-surface, #fff); color: var(--appearance-text, #111827); box-shadow: 0 2px 6px rgba(15, 23, 42, .08); }
+#spas1-webapp-root #loginPortal .login-mode-tab[aria-selected="true"] { border-color: #047857; background: #047857; color: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .16); }
+#spas1-webapp-root #loginPortal #loginModeTabSuperSpas1[aria-selected="true"] { border-color: #4338ca; background: #4338ca; color: #fff; }
 #spas1-webapp-root #loginPortal .login-mode-content-hidden { display: none !important; }
 #spas1-webapp-root #loginPortal .login-submit-button:disabled,
 #spas1-webapp-root #loginPortal .login-admin-submit-button:disabled,
@@ -6480,7 +6482,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">Semua admin aktif memakai 2FA</p><strong id="superSpas1MfaSppg" class="mt-2 block text-2xl font-black text-sky-700">—</strong></article>
 <article class="light-card rounded-xl border border-gray-200 p-4"><p class="text-xs text-gray-500">Laporan Support Sky</p><strong id="superSpas1SupportReports" class="mt-2 block text-2xl font-black text-rose-700">—</strong></article>
 </div>
-<p id="superSpas1DashboardStatus" class="text-xs leading-5 text-gray-600" role="status" aria-live="polite">Dashboard dimuat setelah autentikasi 2FA.</p>
+<p id="superSpas1DashboardStatus" class="text-xs leading-5 text-gray-600" role="status" aria-live="polite">Data dashboard ditampilkan setelah verifikasi 2FA.</p>
 <div class="light-card overflow-hidden rounded-xl border border-gray-200">
 <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-xs">
 <thead class="bg-gray-100 text-gray-700"><tr><th class="px-3 py-3 text-left">SPPG</th><th class="px-3 py-3 text-left">Status</th><th class="px-3 py-3 text-center">Admin aktif</th><th class="px-3 py-3 text-left">2FA admin</th><th class="px-3 py-3 text-left">Support Sky</th></tr></thead>
@@ -6979,6 +6981,18 @@ const status = document.getElementById('superSpas1DashboardStatus');
 const rows = document.getElementById('superSpas1OrganizationRows');
 if (!status || !rows) return;
 status.textContent = 'Memuat ringkasan organisasi dan keamanan...';
+['superSpas1TotalSppg', 'superSpas1ActiveSppg', 'superSpas1MfaSppg', 'superSpas1SupportReports'].forEach(function(id) {
+const metric = document.getElementById(id);
+if (metric) metric.textContent = '—';
+});
+rows.replaceChildren();
+const loadingRow = document.createElement('tr');
+const loadingCell = document.createElement('td');
+loadingCell.colSpan = 5;
+loadingCell.className = 'px-3 py-4 text-gray-500';
+loadingCell.textContent = 'Memuat data SPPG...';
+loadingRow.appendChild(loadingCell);
+rows.appendChild(loadingRow);
 try {
 const result = await callSupabaseFunction('super-spas1', { action: 'dashboard' });
 if (!result || result.status !== 'success' || !result.summary || !Array.isArray(result.organizations)) {
@@ -7031,7 +7045,21 @@ rows.appendChild(row);
 status.textContent = (result.supportDataNote || 'Data dashboard dimuat.') +
 ' Terakhir diperbarui ' + new Date().toLocaleString('id-ID') + '.';
 } catch (error) {
-status.textContent = error.message || 'Dashboard SUPER SPAS1 tidak dapat dimuat.';
+const message = error && error.message ? error.message : 'Kesalahan tidak diketahui.';
+const needsMfa = /2fa|mfa|aal2/i.test(message);
+status.textContent = needsMfa
+? 'Data dilindungi 2FA. Buka menu Keamanan & 2FA, selesaikan verifikasi, lalu muat ulang. Detail: ' + message
+: 'Dashboard SUPER SPAS1 gagal dimuat. Detail: ' + message;
+rows.replaceChildren();
+const errorRow = document.createElement('tr');
+const errorCell = document.createElement('td');
+errorCell.colSpan = 5;
+errorCell.className = 'px-3 py-4 text-rose-700';
+errorCell.textContent = needsMfa
+? 'Data belum ditampilkan sampai verifikasi 2FA berhasil.'
+: 'Data belum dimuat: ' + message;
+errorRow.appendChild(errorCell);
+rows.appendChild(errorRow);
 }
 }
 
@@ -10254,6 +10282,9 @@ setTimeout(function() { loadVolunteerRegistrationRequests(null, { notify: true, 
 }
 function enterSuperSpas1Portal() {
 document.body.classList.add('super-spas1-session');
+if (window.location.pathname.toLowerCase() !== '/superspas1') {
+history.replaceState(null, document.title, '/SuperSpas1');
+}
 document.getElementById('adminPortalTitle').textContent = 'SUPER SPAS1';
 document.getElementById('view-home').classList.add('hidden');
 document.getElementById('view-tutorial').classList.add('hidden');
@@ -10297,7 +10328,8 @@ alert('❌ Gagal: ' + err.message);
 });
 }
 function keluarAdminPortal() {
-const portalName = document.body.classList.contains('super-spas1-session') ? 'SUPER SPAS1' : 'SUPER ADMIN';
+const isSuperSpas1 = document.body.classList.contains('super-spas1-session');
+const portalName = isSuperSpas1 ? 'SUPER SPAS1' : 'SUPER ADMIN';
 if (!confirm('Logout dari portal ' + portalName + '?')) return;
 const token = window.SPAS1_AUTH_TOKEN;
 if (token) callSupabaseAction('logout', { authToken: token }, function(res) {
@@ -10339,6 +10371,13 @@ setSignaturePadValue('lpdhAccountant', '', 'lpdhAccountantSignaturePad', 'lpdhAc
 resetLpjForm();
 document.getElementById('announcementDate').value = localDateInputValue();
 document.getElementById('mediaDate').value = localDateInputValue();
+if (isSuperSpas1) {
+history.replaceState(null, document.title, '/SuperSpas1');
+document.documentElement.classList.add('public-login-route');
+document.getElementById('loginUsername').value = '';
+document.getElementById('loginPassword').value = '';
+window.setLoginPortalMode('super-spas1');
+}
 showToast('✅ Berhasil logout dari portal ' + portalName);
 }
 function groupAccountingReportDates(lpdhDates, lpjDates) {
@@ -15527,6 +15566,9 @@ document.getElementById('portalAdminLoginSubmit').classList.toggle('login-mode-c
 document.getElementById('portalSuperSpas1LoginSubmit').classList.toggle('login-mode-content-hidden', !isSuperSpas1);
 if (password) password.value = '';
 };
+if (['/superspas1', '/superspas1/'].includes(window.location.pathname.toLowerCase())) {
+window.setLoginPortalMode('super-spas1');
+}
 window.submitPublicLogin = function() {
 if (publicLoginMode === 'super-spas1') window.handleSuperSpas1Login();
 else window.handleLogin();
@@ -15589,7 +15631,7 @@ alert('Akun ini tidak memiliki akses SUPER SPAS1. Sesi telah dibersihkan, tetapi
 });
 return;
 }
-exitPublicLoginRoute();
+exitPublicLoginRoute('/SuperSpas1');
 enterSuperSpas1Portal();
 }, function(err) {
 setMainPortalLoginBusy(false, false, true);
@@ -15599,7 +15641,7 @@ alert('Login SUPER SPAS1 gagal: ' + err.message);
 };
 window.handleLogout = function() { if (confirm('Kunci kembali portal dapur?')) { const token = window.SPAS1_AUTH_TOKEN; if (token) callSupabaseAction('logout', { authToken: token }); window.SPAS1_AUTH_TOKEN = ''; window.SPAS1_AUTH_ROLE = ''; history.replaceState(null, document.title, '/login/'); document.documentElement.classList.add('public-login-route'); clearSppgIdentityStatus(); document.getElementById('loginPortal').style.display = 'flex'; document.getElementById('dashboardActionButtons').style.display = 'none'; document.getElementById('loginUsername').value = ''; document.getElementById('loginPassword').value = ''; setModuleLoginBackground(true); } };
 function checkPortalAuth() { const isAuthed = ['admin', 'persiapan'].indexOf(window.SPAS1_AUTH_ROLE) !== -1 && Boolean(window.SPAS1_AUTH_TOKEN); const moduleActive = !document.getElementById('modul-joblist').classList.contains('hidden'); document.getElementById('loginPortal').style.display = isAuthed ? 'none' : 'flex'; document.getElementById('dashboardActionButtons').style.display = isAuthed ? 'flex' : 'none'; setModuleLoginBackground(!isAuthed && moduleActive); }
-function exitPublicLoginRoute() { if (!document.documentElement.classList.contains('public-login-route')) return; document.documentElement.classList.remove('public-login-route'); history.replaceState(null, document.title, '/app/#App'); }
+function exitPublicLoginRoute(destination) { if (!document.documentElement.classList.contains('public-login-route')) return; document.documentElement.classList.remove('public-login-route'); history.replaceState(null, document.title, destination || '/app/#App'); }
 document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') checkPortalAuth(); });
 let currentMainView = 'dashboard'; let pendingTargetView = null; let selectedDay = 'Senin'; let selectedRecipeDay = 'Senin'; let selectedBudgetDay = 'Senin'; let globalTargetPorsi = 2547; let recipeBankMenuLoadPending = false; let menuModalBankSelections = [];
 let porsiBesar = 1277;

@@ -18,6 +18,8 @@ test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its port
   assert.match(source, /body\.super-spas1-session #view-admin #adminHomeButton/);
   assert.match(source, /id="loginModeTabSuperSpas1"[^>]*role="tab"[^>]*>Login SUPER SPAS1/);
   assert.match(source, /id="portalSuperSpas1LoginSubmit"[^>]*onclick="handleSuperSpas1Login\(\)"/);
+  assert.match(source, /#loginModeTabSuperSpas1\[aria-selected="true"\] \{ border-color: #4338ca; background: #4338ca; color: #fff; \}/);
+  assert.match(source, /includes\(publicLoginPath\) \|\| window\.location\.hash === '#login'\) document\.documentElement\.classList\.add\('public-login-route'\)/);
   assert.doesNotMatch(source, /admin-sidebar-main > :not\(:first-child\)/);
 });
 
@@ -31,7 +33,7 @@ test('public SUPER SPAS1 login uses admin authentication, enforces the claim, an
   assert.match(html, /window\.submitPublicLogin = function\(\)[\s\S]*?window\.handleSuperSpas1Login\(\)/);
   assert.match(handler, /callSupabaseAction\('verifyAdminLogin'/);
   assert.match(handler, /if \(!hasSuperSpas1Claim\(\)\) \{[\s\S]*?callSupabaseAction\('logout'/);
-  assert.match(handler, /exitPublicLoginRoute\(\);\s*enterSuperSpas1Portal\(\);/);
+  assert.match(handler, /exitPublicLoginRoute\('\/SuperSpas1'\);\s*enterSuperSpas1Portal\(\);/);
 });
 
 test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {
@@ -39,6 +41,17 @@ test('SUPER SPAS1 session restricts tab navigation and wipes view when its sessi
   assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery'\]\.indexOf\(tabId\) === -1\)/);
   assert.match(html, /const wasSuperSpas1Session = document\.body\.classList\.contains\('super-spas1-session'\);[\s\S]*?if \(wasSuperSpas1Session\) \{\s*document\.body\.classList\.remove\('super-spas1-session'\);[\s\S]*?document\.getElementById\('view-admin'\)\.classList\.add\('hidden'\);/);
   assert.match(html, /window\.SPAS1_SUPABASE_SESSION = '';\s*window\.SPAS1_SUPABASE_REFRESH_TOKEN = '';/);
+});
+
+test('SUPER SPAS1 logout returns to its dedicated login route and dashboard errors are visible', function() {
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const logout = html.slice(html.indexOf('function keluarAdminPortal()'), html.indexOf('function groupAccountingReportDates'));
+  const dashboard = html.slice(html.indexOf('async function loadSuperSpas1Dashboard()'), html.indexOf('async function loadSupportSkyReportOrganizations()'));
+  assert.match(html, /history\.replaceState\(null, document\.title, '\/SuperSpas1'\);/);
+  assert.match(logout, /if \(isSuperSpas1\) \{[\s\S]*?classList\.add\('public-login-route'\)[\s\S]*?setLoginPortalMode\('super-spas1'\)/);
+  assert.match(dashboard, /callSupabaseFunction\('super-spas1', \{ action: 'dashboard' \}\)/);
+  assert.match(dashboard, /Data belum dimuat: ' \+ message/);
+  assert.match(dashboard, /Data dilindungi 2FA/);
 });
 
 test('SUPER SPAS1 dashboard and Support Sky reports are protected by claim and MFA checks', function() {

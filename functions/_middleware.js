@@ -90,7 +90,7 @@ export async function onRequest({ request, env, next }) {
   }
   if (!maintenanceEnabled) {
     if ((request.method === "GET" || request.method === "HEAD") &&
-        (pathname === "/login" || pathname === "/login/")) {
+        ["/login", "/login/", "/superspas1", "/superspas1/"].includes(normalizedPath)) {
       const appUrl = new URL(request.url);
       appUrl.pathname = "/app/";
       return addSecurityHeaders(await next(new Request(appUrl, request)));

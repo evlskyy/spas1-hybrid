@@ -138,8 +138,8 @@ test('maintenance middleware bypasses the static page when disabled', async func
   assert.equal(await response.text(), 'application online');
 });
 
-test('login route rewrites to the app document while preserving the browser URL', async function() {
-  for (const pathname of ['/login', '/login/']) {
+test('login and SUPER SPAS1 routes rewrite to the app document while preserving the browser URL', async function() {
+  for (const pathname of ['/login', '/login/', '/SuperSpas1', '/superspas1/']) {
     let forwardedUrl;
     const response = await context.onRequest({
       request: new Request('https://spas1.my.id' + pathname + '?source=landing'),
