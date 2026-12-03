@@ -110,6 +110,11 @@ test('TOTP enrollment failures return a diagnostic reference and log no enrollme
   assert.doesNotMatch(enrollment, /qrCode:\s*data\.totp|secret:\s*data\.totp|access_token|refresh_token/);
 });
 
+test('TOTP enrollment uses a unique Supabase factor name for each attempt', function() {
+  assert.match(accountSecurity, /const friendlyName = `Google Authenticator - SPAS1 \$\{crypto\.randomUUID\(\)\}`;/);
+  assert.match(accountSecurity, /factorType: "totp",\s*friendlyName,/);
+});
+
 test('2FA cancel closes stale enrollment forms in both app builds', function() {
   for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');

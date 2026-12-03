@@ -219,9 +219,10 @@ async function handleAction(
       const { error } = await userClient.auth.mfa.unenroll({ factorId: factor.id });
       if (error) throw new RequestError("Pendaftaran autentikator sebelumnya belum dapat dibersihkan.", 502);
     }
+    const friendlyName = `Google Authenticator - SPAS1 ${crypto.randomUUID()}`;
     const { data, error } = await userClient.auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "Google Authenticator - SPAS1",
+      friendlyName,
       issuer: "SPAS1",
     });
     if (error) {
