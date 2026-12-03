@@ -9491,6 +9491,8 @@ status.textContent = 'Google Authenticator aktif. Login berikutnya akan meminta 
 disableButton.classList.remove('hidden');
 } else if (result.enabled) {
 status.textContent = 'Status faktor 2FA perlu dipulihkan. Hubungi pengelola sebelum keluar dari akun.';
+} else if (result.factorReady) {
+status.textContent = 'Faktor Google Authenticator sudah terdaftar, tetapi status aktivasi SPAS1 belum tersimpan. Jangan aktifkan ulang; hubungi pengelola untuk sinkronisasi.';
 } else {
 status.textContent = '2FA belum aktif. Aktivasi bersifat pilihan untuk admin SPPG aktif.';
 enableButton.classList.remove('hidden');

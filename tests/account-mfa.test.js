@@ -206,6 +206,45 @@ test('2FA enrollment explains QR scanning and supports copying the manual setup 
   }
 });
 
+test('2FA status warns when Supabase has a verified factor but SPAS1 enforcement is missing', async function() {
+  for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
+    const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    const start = html.indexOf('async function loadAdminMfaSettings()');
+    const end = html.indexOf('\nasync function startAdminMfaEnrollment()', start);
+    assert.ok(start >= 0 && end > start, relativePath + ' should define the MFA status loader');
+
+    const status = { textContent: '' };
+    const hiddenStates = { enable: [], disable: [] };
+    const context = {
+      document: {
+        getElementById: function(id) {
+          if (id === 'adminMfaStatus') return status;
+          if (id === 'adminMfaEnableButton') {
+            return { classList: { add: function(value) { hiddenStates.enable.push(value); }, remove: function(value) { hiddenStates.enable.push('show-' + value); } } };
+          }
+          if (id === 'adminMfaDisableButton') {
+            return { classList: { add: function(value) { hiddenStates.disable.push(value); }, remove: function(value) { hiddenStates.disable.push('show-' + value); } } };
+          }
+          return null;
+        }
+      },
+      window: { SPAS1_SUPABASE_REFRESH_TOKEN: 'refresh-token' },
+      callSupabaseFunction: async function() {
+        return { status: 'success', enabled: false, factorReady: true, session: {} };
+      },
+      updateSupabaseSessionTokens: function() {}
+    };
+    vm.runInNewContext(html.slice(start, end) + '\nthis.loadAdminMfaSettings = loadAdminMfaSettings;', context);
+
+    await context.loadAdminMfaSettings();
+
+    assert.match(status.textContent, /Faktor Google Authenticator sudah terdaftar/);
+    assert.match(status.textContent, /status aktivasi SPAS1 belum tersimpan/);
+    assert.deepEqual(hiddenStates.enable, ['hidden'], relativePath);
+    assert.deepEqual(hiddenStates.disable, ['hidden'], relativePath);
+  }
+});
+
 test('service-role account actions reject enrolled AAL1 sessions', function() {
   for (const relativePath of [
     'supabase/functions/admin-account-auth/index.ts',
