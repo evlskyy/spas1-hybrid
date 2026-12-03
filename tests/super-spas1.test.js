@@ -16,7 +16,22 @@ test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its port
   assert.match(source, /id="tab-super-spas1"/);
   assert.match(source, /id="tab-support-report"/);
   assert.match(source, /body\.super-spas1-session #view-admin #adminHomeButton/);
+  assert.match(source, /id="loginModeTabSuperSpas1"[^>]*role="tab"[^>]*>Login SUPER SPAS1/);
+  assert.match(source, /id="portalSuperSpas1LoginSubmit"[^>]*onclick="handleSuperSpas1Login\(\)"/);
   assert.doesNotMatch(source, /admin-sidebar-main > :not\(:first-child\)/);
+});
+
+test('public SUPER SPAS1 login uses admin authentication, enforces the claim, and opens its dashboard', function() {
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const handler = html.slice(
+    html.indexOf('window.handleSuperSpas1Login = function()'),
+    html.indexOf('window.handleLogout = function()')
+  );
+  assert.match(html, /window\.setLoginPortalMode = function\(mode\)/);
+  assert.match(html, /window\.submitPublicLogin = function\(\)[\s\S]*?window\.handleSuperSpas1Login\(\)/);
+  assert.match(handler, /callSupabaseAction\('verifyAdminLogin'/);
+  assert.match(handler, /if \(!hasSuperSpas1Claim\(\)\) \{[\s\S]*?callSupabaseAction\('logout'/);
+  assert.match(handler, /exitPublicLoginRoute\(\);\s*enterSuperSpas1Portal\(\);/);
 });
 
 test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {

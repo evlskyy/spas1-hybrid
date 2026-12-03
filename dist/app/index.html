@@ -4287,13 +4287,21 @@ gtag('config', 'G-4933FEDV2TW');
 #spas1-webapp-root #loginPortal .login-field > .password-toggle-wrap:has(> input:not(:placeholder-shown)) + label { color: var(--appearance-accent, #00D563); transform: translateY(-7px) scale(.92); }
 #spas1-webapp-root #loginPortal .login-field .input-field:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .14); }
 #spas1-webapp-root #loginPortal .login-submit-button,
-#spas1-webapp-root #loginPortal .login-admin-submit-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 16px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+#spas1-webapp-root #loginPortal .login-admin-submit-button,
+#spas1-webapp-root #loginPortal .login-super-spas1-submit-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 16px; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; }
 #spas1-webapp-root #loginPortal .login-submit-button { background: #059669; color: #fff; }
 #spas1-webapp-root #loginPortal .login-submit-button:hover { background: #047857; }
 #spas1-webapp-root #loginPortal .login-admin-submit-button { margin-top: 9px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; }
 #spas1-webapp-root #loginPortal .login-admin-submit-button:hover { background: #e0e7ff; }
+#spas1-webapp-root #loginPortal .login-super-spas1-submit-button { margin-top: 16px; border: 1px solid #a7f3d0; background: #065f46; color: #fff; }
+#spas1-webapp-root #loginPortal .login-super-spas1-submit-button:hover { background: #047857; }
+#spas1-webapp-root #loginPortal .login-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 18px 0 0; padding: 4px; border: 1px solid var(--appearance-border, #d1d5db); border-radius: 12px; background: var(--appearance-muted, #f3f4f6); }
+#spas1-webapp-root #loginPortal .login-mode-tab { min-height: 38px; padding: 7px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--appearance-subtle, #64748b); font-size: 11px; font-weight: 800; cursor: pointer; }
+#spas1-webapp-root #loginPortal .login-mode-tab[aria-selected="true"] { border-color: var(--appearance-border, #d1d5db); background: var(--appearance-surface, #fff); color: var(--appearance-text, #111827); box-shadow: 0 2px 6px rgba(15, 23, 42, .08); }
+#spas1-webapp-root #loginPortal .login-mode-content-hidden { display: none !important; }
 #spas1-webapp-root #loginPortal .login-submit-button:disabled,
-#spas1-webapp-root #loginPortal .login-admin-submit-button:disabled { cursor: wait; opacity: .7; }
+#spas1-webapp-root #loginPortal .login-admin-submit-button:disabled,
+#spas1-webapp-root #loginPortal .login-super-spas1-submit-button:disabled { cursor: wait; opacity: .7; }
 #spas1-webapp-root #loginPortal .login-form-footer { margin-top: 18px; color: var(--appearance-subtle, #64748b); font-size: 10px; line-height: 1.5; text-align: center; }
 #spas1-webapp-root #loginPortal .login-back-button { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 42px; margin-top: 11px; border: 1px solid var(--appearance-border, #d1d5db); border-radius: 10px; background: transparent; color: var(--appearance-text, #475569); font-size: 12px; font-weight: 750; cursor: pointer; }
 #spas1-webapp-root #loginPortal .login-back-button:hover { border-color: #10b981; color: #047857; }
@@ -5426,15 +5434,22 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="login-form-heading">
 <span class="login-eyebrow">SELAMAT DATANG KEMBALI</span>
 <h2 id="portalLoginTitle">Masuk ke SPAS1</h2>
-<p>Admin SPPG gunakan email yang menerima undangan. Akses dibuat oleh SUPER ADMIN.</p>
+<p id="portalLoginDescription">Admin SPPG gunakan email yang menerima undangan. Akses dibuat oleh SUPER ADMIN.</p>
 <span class="login-sppg-name" data-brand-field="sppg" hidden></span>
 </div>
+<div class="login-mode-tabs" role="tablist" aria-label="Pilih portal login">
+<button id="loginModeTabSppg" type="button" class="login-mode-tab" role="tab" aria-selected="true" aria-controls="publicLoginPanel" onclick="setLoginPortalMode('sppg')">Login SPPG</button>
+<button id="loginModeTabSuperSpas1" type="button" class="login-mode-tab" role="tab" aria-selected="false" aria-controls="publicLoginPanel" onclick="setLoginPortalMode('super-spas1')">Login SUPER SPAS1</button>
+</div>
+<div id="publicLoginPanel" role="tabpanel" aria-labelledby="loginModeTabSppg">
 <table class="login-fields-table" role="presentation"><tbody>
-<tr><td><div class="form-group floating-label-field login-field"><input class="input-field" id="loginUsername" autocomplete="username" onkeydown="if(event.key==='Enter') handleLogin()" placeholder=" " type="text" /><label class="form-label" for="loginUsername">Email admin atau username</label></div></td></tr>
-<tr><td><div class="form-group floating-label-field login-field"><input class="input-field" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()" placeholder=" " type="password" /><label class="form-label" for="loginPassword">Kata Sandi Portal</label></div></td></tr>
+<tr><td><div class="form-group floating-label-field login-field"><input class="input-field" id="loginUsername" autocomplete="username" onkeydown="if(event.key==='Enter') submitPublicLogin()" placeholder=" " type="text" /><label class="form-label" for="loginUsername">Email admin atau username</label></div></td></tr>
+<tr><td><div class="form-group floating-label-field login-field"><input class="input-field" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitPublicLogin()" placeholder=" " type="password" /><label class="form-label" for="loginPassword">Kata Sandi Portal</label></div></td></tr>
 </tbody></table>
 <button id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin()">Masuk ke Portal</button>
 <button id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin(true)"><svg class="inline-block w-4 h-4 mr-1 align-[-0.2em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/></svg> Masuk sebagai SUPER ADMIN</button>
+<button id="portalSuperSpas1LoginSubmit" class="btn login-super-spas1-submit-button login-mode-content-hidden" onclick="handleSuperSpas1Login()"><i class="fa-solid fa-shield-halved mr-2" aria-hidden="true"></i>Masuk ke Portal SUPER SPAS1</button>
+</div>
 <div class="login-form-footer">Akses terbatas untuk akun terdaftar · ©2026 CraftedSkyy</div>
 <button onclick="window.location.assign('/')" id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"><span aria-hidden="true">←</span><span>Kembali ke landing page</span></button>
 </section>
@@ -15463,9 +15478,13 @@ showToast('Foto tertangkap secara lokal; tidak dipakai untuk verifikasi identita
 }
 (function() {
 const STORAGE_KEY = 'spas1m_dapur_cloud_data_v2';
-function setMainPortalLoginBusy(busy, loginAsAdmin) {
+let publicLoginMode = 'sppg';
+function setMainPortalLoginBusy(busy, loginAsAdmin, loginAsSuperSpas1) {
 const normalButton = document.getElementById('portalLoginSubmit');
 const adminButton = document.getElementById('portalAdminLoginSubmit');
+const superSpas1Button = document.getElementById('portalSuperSpas1LoginSubmit');
+const sppgTab = document.getElementById('loginModeTabSppg');
+const superSpas1Tab = document.getElementById('loginModeTabSuperSpas1');
 const loadingLabel = '<span class="login-loading-spinner" aria-hidden="true"></span> Verifikasi Login...';
 if (normalButton) {
 normalButton.disabled = busy;
@@ -15477,6 +15496,40 @@ adminButton.disabled = busy;
 adminButton.setAttribute('aria-busy', String(busy));
 adminButton.innerHTML = busy && loginAsAdmin ? loadingLabel : '<svg class="inline-block w-4 h-4 mr-1 align-[-0.2em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/></svg> Masuk sebagai SUPER ADMIN';
 }
+if (superSpas1Button) {
+superSpas1Button.disabled = busy;
+superSpas1Button.setAttribute('aria-busy', String(busy));
+superSpas1Button.innerHTML = busy && loginAsSuperSpas1 ? loadingLabel : '<i class="fa-solid fa-shield-halved mr-2" aria-hidden="true"></i>Masuk ke Portal SUPER SPAS1';
+}
+if (sppgTab) sppgTab.disabled = busy;
+if (superSpas1Tab) superSpas1Tab.disabled = busy;
+}
+window.setLoginPortalMode = function(mode) {
+if (mode !== 'sppg' && mode !== 'super-spas1') return;
+if (document.getElementById('portalLoginSubmit').disabled) return;
+publicLoginMode = mode;
+const isSuperSpas1 = mode === 'super-spas1';
+const sppgTab = document.getElementById('loginModeTabSppg');
+const superSpas1Tab = document.getElementById('loginModeTabSuperSpas1');
+const panel = document.getElementById('publicLoginPanel');
+const title = document.getElementById('portalLoginTitle');
+const description = document.getElementById('portalLoginDescription');
+const password = document.getElementById('loginPassword');
+if (sppgTab) sppgTab.setAttribute('aria-selected', String(!isSuperSpas1));
+if (superSpas1Tab) superSpas1Tab.setAttribute('aria-selected', String(isSuperSpas1));
+if (panel) panel.setAttribute('aria-labelledby', isSuperSpas1 ? 'loginModeTabSuperSpas1' : 'loginModeTabSppg');
+if (title) title.textContent = isSuperSpas1 ? 'Login SUPER SPAS1' : 'Masuk ke SPAS1';
+if (description) description.textContent = isSuperSpas1
+? 'Masuk dengan akun administrator SUPER SPAS1. Siapkan Google Authenticator jika verifikasi 2FA diminta.'
+: 'Admin SPPG gunakan email yang menerima undangan. Akses dibuat oleh SUPER ADMIN.';
+document.getElementById('portalLoginSubmit').classList.toggle('login-mode-content-hidden', isSuperSpas1);
+document.getElementById('portalAdminLoginSubmit').classList.toggle('login-mode-content-hidden', isSuperSpas1);
+document.getElementById('portalSuperSpas1LoginSubmit').classList.toggle('login-mode-content-hidden', !isSuperSpas1);
+if (password) password.value = '';
+};
+window.submitPublicLogin = function() {
+if (publicLoginMode === 'super-spas1') window.handleSuperSpas1Login();
+else window.handleLogin();
 }
 function showMainDashboardAfterPortalLogin() {
 setModuleLoginBackground(false);
@@ -15492,7 +15545,7 @@ window.handleLogin = function(loginAsAdmin) {
 const adminLogin = loginAsAdmin === true;
 const u = document.getElementById('loginUsername').value.trim();
 const p = document.getElementById('loginPassword').value;
-if (document.getElementById('portalLoginSubmit').disabled || document.getElementById('portalAdminLoginSubmit').disabled) return;
+if (document.getElementById('portalLoginSubmit').disabled || document.getElementById('portalAdminLoginSubmit').disabled || document.getElementById('portalSuperSpas1LoginSubmit').disabled) return;
 if (!u || !p) { alert('Username dan kata sandi wajib diisi.'); return; }
 setMainPortalLoginBusy(true, adminLogin);
 requestAnimationFrame(function() {
@@ -15511,6 +15564,36 @@ else { alert('Login gagal: ' + (res && res.message ? res.message : 'Respons serv
 }, function(err) {
 setMainPortalLoginBusy(false, adminLogin);
 alert('Gagal login: ' + err.message);
+});
+});
+};
+window.handleSuperSpas1Login = function() {
+const u = document.getElementById('loginUsername').value.trim();
+const p = document.getElementById('loginPassword').value;
+if (document.getElementById('portalLoginSubmit').disabled || document.getElementById('portalAdminLoginSubmit').disabled || document.getElementById('portalSuperSpas1LoginSubmit').disabled) return;
+if (!u || !p) { alert('Email/username dan kata sandi wajib diisi.'); return; }
+setMainPortalLoginBusy(true, false, true);
+requestAnimationFrame(function() {
+callSupabaseAction('verifyAdminLogin', { username: u, password: p }, function(res) {
+setMainPortalLoginBusy(false, false, true);
+if (!res || res.status !== 'success' || !res.sessionToken) {
+alert('Login SUPER SPAS1 gagal: ' + (res && res.message ? res.message : 'Respons server tidak valid.'));
+return;
+}
+if (!hasSuperSpas1Claim()) {
+callSupabaseAction('logout', {}, function() {
+alert('Akun ini tidak memiliki akses SUPER SPAS1. Gunakan akun SUPER SPAS1 yang telah diotorisasi.');
+}, function() {
+clearSupabaseSession();
+alert('Akun ini tidak memiliki akses SUPER SPAS1. Sesi telah dibersihkan, tetapi logout server gagal. Silakan coba lagi.');
+});
+return;
+}
+exitPublicLoginRoute();
+enterSuperSpas1Portal();
+}, function(err) {
+setMainPortalLoginBusy(false, false, true);
+alert('Login SUPER SPAS1 gagal: ' + err.message);
 });
 });
 };
