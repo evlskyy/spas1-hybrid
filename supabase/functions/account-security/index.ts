@@ -289,13 +289,20 @@ async function handleAction(
     if (!uuidPattern.test(factorId) || !codePattern.test(code)) {
       throw new RequestError("Masukkan kode Google Authenticator 6 digit yang valid.", 400);
     }
-    const factor = (await getTotpFactors(userClient)).find((candidate) =>
-      candidate.id === factorId && candidate.status !== "verified"
-    );
-    if (!factor) throw new RequestError("Pendaftaran autentikator tidak ditemukan. Mulai ulang proses aktivasi.", 400);
     const { data: challenge, error: challengeError } = await userClient.auth.mfa.challenge({ factorId });
-    if (challengeError || !challenge.id) {
-      throw new RequestError("Tantangan 2FA tidak dapat dibuat. Silakan mulai ulang.", 502);
+    if (challengeError || !challenge?.id) {
+      const diagnosticId = crypto.randomUUID();
+      console.error("TOTP enrollment challenge failed:", {
+        diagnosticId,
+        code: challengeError?.code,
+        status: challengeError?.status,
+        message: challengeError?.message,
+        hasChallengeId: Boolean(challenge?.id),
+      });
+      throw new RequestError(
+        `Autentikator tidak dapat diverifikasi. Referensi: ${diagnosticId}. Jika berulang, hubungi pengelola.`,
+        502,
+      );
     }
     const { error: verifyError } = await userClient.auth.mfa.verify({
       factorId,

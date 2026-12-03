@@ -115,6 +115,18 @@ test('TOTP enrollment uses a unique Supabase factor name for each attempt', func
   assert.match(accountSecurity, /factorType: "totp",\s*friendlyName,/);
 });
 
+test('TOTP enrollment challenges the supplied factor directly and logs challenge failures safely', function() {
+  const start = accountSecurity.indexOf('if (action === "completeEnrollment")');
+  const end = accountSecurity.indexOf('\n  if (action === "disable")', start);
+  assert.ok(start >= 0 && end > start, 'TOTP enrollment completion should have a bounded handler');
+  const completion = accountSecurity.slice(start, end);
+
+  assert.match(completion, /auth\.mfa\.challenge\(\{ factorId \}\)/);
+  assert.doesNotMatch(completion, /getTotpFactors/);
+  assert.match(completion, /TOTP enrollment challenge failed:[\s\S]*?diagnosticId,[\s\S]*?code: challengeError\?\.code,[\s\S]*?status: challengeError\?\.status,[\s\S]*?message: challengeError\?\.message/);
+  assert.match(completion, /Referensi: \$\{diagnosticId\}/);
+});
+
 test('2FA cancel closes stale enrollment forms in both app builds', function() {
   for (const relativePath of ['app/index.html', 'dist/app/index.html']) {
     const html = fs.readFileSync(path.join(root, relativePath), 'utf8');
