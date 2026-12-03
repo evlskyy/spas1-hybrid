@@ -96,8 +96,8 @@ declare
   v_used numeric;
   v_allocations jsonb := '[]'::jsonb;
 begin
-  if not public.spas1_has_module_access('stok') then
-    raise exception 'Akses Modul Stok diperlukan untuk memakai batch FEFO.';
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') not in ('admin', 'module') then
+    raise exception 'Akses pemakaian dapur diperlukan untuk memakai batch FEFO.';
   end if;
   if v_sppg_id is null then raise exception 'Keanggotaan SPPG aktif diperlukan.'; end if;
   if nullif(btrim(p_item_id), '') is null or v_remaining <= 0
@@ -139,3 +139,54 @@ $$;
 
 revoke all on function public.consume_stok_logistik_fefo(text, numeric) from public, anon;
 grant execute on function public.consume_stok_logistik_fefo(text, numeric) to authenticated;
+
+alter table public."modul3_stok_logistik_pemakaian_harian"
+  add column if not exists "Alokasi FEFO" jsonb not null default '[]'::jsonb;
+
+drop function if exists public.sync_stok_logistik_usage_fefo();
+create or replace function public.sync_stok_logistik_usage_fefo()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_old_allocation jsonb;
+  v_allocation jsonb;
+  v_batch_id uuid;
+  v_quantity numeric;
+  v_result jsonb;
+begin
+  if tg_op = 'UPDATE' and coalesce(old."Alokasi FEFO", '[]'::jsonb) <> '[]'::jsonb then
+    for v_allocation in select value from jsonb_array_elements(old."Alokasi FEFO")
+    loop
+      v_batch_id := nullif(v_allocation ->> 'batchId', '')::uuid;
+      v_quantity := coalesce((v_allocation ->> 'quantity')::numeric, 0);
+      if v_batch_id is not null and v_quantity > 0 then
+        update public.modul3_stok_logistik_batch
+        set "Jumlah Tersisa" = "Jumlah Tersisa" + v_quantity,
+            "Status" = 'Aktif'
+        where "ID" = v_batch_id
+          and sppg_id = public.spas1_current_sppg_id();
+      end if;
+    end loop;
+  end if;
+
+  if coalesce(new."Jumlah Dipakai", 0) <= 0 then
+    new."Alokasi FEFO" := '[]'::jsonb;
+    return new;
+  end if;
+
+  v_result := public.consume_stok_logistik_fefo(new."Item ID", new."Jumlah Dipakai");
+  new."Alokasi FEFO" := coalesce(v_result -> 'allocations', '[]'::jsonb);
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_stok_logistik_usage_fefo() from public, anon;
+
+drop trigger if exists sync_stok_logistik_usage_fefo on public."modul3_stok_logistik_pemakaian_harian";
+create trigger sync_stok_logistik_usage_fefo
+before insert or update of "Jumlah Dipakai", "Alokasi FEFO", "Item ID"
+on public."modul3_stok_logistik_pemakaian_harian"
+for each row execute function public.sync_stok_logistik_usage_fefo();
