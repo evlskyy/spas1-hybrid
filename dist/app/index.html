@@ -205,6 +205,8 @@ console.error('PWA service worker registration failed:', error);
 <script src="/super-gizi.js" defer></script>
 <script src="/accounting-features.js" defer></script>
 <script src="/bank-menu-spreadsheet-import.js" defer></script>
+<script src="/menu-requirement-calculator.js" defer></script>
+<script src="/fefo-batch-calculator.js" defer></script>
 <script src="/assistant-sky.js" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -5541,7 +5543,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div id="budgetAkgSummary" class="recipe-text" style="margin-top:10px;"></div>
 <div id="budgetTableFullscreen" class="budget-table-fullscreen">
 <div class="budget-table-fullscreen-toolbar no-print"><strong>Tabel Rincian PO Belanja Harian</strong><button id="budgetTableFullscreenToggle" type="button" class="btn btn-outline" aria-controls="budgetTableFullscreen" aria-expanded="false" aria-label="Perluas tabel PO Belanja Harian" onclick="toggleBudgetTableFullscreen()"><svg class="budget-table-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg><span>Perluas Tabel</span></button></div>
-<div class="budget-table-wrapper"><table class="budget-table"><thead><tr><th>Kategori & Nama Bahan</th><th id="tableHeaderTakaranPorsiBesar">Gramasi / Porsi Besar</th><th id="tableHeaderTakaranPorsiKecil">Gramasi / Porsi Kecil</th><th id="tableHeaderTotalKebutuhanBesar">Kebutuhan Besar (2.000 Porsi) <button class="btn-icon" style="margin-left:4px; font-size:10px;" onclick="editPorsiBesar()">✏️</button></th><th id="tableHeaderTotalKebutuhanKecil">Kebutuhan Kecil (503 Porsi) <button class="btn-icon" style="margin-left:4px; font-size:10px;" onclick="editPorsiKecil()">✏️</button></th><th id="tableHeaderSisaStok">Sisa Stok Gudang</th><th>Berat Matang (BDD)</th><th>Berat Mentah</th><th>Harga Satuan (Rp)</th><th>Anggaran (Rp)</th><th>Aksi</th></tr></thead><tbody id="budgetTableBody"></tbody></table></div>
+<div class="budget-table-wrapper"><table class="budget-table"><thead><tr><th>Kategori & Nama Bahan</th><th id="tableHeaderTakaranPorsiBesar">Gramasi / Porsi Besar</th><th id="tableHeaderTakaranPorsiKecil">Gramasi / Porsi Kecil</th><th id="tableHeaderTotalKebutuhanBesar">Kebutuhan Besar (2.000 Porsi) <button class="btn-icon" style="margin-left:4px; font-size:10px;" onclick="editPorsiBesar()">✏️</button></th><th id="tableHeaderTotalKebutuhanKecil">Kebutuhan Kecil (503 Porsi) <button class="btn-icon" style="margin-left:4px; font-size:10px;" onclick="editPorsiKecil()">✏️</button></th><th id="tableHeaderSisaStok">Sisa / Kekurangan Belanja</th><th>Berat Matang (BDD)</th><th>Berat Mentah</th><th>Harga Satuan (Rp)</th><th>Anggaran (Rp)</th><th>Aksi</th></tr></thead><tbody id="budgetTableBody"></tbody></table></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 12px;"><button class="btn btn-emerald" onclick="calculateMenuBudgetForSelectedDay()">🧮 Hitung dari Menu Harian</button><button class="btn btn-outline" onclick="searchCookpadRecipeForSelectedDay()">🔎 Standard Recepi Sky - Cookpad</button><button id="restoreBudgetBackupButton" class="btn btn-outline" style="display:none;" onclick="restoreBudgetBackup()">↩ Pulihkan Pagu Sebelumnya</button><button class="btn btn-emerald" onclick="openAddBudgetItemModal()">➕ Tambah Bahan Baku & Bumbu</button><button class="btn btn-emerald" onclick="printBudgetOnly()">🖨️ Print/Export PDF</button></div>
 </div>
@@ -8580,6 +8582,8 @@ const category = String(item.category || '').trim();
 const name = String(item.name || '').trim();
 const unit = String(item.unit || '').trim();
 const barcode = String(item.barcode || '').trim();
+const batchCode = String(item.batchCode || '').trim();
+const expiryDate = String(item.expiryDate || '').trim();
 const smallUnit = String(item.smallUnit || '').trim();
 const conversionFactorRaw = String(item.conversionFactor == null || item.conversionFactor === '' ? '' : item.conversionFactor).trim();
 const conversionFactor = smallUnit && conversionFactorRaw ? Number(conversionFactorRaw) : null;
@@ -8593,7 +8597,9 @@ if (!categories.includes(category) || !name || name.length > 160 || !unit || uni
 throw new Error('Periksa kategori, nama, satuan, jumlah, dan harga setiap bahan.');
 }
 if (barcode && !/^[A-Za-z0-9._/-]{3,80}$/.test(barcode)) throw new Error('Barcode harus berisi 3–80 karakter yang valid.');
-return { category: category, name: name, unit: unit, smallUnit: smallUnit, conversionFactor: conversionFactor, quantity: quantity, unitPrice: unitPrice, barcode: barcode };
+if (batchCode.length > 80) throw new Error('Kode batch maksimal 80 karakter.');
+if (expiryDate && !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) throw new Error('Tanggal kedaluwarsa tidak valid.');
+return { category: category, name: name, unit: unit, smallUnit: smallUnit, conversionFactor: conversionFactor, quantity: quantity, unitPrice: unitPrice, barcode: barcode, batchCode: batchCode, expiryDate: expiryDate };
 });
 const result = await supabaseRpc('spas1_record_stock_purchase_with_payment', {
 p_purchase_date: purchaseDate,
@@ -8606,6 +8612,17 @@ p_items: normalizedItems,
 p_payment_type: paymentType
 });
 if (!result || !result.report || !Array.isArray(result.movementIds)) throw new Error('Laporan belanja tidak berhasil dikonfirmasi oleh Supabase.');
+for (let index = 0; index < normalizedItems.length; index++) {
+const item = normalizedItems[index];
+if (item.expiryDate) {
+await supabaseRpc('register_stok_logistik_batch', {
+p_movement_id: result.movementIds[index],
+p_batch_code: item.batchCode,
+p_expiry_date: item.expiryDate,
+p_quantity: item.quantity
+});
+}
+}
 return { status: 'success', data: result, message: 'Nota pembelian berhasil disimpan dan stok diperbarui.' };
 }
 case 'editDailyStockPurchase': {
@@ -8640,15 +8657,17 @@ const conversionFactor = smallUnit && item.conversionFactor !== '' ? Number(item
 const quantity = Number(item.quantity);
 const unitPrice = Number(item.unitPrice);
 const barcode = String(item.barcode || '').trim();
+const batchCode = String(item.batchCode || '').trim();
+const expiryDate = String(item.expiryDate || '').trim();
 if (!['Bahan Baku', 'Bumbu', 'Rempah', 'Sayur', 'Buah', 'Lainnya'].includes(category) ||
 !name || name.length > 160 || !unit || unit.length > 40 || smallUnit.length > 40 ||
 (smallUnit && (!Number.isSafeInteger(conversionFactor) || conversionFactor <= 0)) ||
 (!smallUnit && item.conversionFactor) || !Number.isFinite(quantity) || quantity <= 0 ||
 !Number.isSafeInteger(unitPrice) || unitPrice < 0 ||
-(barcode && !/^[A-Za-z0-9._/-]{3,80}$/.test(barcode))) {
-throw new Error('Periksa kategori, nama, satuan, jumlah, harga, dan barcode setiap bahan.');
+(barcode && !/^[A-Za-z0-9._/-]{3,80}$/.test(barcode)) || batchCode.length > 80 || (expiryDate && !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate))) {
+throw new Error('Periksa kategori, nama, satuan, jumlah, harga, barcode, dan batch setiap bahan.');
 }
-return { category: category, name: name, unit: unit, smallUnit: smallUnit, conversionFactor: conversionFactor, quantity: quantity, unitPrice: unitPrice, barcode: barcode };
+return { category: category, name: name, unit: unit, smallUnit: smallUnit, conversionFactor: conversionFactor, quantity: quantity, unitPrice: unitPrice, barcode: barcode, batchCode: batchCode, expiryDate: expiryDate };
 });
 const result = await supabaseRpc('spas1_edit_stock_purchase_with_payment', {
 p_purchase_id: purchaseId,
@@ -8662,6 +8681,19 @@ p_items: normalizedItems,
 p_payment_type: paymentType
 });
 if (!result || !result.purchase || !result.purchase.report) throw new Error('Perubahan nota tidak berhasil dikonfirmasi oleh Supabase.');
+if (Array.isArray(result.movementIds)) {
+for (let index = 0; index < normalizedItems.length; index++) {
+const item = normalizedItems[index];
+if (item.expiryDate && result.movementIds[index]) {
+await supabaseRpc('register_stok_logistik_batch', {
+p_movement_id: result.movementIds[index],
+p_batch_code: item.batchCode,
+p_expiry_date: item.expiryDate,
+p_quantity: item.quantity
+});
+}
+}
+}
 return { status: 'success', data: result, message: 'Nota pembelian berhasil diperbarui; riwayat stok sebelumnya tetap tersimpan.' };
 }
 case 'recordKitchenUsage': {
@@ -12589,6 +12621,8 @@ line.innerHTML = '<div class="sl-purchase-line-heading"><span>Bahan #' + lineId 
 '<div class="sl-movement-field"><label>Kategori</label><select data-purchase-field="category" required onchange="updateDailyPurchaseTotal()"><option value="">Pilih kategori</option>' + options + '</select></div>' +
 '<div class="sl-movement-field"><label>Nama bahan</label><input type="text" data-purchase-field="name" maxlength="160" required placeholder="Contoh: Beras"></div>' +
 '<div class="sl-movement-field"><label>Barcode (opsional)</label><input type="text" data-purchase-field="barcode" maxlength="80" placeholder="Kode produk"></div>' +
+'<div class="sl-movement-field"><label>Kode batch</label><input type="text" data-purchase-field="batchCode" maxlength="80" placeholder="Opsional"></div>' +
+'<div class="sl-movement-field"><label>Tanggal kedaluwarsa</label><input type="date" data-purchase-field="expiryDate"></div>' +
 '<div class="sl-movement-field"><label>Satuan</label><input type="text" data-purchase-field="unit" maxlength="40" required placeholder="kg, liter, pack"></div>' +
 '<div class="sl-movement-field"><label>Jumlah dibeli</label><input type="number" data-purchase-field="quantity" min="0.001" step="0.001" required placeholder="0" oninput="updateDailyPurchaseTotal()"></div>' +
 '<div class="sl-movement-field"><label>Satuan pecahan</label><input type="text" data-purchase-field="smallUnit" maxlength="40" placeholder="mis. bungkus"></div>' +
@@ -13891,7 +13925,9 @@ smallUnit: line.querySelector('[data-purchase-field="smallUnit"]').value.trim(),
 conversionFactor: line.querySelector('[data-purchase-field="conversionFactor"]').value,
 quantity: Number(line.querySelector('[data-purchase-field="quantity"]').value),
 unitPrice: Number(line.querySelector('[data-purchase-field="unitPrice"]').value),
-barcode: line.querySelector('[data-purchase-field="barcode"]').value.trim()
+barcode: line.querySelector('[data-purchase-field="barcode"]').value.trim(),
+batchCode: line.querySelector('[data-purchase-field="batchCode"]')?.value.trim() || '',
+expiryDate: line.querySelector('[data-purchase-field="expiryDate"]')?.value.trim() || ''
 };
 }),
 supplierId: document.getElementById('slMovementSupplier').value,
@@ -15757,7 +15793,7 @@ showToast('Harga tertinggi yang cocok: Rp ' + result.price.toLocaleString('id-ID
 alert('Gagal memuat harga Stok Logistik: ' + error.message);
 }
 };
-function getBudgetWarehouseStockMarkup(itemName, budgetIndex) {
+function getBudgetWarehouseStockMarkup(itemName, budgetIndex, requiredQuantity, requiredUnit) {
 const editButton = '<button class="btn-icon no-print" style="margin-left:4px;" onclick="editBudgetWarehouseStockForBudgetItem(' + budgetIndex + ')" title="Cari dan edit sisa stok gudang">EDIT</button>';
 if (!stokLogistikLoadedFromSupabase) return '<span style="color:var(--text-muted);" title="Stok akan dimuat dari Supabase saat EDIT ditekan.">Belum dimuat</span>' + editButton;
 const candidates = String(itemName || '').replace(/\([^)]*\)/g, ' ').split(/\s*(?:&|\/|\+|,|\bdan\b)\s*/i).map(normalizeBudgetStockName).filter(Boolean);
@@ -15774,7 +15810,17 @@ current.items.push(stock);
 totalsByUnit.set(key, current);
 });
 const stockTotals = Array.from(totalsByUnit.values());
-return stockTotals.map(stock => (stockTotals.length > 1 ? '<small>' + escapeHtml(stock.name) + ': </small>' : '') + '<span style="font-weight:700;color:var(--sky);">' + stock.stock.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' ' + escapeHtml(stock.unit) + '</span>' + stock.items.map(item => '<button class="btn-icon no-print" style="margin-left:4px;" onclick="editBudgetWarehouseStock(' + Number(item.id) + ')" title="Catat pemakaian harian koki">PEMAKAIAN</button>').join('')).join('<br>');
+return stockTotals.map(function(stock) {
+const stockMarkup = (stockTotals.length > 1 ? '<small>' + escapeHtml(stock.name) + ': </small>' : '') + '<span style="font-weight:700;color:var(--sky);">' + stock.stock.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' ' + escapeHtml(stock.unit) + '</span>';
+let shortageMarkup = '';
+if (window.MenuRequirementCalculator) {
+const shortage = window.MenuRequirementCalculator.calculateShortage(requiredQuantity, requiredUnit, stock.stock, stock.unit);
+if (shortage.compatible) {
+shortageMarkup = '<br><small style="color:' + (shortage.shortage > 0 ? 'var(--amber)' : 'var(--emerald)') + ';font-weight:800;">' + (shortage.shortage > 0 ? 'Belanja: ' : 'Cukup, kekurangan: ') + (shortage.shortage > 0 ? window.MenuRequirementCalculator.formatQuantity(shortage.shortage, shortage.unit) : '0') + '</small>';
+}
+}
+return stockMarkup + shortageMarkup + stock.items.map(item => '<button class="btn-icon no-print" style="margin-left:4px;" onclick="editBudgetWarehouseStock(' + Number(item.id) + ')" title="Catat pemakaian harian koki">PEMAKAIAN</button>').join('');
+}).join('<br>');
 }
 window.editBudgetWarehouseStockForBudgetItem = function(budgetIndex) {
 const role = window.SPAS1_AUTH_ROLE;
@@ -15890,7 +15936,7 @@ html += '<tr><td style="padding-left:18px;font-weight:700;">• ' + escapeHtml(i
 '<td><span style="font-weight:700;color:var(--purple);">' + amountSmall.toLocaleString('id-ID') + ' ' + unit + '</span><button class="btn-icon" style="margin-left:4px;" onclick="openEditBudgetItemModal(' + index + ')" title="Edit gramasi">✏️</button></td>' +
 '<td><span style="font-weight:700;color:var(--sky);">' + escapeHtml(formatBudgetTotal(totalLarge, item.unit)) + '</span></td>' +
 '<td><span style="font-weight:700;color:var(--amber);">' + escapeHtml(formatBudgetTotal(totalSmall, item.unit)) + '</span></td>' +
-'<td>' + getBudgetWarehouseStockMarkup(item.name, index) + '</td>' +
+'<td>' + getBudgetWarehouseStockMarkup(item.name, index, totalMentah, item.unit) + '</td>' +
 '<td><span style="font-weight:700;">' + escapeHtml(formatBudgetTotal(totalMatang, item.unit)) + '</span><button class="btn-icon no-print" style="margin-left:4px;" onclick="openEditBudgetItemModal(' + index + ')" title="Edit gramasi matang">✏️</button></td>' +
 '<td><span style="font-weight:800;">' + escapeHtml(formatBudgetTotal(totalMentah, item.unit)) + '<br><small>FK × ' + fk.toLocaleString('id-ID') + '</small></span><button class="btn-icon no-print" style="margin-left:4px;" onclick="openEditBudgetItemModal(' + index + ')" title="Edit faktor konversi berat mentah">✏️</button></td>' +
 '<td><span style="font-weight:700;color:var(--amber);">' + (item.priceMissing ? 'Harga belum ditemukan' : cost === null ? 'Satuan harga tidak cocok' : 'Rp ' + price.toLocaleString('id-ID') + ' / ' + priceUnit) + '</span><button class="btn-icon" style="margin-left:4px;" onclick="openEditBudgetItemModal(' + index + ')" title="Edit harga">💰</button></td>' +

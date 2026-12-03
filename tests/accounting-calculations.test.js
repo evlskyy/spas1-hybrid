@@ -25,6 +25,41 @@ test('Pagu PO converts units case-insensitively and rejects incompatible units',
   assert.equal(context.calculateBudgetCost({ unit: 'gram', priceUnit: 'liter', price: 12000 }, 2000), null);
 });
 
+test('menu requirements calculate portions, unit conversions, and shortage', function() {
+  const calculator = require('../menu-requirement-calculator.js');
+  const rows = calculator.calculateMenuRequirement(300, [
+    { name: 'Ayam', gramPerPortion: 100, unit: 'gram' },
+    { name: 'Minyak', gramPerPortion: 15, unit: 'ml' },
+    { name: 'Bumbu', gramPerPortion: 25, unit: 'gram' }
+  ]);
+
+  assert.deepEqual(rows.map(function(row) { return [row.name, row.quantity, row.unit]; }), [
+    ['Ayam', 30000, 'gram'],
+    ['Minyak', 4500, 'ml'],
+    ['Bumbu', 7500, 'gram']
+  ]);
+  assert.equal(calculator.calculateShortage(30000, 'gram', 8, 'kg').shortage, 22000);
+  assert.equal(calculator.calculateShortage(4500, 'ml', 2, 'liter').shortage, 2500);
+  assert.equal(calculator.calculateShortage(7500, 'gram', 10, 'kg').shortage, 0);
+});
+
+test('FEFO sorts batches by expiry and allocates the earliest batches first', function() {
+  const fefo = require('../fefo-batch-calculator.js');
+  const allocation = fefo.allocateFefo([
+    { id: 'late', quantity: 12, expiryDate: '2026-12-30' },
+    { id: 'early', quantity: 5, expiryDate: '2026-12-08' },
+    { id: 'middle', quantity: 8, expiryDate: '2026-12-20' }
+  ], 10);
+
+  assert.deepEqual(allocation.allocations.map(function(row) { return [row.batchId, row.quantity]; }), [
+    ['early', 5],
+    ['middle', 5]
+  ]);
+  assert.equal(allocation.complete, true);
+  assert.equal(fefo.warningLevel('2026-12-08', '2026-12-03'), 'critical');
+  assert.equal(fefo.warningLevel('2027-02-01', '2026-12-03'), 'safe');
+});
+
 test('LPDH totals expense lines, cash availability, closing balance, and operational cap', function() {
   const outputIds = [
     'lpdhSummaryPortions', 'lpdhSummaryFood', 'lpdhSummaryOperations', 'lpdhSummaryHonor',
