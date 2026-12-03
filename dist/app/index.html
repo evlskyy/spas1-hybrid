@@ -44,7 +44,8 @@ tanpa izin tertulis dari pemilik hak cipta, kecuali jika diizinkan hukum.
 <link rel="apple-touch-icon" sizes="192x192" href="/assets/pwa-icon-192.png">
 <script>
 const publicLoginPath = window.location.pathname.toLowerCase();
-if (['/login', '/login/', '/superspas1', '/superspas1/'].includes(publicLoginPath) || window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
+if (['/absensi', '/absensi/'].includes(publicLoginPath)) document.documentElement.classList.add('public-attendance-route');
+else if (['/login', '/login/', '/superspas1', '/superspas1/'].includes(publicLoginPath) || window.location.hash === '#login') document.documentElement.classList.add('public-login-route');
 else if (window.location.hash === '#info-proyek') document.documentElement.classList.add('public-project-info-route');
 else if (window.location.hash === '#sponsor') document.documentElement.classList.add('public-sponsor-route');
 </script>
@@ -1708,6 +1709,8 @@ body.app-light-mode #view-admin .site-settings-heading p { color: #4B5563 !impor
 .admin-settings-subnav .sidebar-link { padding-top: 9px; padding-bottom: 9px; font-size: 11px; }
 body.super-spas1-session #view-admin #adminThemeToggle,
 body.super-spas1-session #view-admin #adminHomeButton { display: none !important; }
+body.super-spas1-session #view-admin #adminPortalTitle { display: flex; align-items: center; gap: 7px; }
+body.super-spas1-session #view-admin #adminPortalTitle::before { content: ""; flex: 0 0 18px; width: 18px; height: 18px; background: url("/assets/spas1-mark.png") center / contain no-repeat; }
 body.super-spas1-session #view-admin #adminSettingsGroup,
 body.super-spas1-session #view-admin #superAksesGroup,
 body.super-spas1-session #view-admin #akuntanGroup,
@@ -4296,6 +4299,12 @@ gtag('config', 'G-4933FEDV2TW');
 #spas1-webapp-root #loginPortal .login-admin-submit-button:hover { background: #e0e7ff; }
 #spas1-webapp-root #loginPortal .login-super-spas1-submit-button { margin-top: 16px; border: 1px solid #a7f3d0; background: #065f46; color: #fff; }
 #spas1-webapp-root #loginPortal .login-super-spas1-submit-button:hover { background: #047857; }
+#spas1-webapp-root #loginPortal .login-super-spas1-mark { width: 18px; height: 18px; margin-right: 8px; object-fit: contain; }
+#spas1-webapp-root #loginPortal .login-attendance-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin-top: 10px; padding: 9px 13px; border: 1px solid var(--appearance-border, #a7f3d0); border-radius: 10px; background: var(--appearance-raised, #f0fdf4); color: var(--appearance-text, #14532d); text-decoration: none; }
+#spas1-webapp-root #loginPortal .login-attendance-link:hover { border-color: #059669; background: var(--appearance-muted, #dcfce7); }
+#spas1-webapp-root #loginPortal .login-attendance-link strong { display: block; font-size: 12px; font-weight: 850; }
+#spas1-webapp-root #loginPortal .login-attendance-link small { display: block; margin-top: 2px; color: var(--appearance-subtle, #64748b); font-size: 10px; }
+#spas1-webapp-root #loginPortal .login-attendance-link > span:last-child { color: #047857; font-size: 18px; font-weight: 800; }
 #spas1-webapp-root #loginPortal .login-mode-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 18px 0 0; padding: 4px; border: 1px solid var(--appearance-border, #d1d5db); border-radius: 12px; background: var(--appearance-muted, #f3f4f6); }
 #spas1-webapp-root #loginPortal .login-mode-tab { min-height: 38px; padding: 7px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--appearance-subtle, #64748b); font-size: 11px; font-weight: 800; cursor: pointer; }
 #spas1-webapp-root #loginPortal .login-mode-tab[aria-selected="true"] { border-color: #047857; background: #047857; color: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, .16); }
@@ -4436,6 +4445,25 @@ html.public-login-route body[class*="ui-theme-"] #spas1-webapp-root #loginPortal
 html.public-login-route body[class*="ui-theme-"] #spas1-webapp-root #loginPortal .login-admin-submit-button { border-color: var(--appearance-border) !important; background: var(--appearance-raised) !important; color: var(--appearance-text) !important; }
 html.public-login-route body[class*="ui-theme-"] #spas1-webapp-root #loginPortal .login-back-button { border-color: var(--appearance-border) !important; background: var(--appearance-raised) !important; color: var(--appearance-text) !important; }
 html.public-login-route body[class*="ui-theme-"] #spas1-webapp-root #loginPortal .login-back-button:hover { border-color: var(--appearance-accent) !important; }
+html.public-attendance-route,
+html.public-attendance-route body { min-height: 100%; overflow-x: hidden; }
+html.public-attendance-route body { background: var(--appearance-page, #f3f7f5); }
+html.public-attendance-route #view-home,
+html.public-attendance-route #view-project-info,
+html.public-attendance-route #view-tutorial,
+html.public-attendance-route #view-about-us,
+html.public-attendance-route #view-testimonials,
+html.public-attendance-route #view-sponsor,
+html.public-attendance-route #view-announcement-detail,
+html.public-attendance-route #view-news-archive,
+html.public-attendance-route #modul-menu,
+html.public-attendance-route #modul-stok,
+html.public-attendance-route #view-admin { display: none !important; }
+html.public-attendance-route #modul-joblist { position: fixed; inset: 0; z-index: 999999; display: block !important; min-height: 100vh; padding: 0 !important; overflow: auto; background: transparent; }
+html.public-attendance-route #modul-joblist > button,
+html.public-attendance-route #spas1-webapp-root > .container { display: none !important; }
+html.public-attendance-route #spas1-webapp-root #loginPortal { display: none !important; }
+html.public-attendance-route #spas1-webapp-root #modul-absensi { position: fixed; inset: 0; z-index: 1000000; display: flex !important; min-height: 100vh; box-sizing: border-box; padding: clamp(14px, 3vw, 28px); overflow-y: auto; background: var(--appearance-page, #f3f7f5); }
 html.public-sponsor-route body[class*="ui-theme-"],
 html.public-sponsor-route body:not([class*="ui-theme-"]) { background: #06120A !important; color: #D6FFE0 !important; color-scheme: dark !important; }
 html.public-sponsor-route body #view-sponsor { min-height: 100svh !important; background: #06120A !important; color: #D6FFE0 !important; }
@@ -5164,7 +5192,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 <div id="modul-absensi" class="hidden flex-grow flex flex-col justify-center items-center p-3 sm:p-4">
 <div class="w-full max-w-md mb-3 flex flex-wrap items-center justify-between gap-2">
-<button onclick="kembaliKeHome()" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Kembali ke Menu Utama</button>
+<button id="btnAttendanceHome" onclick="kembaliKeHome()" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> <span id="attendanceHomeLabel">Kembali ke Menu Utama</span></button>
 <button id="btnBackVolunteerLogin" type="button" onclick="kembaliKeLoginRelawan()" class="hidden px-3 py-1.5 text-gray-300 hover:text-white font-semibold rounded-xl transition text-xs flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Kembali ke Login</button>
 </div>
 <div id="screen-login-nik" class="dark-card w-full max-w-md p-6 sm:p-8 rounded-3xl shadow-2xl text-center space-y-6">
@@ -5450,7 +5478,8 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </tbody></table>
 <button id="portalLoginSubmit" class="btn btn-emerald login-submit-button" onclick="handleLogin()">Masuk ke Portal</button>
 <button id="portalAdminLoginSubmit" class="btn login-admin-submit-button" onclick="handleLogin(true)"><svg class="inline-block w-4 h-4 mr-1 align-[-0.2em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 16c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/></svg> Masuk sebagai SUPER ADMIN</button>
-<button id="portalSuperSpas1LoginSubmit" class="btn login-super-spas1-submit-button login-mode-content-hidden" onclick="handleSuperSpas1Login()"><i class="fa-solid fa-shield-halved mr-2" aria-hidden="true"></i>Masuk ke Portal SUPER SPAS1</button>
+<button id="portalSuperSpas1LoginSubmit" class="btn login-super-spas1-submit-button login-mode-content-hidden" onclick="handleSuperSpas1Login()"><img src="/assets/spas1-mark.png" alt="" aria-hidden="true" class="login-super-spas1-mark">Masuk ke Portal SUPER SPAS1</button>
+<a id="publicAttendanceLoginLink" class="login-attendance-link" href="/absensi/"><span><strong>Absensi Relawan</strong><small>Masuk dengan ID dan PIN relawan</small></span><span aria-hidden="true">→</span></a>
 </div>
 <div class="login-form-footer">Akses terbatas untuk akun terdaftar · ©2026 CraftedSkyy</div>
 <button onclick="window.location.assign('/')" id="btnLoginBack" class="login-back-button" aria-label="Kembali ke landing page"><span aria-hidden="true">←</span><span>Kembali ke landing page</span></button>
@@ -9658,6 +9687,23 @@ document.getElementById(modulId).classList.remove('hidden');
 if (['modul-menu', 'modul-stok', 'modul-joblist'].indexOf(modulId) !== -1) loadAuthenticatedSppgIdentityStatus();
 }
 function kembaliKeHome() {
+if (document.documentElement.classList.contains('public-attendance-route')) {
+if (window.SPAS1_AUTH_ROLE === 'employee' && window.SPAS1_AUTH_TOKEN) {
+const backButton = document.getElementById('btnAttendanceHome');
+if (backButton) backButton.disabled = true;
+logoutKaryawan(function(error) {
+if (error) {
+if (backButton) backButton.disabled = false;
+alert('Logout relawan gagal dikonfirmasi server: ' + error.message);
+return;
+}
+window.location.assign('/');
+});
+} else {
+window.location.assign('/');
+}
+return;
+}
 setModuleLoginBackground(false);
 logoutMnPortal();
 logoutSlPortal();
@@ -15356,7 +15402,33 @@ function submitSppgApplication() {
 window.location.assign('/daftar-sppg/');
 }
 function prosesLoginKaryawan() { const inputNik = document.getElementById('inputNikLogin').value.trim(); const pin = document.getElementById('inputEmployeePin').value; const btn = document.getElementById('btnLoginKaryawan'); if(!inputNik || !pin) { alert('Masukkan ID relawan dan PIN Anda!'); return; } btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengecek Database...</span>'; btn.disabled = true; callSupabaseAction('verifyEmployeeLogin', { nik: inputNik, pin: pin }, function(res) { btn.innerHTML = '<span>Verifikasi & Masuk</span> <i class="fa-solid fa-arrow-right"></i>'; btn.disabled = false; if (res.status === 'success' && res.sessionToken) { window.SPAS1_AUTH_TOKEN = res.sessionToken; window.SPAS1_AUTH_ROLE = 'employee'; activeUserData = res; setModuleLoginBackground(false); document.getElementById('userIdDisplay').innerText = 'ID: #' + res.idKaryawan + ' | ' + res.divisi; document.getElementById('userNameDisplay').innerText = res.nama; document.getElementById('userInitial').innerText = res.nama.charAt(0).toUpperCase(); document.getElementById('screen-login-nik').classList.add('hidden'); document.getElementById('screen-menu-absen').classList.remove('hidden'); loadAuthenticatedSppgIdentityStatus(); showToast('Selamat Datang, ' + res.nama); } else { alert(res.message || 'Login gagal.'); } }, function(err) { btn.innerHTML = '<span>Verifikasi & Masuk</span>'; btn.disabled = false; alert('Gagal memverifikasi: ' + err.message); }); }
-function logoutKaryawan() { resetAttendanceScan(); const token = window.SPAS1_AUTH_TOKEN; if (token) callSupabaseAction('logout', { authToken: token }); window.SPAS1_AUTH_TOKEN = ''; window.SPAS1_AUTH_ROLE = ''; activeUserData = null; clearSppgIdentityStatus(); document.getElementById('inputNikLogin').value = ''; document.getElementById('inputEmployeePin').value = ''; document.getElementById('screen-menu-absen').classList.add('hidden'); document.getElementById('screen-login-nik').classList.remove('hidden'); setModuleLoginBackground(true); document.getElementById('loginPortal').style.display = 'flex'; document.getElementById('dashboardActionButtons').style.display = 'none'; }
+function logoutKaryawan(onComplete) {
+resetAttendanceScan();
+const token = window.SPAS1_AUTH_TOKEN;
+const finish = function(error) {
+if (typeof onComplete === 'function') onComplete(error || null);
+else if (error) {
+console.error('Relawan logout server request failed:', error);
+showToast('Sesi lokal ditutup, tetapi logout server belum terkonfirmasi.');
+}
+};
+if (token) {
+callSupabaseAction('logout', { authToken: token }, function() { finish(null); }, function(error) { finish(error); });
+} else {
+finish(null);
+}
+window.SPAS1_AUTH_TOKEN = '';
+window.SPAS1_AUTH_ROLE = '';
+activeUserData = null;
+clearSppgIdentityStatus();
+document.getElementById('inputNikLogin').value = '';
+document.getElementById('inputEmployeePin').value = '';
+document.getElementById('screen-menu-absen').classList.add('hidden');
+document.getElementById('screen-login-nik').classList.remove('hidden');
+setModuleLoginBackground(true);
+document.getElementById('loginPortal').style.display = 'flex';
+document.getElementById('dashboardActionButtons').style.display = 'none';
+}
 function stopAttendanceLocationWatch() { if (attendanceLocationWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(attendanceLocationWatchId); attendanceLocationWatchId = null; }
 function updateAttendanceLocation(position) { const lat = position.coords.latitude; const lon = position.coords.longitude; const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null; const accuracyText = accuracy !== null ? ' akurasi ±' + Math.round(accuracy) + 'm' : ''; document.getElementById('lokasiGPSDisplay').innerText = lat.toFixed(6) + ', ' + lon.toFixed(6) + accuracyText + ' (GPS browser)'; }
 function setAttendancePanelVisibility(id, visible) { const panel = document.getElementById(id); if (!panel) return; if (visible) { panel.classList.remove('hidden'); panel.style.display = ''; } else { panel.classList.add('hidden'); panel.style.display = 'none'; } }
@@ -15538,7 +15610,7 @@ adminButton.innerHTML = busy && loginAsAdmin ? loadingLabel : '<svg class="inlin
 if (superSpas1Button) {
 superSpas1Button.disabled = busy;
 superSpas1Button.setAttribute('aria-busy', String(busy));
-superSpas1Button.innerHTML = busy && loginAsSuperSpas1 ? loadingLabel : '<i class="fa-solid fa-shield-halved mr-2" aria-hidden="true"></i>Masuk ke Portal SUPER SPAS1';
+superSpas1Button.innerHTML = busy && loginAsSuperSpas1 ? loadingLabel : '<img src="/assets/spas1-mark.png" alt="" aria-hidden="true" class="login-super-spas1-mark">Masuk ke Portal SUPER SPAS1';
 }
 if (sppgTab) sppgTab.disabled = busy;
 if (superSpas1Tab) superSpas1Tab.disabled = busy;
@@ -17677,6 +17749,10 @@ renderDayTabs();
 renderRecipeView();
 renderBudgetTable();
 renderAkgPosters();
+if (document.documentElement.classList.contains('public-attendance-route')) {
+bukaModul('modul-absensi');
+document.getElementById('attendanceHomeLabel').textContent = 'Kembali ke Beranda SPAS1';
+}
 }
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initApp); } else { setTimeout(initApp, 0); }
 })();

@@ -295,7 +295,7 @@ test('attendance scan cleanup stops animation and clears photo state on logout',
     assert.equal(elements.frFileInputGallery.value, '');
     assert.equal(elements.frFileInputCamera.value, '');
     assert.equal(context.capturedFaceFileBase64, '');
-    assert.match(page, /function logoutKaryawan\(\) \{ resetAttendanceScan\(\);/);
+    assert.match(page, /function logoutKaryawan\(onComplete\) \{\s*resetAttendanceScan\(\);/);
     assert.match(page, /function kembaliKeMenuAbsen\(\) \{ resetAttendanceScan\(\); setAttendancePanelVisibility\('screen-menu-absen', true\); \}/);
   }
 });
