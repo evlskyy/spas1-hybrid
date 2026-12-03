@@ -2,6 +2,11 @@ import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supa
 import { isMfaSatisfied, isSuperSpas1MfaSatisfied } from "../_shared/mfa.ts";
 
 type SupabaseClientInstance = SupabaseClient<any, any, any, any, any>;
+type ChatActor =
+  | { kind: "super_spas1" }
+  | { kind: "sppg_admin"; sppgId: string; sppgName: string };
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -44,27 +49,137 @@ function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function getUnreadCount(adminClient: SupabaseClientInstance, userId: string) {
+async function getChatActor(
+  adminClient: SupabaseClientInstance,
+  user: { id: string; app_metadata?: Record<string, unknown> },
+  token: string,
+): Promise<ChatActor> {
+  const metadata = user.app_metadata || {};
+  if (metadata.role === "admin" && metadata.super_spas1 === true) {
+    if (!await isSuperSpas1MfaSatisfied(adminClient, user.id, token)) {
+      throw new RequestError("Selesaikan verifikasi 2FA SUPER SPAS1 untuk membuka Super Chat.", 403);
+    }
+    return { kind: "super_spas1" };
+  }
+
+  if (metadata.role !== "admin") {
+    throw new RequestError("Super Chat hanya tersedia untuk admin SPPG aktif dan SUPER SPAS1.", 403);
+  }
+
+  const claimedSppgId = text(metadata.sppg_id);
+  if (!uuidPattern.test(claimedSppgId)) {
+    throw new RequestError("Akun ini tidak terhubung ke SPPG aktif.", 403);
+  }
+
+  const { data: membership, error: membershipError } = await adminClient
+    .from("spas1_memberships")
+    .select("sppg_id,member_role,status")
+    .eq("user_id", user.id)
+    .eq("sppg_id", claimedSppgId)
+    .maybeSingle();
+  if (membershipError) throw new Error("Keanggotaan SPPG tidak dapat diperiksa.");
+  if (!membership || membership.status !== "active" || membership.member_role !== "admin" ||
+      String(membership.sppg_id).toLowerCase() !== claimedSppgId.toLowerCase()) {
+    throw new RequestError("Super Chat hanya tersedia untuk SUPER ADMIN dengan keanggotaan SPPG aktif.", 403);
+  }
+
+  const { data: organization, error: organizationError } = await adminClient
+    .from("spas1_organizations")
+    .select("id,name,status")
+    .eq("id", membership.sppg_id)
+    .maybeSingle();
+  if (organizationError) throw new Error("Status SPPG tidak dapat diperiksa.");
+  if (!organization || organization.status !== "active") {
+    throw new RequestError("Hanya SUPER ADMIN dari SPPG aktif yang dapat memakai Super Chat.", 403);
+  }
+  if (!await isMfaSatisfied(adminClient, user.id, token)) {
+    throw new RequestError("Selesaikan verifikasi 2FA sebelum menggunakan Super Chat.", 403);
+  }
+
+  return {
+    kind: "sppg_admin",
+    sppgId: String(organization.id),
+    sppgName: String(organization.name),
+  };
+}
+
+async function resolveThread(
+  adminClient: SupabaseClientInstance,
+  actor: ChatActor,
+  requestedSppgId: unknown,
+) {
+  if (actor.kind === "sppg_admin") {
+    return { sppgId: actor.sppgId, sppgName: actor.sppgName };
+  }
+
+  const sppgId = text(requestedSppgId);
+  if (!uuidPattern.test(sppgId)) throw new RequestError("Pilih percakapan SPPG yang valid.", 400);
+  const { data: organization, error } = await adminClient
+    .from("spas1_organizations")
+    .select("id,name,status")
+    .eq("id", sppgId)
+    .maybeSingle();
+  if (error) throw new Error("Status SPPG tidak dapat diperiksa.");
+  if (!organization || organization.status !== "active") {
+    throw new RequestError("Percakapan hanya tersedia untuk SPPG yang aktif.", 404);
+  }
+  return { sppgId: String(organization.id), sppgName: String(organization.name) };
+}
+
+async function getUnreadCount(
+  adminClient: SupabaseClientInstance,
+  userId: string,
+  sppgId: string,
+) {
   const { data: readState, error: readError } = await adminClient
     .from("spas1_admin_internal_chat_reads")
     .select("last_read_at")
     .eq("user_id", userId)
+    .eq("sppg_id", sppgId)
     .maybeSingle();
-  if (readError) throw new Error("Status pesan baru tidak dapat dimuat.");
+  if (readError) throw new Error("Status Super Chat tidak dapat dimuat.");
 
   const { count, error: countError } = await adminClient
     .from("spas1_admin_internal_chat_messages")
     .select("id", { count: "exact", head: true })
+    .eq("sppg_id", sppgId)
     .neq("sender_id", userId)
     .gt("created_at", readState?.last_read_at || "1970-01-01T00:00:00.000Z");
   if (countError) throw new Error("Jumlah pesan baru tidak dapat dimuat.");
   return count || 0;
 }
 
-async function markChatRead(adminClient: SupabaseClientInstance, userId: string) {
+async function getSuperSpas1Inbox(adminClient: SupabaseClientInstance, userId: string) {
+  const { data, error } = await adminClient.rpc("spas1_admin_internal_chat_inbox", {
+    p_user_id: userId,
+  });
+  if (error) throw new Error("Inbox Super Chat tidak dapat dimuat.");
+  return (data || []).map((thread: Record<string, unknown>) => ({
+    sppgId: String(thread.sppg_id || ""),
+    sppgName: String(thread.sppg_name || "SPPG"),
+    sppgStatus: String(thread.sppg_status || "unknown"),
+    lastMessageId: String(thread.last_message_id || ""),
+    lastSenderId: String(thread.last_sender_id || ""),
+    lastSenderRole: String(thread.last_sender_role || ""),
+    lastSenderName: String(thread.last_sender_name || ""),
+    lastContent: String(thread.last_content || ""),
+    lastMessageAt: String(thread.last_message_at || ""),
+    unreadCount: Number(thread.unread_count || 0),
+  }));
+}
+
+async function markChatRead(
+  adminClient: SupabaseClientInstance,
+  userId: string,
+  sppgId: string,
+) {
   const { error } = await adminClient
     .from("spas1_admin_internal_chat_reads")
-    .upsert({ user_id: userId, last_read_at: new Date().toISOString() }, { onConflict: "user_id" });
+    .upsert({
+      user_id: userId,
+      sppg_id: sppgId,
+      last_read_at: new Date().toISOString(),
+    }, { onConflict: "user_id,sppg_id" });
   if (error) throw new Error("Status pesan dibaca tidak dapat disimpan.");
 }
 
@@ -117,41 +232,56 @@ Deno.serve(async (request) => {
   try {
     const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user) throw new RequestError("Sesi login tidak valid.", 401);
-
-    const metadata = user.app_metadata || {};
-    const isSuperSpas1 = metadata.role === "admin" && metadata.super_spas1 === true;
-    const isPlatformAdmin = metadata.role === "admin" && metadata.platform_admin === true;
-    if (!isSuperSpas1 && !isPlatformAdmin) {
-      throw new RequestError("Chat internal hanya tersedia untuk SUPER ADMIN dan SUPER SPAS1.", 403);
-    }
-    const mfaSatisfied = isSuperSpas1
-      ? await isSuperSpas1MfaSatisfied(adminClient, user.id, token)
-      : await isMfaSatisfied(adminClient, user.id, token);
-    if (!mfaSatisfied) {
-      throw new RequestError("Selesaikan verifikasi 2FA sebelum menggunakan chat internal.", 403);
-    }
-
+    const actor = await getChatActor(adminClient, user, token);
     const action = text(input.action);
-    if (action === "unreadCount") {
+
+    if (action === "listThreads") {
+      if (actor.kind !== "super_spas1") {
+        throw new RequestError("Inbox semua SPPG hanya tersedia untuk SUPER SPAS1.", 403);
+      }
+      const threads = await getSuperSpas1Inbox(adminClient, user.id);
       return jsonResponse({
         status: "success",
-        unreadCount: await getUnreadCount(adminClient, user.id),
+        threads,
+        unreadCount: threads.reduce((total: number, thread: { unreadCount: number }) =>
+          total + thread.unreadCount, 0),
+      }, 200, origin);
+    }
+
+    if (action === "unreadCount") {
+      if (actor.kind === "super_spas1") {
+        const threads = await getSuperSpas1Inbox(adminClient, user.id);
+        return jsonResponse({
+          status: "success",
+          unreadCount: threads.reduce((total: number, thread: { unreadCount: number }) =>
+            total + thread.unreadCount, 0),
+        }, 200, origin);
+      }
+      return jsonResponse({
+        status: "success",
+        unreadCount: await getUnreadCount(adminClient, user.id, actor.sppgId),
       }, 200, origin);
     }
 
     if (action === "list") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
       const { data, error } = await adminClient
         .from("spas1_admin_internal_chat_messages")
-        .select("id,sender_id,sender_role,sender_name,content,created_at")
+        .select("id,sppg_id,sender_id,sender_role,sender_name,content,created_at")
+        .eq("sppg_id", thread.sppgId)
         .order("created_at", { ascending: false })
         .limit(100);
-      if (error) throw new Error("Riwayat chat tidak dapat dimuat.");
-      await markChatRead(adminClient, user.id);
+      if (error) throw new Error("Riwayat Super Chat tidak dapat dimuat.");
+      await markChatRead(adminClient, user.id, thread.sppgId);
       const messages = (data || []).reverse().map((message) => ({
         ...message,
         isMine: message.sender_id === user.id,
       }));
-      return jsonResponse({ status: "success", messages }, 200, origin);
+      return jsonResponse({
+        status: "success",
+        thread,
+        messages,
+      }, 200, origin);
     }
 
     if (action === "send") {
@@ -159,31 +289,33 @@ Deno.serve(async (request) => {
       if (!content || content.length > 2000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(content)) {
         throw new RequestError("Pesan harus berisi 1 sampai 2.000 karakter teks.", 400);
       }
-      const role = isSuperSpas1 ? "super_spas1" : "platform_admin";
-      const metadataName = text(user.user_metadata?.full_name);
-      const emailName = text(user.email).split("@")[0];
-      const senderName = (metadataName || emailName || role.toUpperCase()).slice(0, 120);
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const senderRole = actor.kind === "sppg_admin" ? "sppg_admin" : "super_spas1";
+      const senderName = actor.kind === "sppg_admin"
+        ? `Super Admin SPPG ${thread.sppgName}`
+        : "SUPER SPAS1";
       const { data, error } = await adminClient
         .from("spas1_admin_internal_chat_messages")
         .insert({
+          sppg_id: thread.sppgId,
           sender_id: user.id,
-          sender_role: role,
+          sender_role: senderRole,
           sender_name: senderName,
           content,
         })
-        .select("id,sender_id,sender_role,sender_name,content,created_at")
+        .select("id,sppg_id,sender_id,sender_role,sender_name,content,created_at")
         .single();
-      if (error || !data) throw new Error("Pesan tidak dapat dikirim.");
+      if (error || !data) throw new Error("Pesan Super Chat tidak dapat dikirim.");
       return jsonResponse({
         status: "success",
         message: { ...data, isMine: true },
       }, 200, origin);
     }
 
-    throw new RequestError("Aksi chat tidak dikenal.", 400);
+    throw new RequestError("Aksi Super Chat tidak dikenal.", 400);
   } catch (error) {
     if (error instanceof RequestError) return jsonResponse({ error: error.message }, error.status, origin);
     console.error("Internal admin chat failed:", error instanceof Error ? error.message : "Unknown error");
-    return jsonResponse({ error: error instanceof Error ? error.message : "Permintaan chat gagal." }, 500, origin);
+    return jsonResponse({ error: error instanceof Error ? error.message : "Permintaan Super Chat gagal." }, 500, origin);
   }
 });

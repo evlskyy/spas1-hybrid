@@ -1746,6 +1746,21 @@ body:not(.app-light-mode) #view-admin input[type="file"]::file-selector-button:h
 body:not(.app-light-mode) #view-admin .site-logo-controls { border-color: #334155; background: #0F172A; }
 body:not(.app-light-mode) #view-admin .site-logo-controls button.bg-gray-100 { border: 1px solid #475569; background: #334155; color: #E2E8F0 !important; }
 body:not(.app-light-mode) #view-admin .site-logo-controls button.bg-gray-100:hover { background: #475569; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble { background: #F8FAFC !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble.is-mine { background: #E0E7FF !important; border-color: #A5B4FC !important; color: #1E1B4B !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble :is(strong, time, p) { color: inherit !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-message-bubble { background: #0F172A !important; border-color: #334155 !important; color: #F1F5F9 !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-message-bubble.is-mine { background: #312E81 !important; border-color: #6366F1 !important; color: #EEF2FF !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-message-bubble :is(strong, time, p) { color: inherit !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-thread-button { background: #F8FAFC !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-thread-button.is-selected { background: #E0E7FF !important; border-color: #818CF8 !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-button { background: #0F172A !important; border-color: #334155 !important; color: #F1F5F9 !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-button.is-selected { background: #312E81 !important; border-color: #6366F1 !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-thread-button :is(strong, span, time) { color: inherit !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-button :is(strong, span, time) { color: inherit !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-refresh-button { background: #FFFFFF !important; border-color: #9CA3AF !important; color: #1F2937 !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-refresh-button { background: #1E293B !important; border-color: #475569 !important; color: #F8FAFC !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-gray-900) { color: #CBD5E1 !important; }
 body:not(.app-light-mode) #view-admin .admin-settings-subnav .sidebar-link.active { background: #4F46E5 !important; color: #FFFFFF !important; }
 body:not(.app-light-mode) #view-admin .sg-chart-panel,
 body:not(.app-light-mode) #view-admin .sg-macro-card,
@@ -5811,14 +5826,14 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="nav-tab-account-recovery" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-shield w-5"></i> <span>Keamanan &amp; Pemulihan</span></button>
 <button id="nav-tab-registrations" onclick="switchAdminTab('tab-registrations', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-clock w-5"></i> <span>Registrasi</span><span id="volunteerRegistrationBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Permohonan menunggu">0</span></button>
 <button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
-<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Chat Internal</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
+<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 </div>
 </div>
 <div id="superSpas1Group" class="sidebar-settings-group hidden order-4">
 <div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
 <button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
 <button id="nav-tab-super-spas1-organization-requests" onclick="switchAdminTab('tab-organization-requests', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
-<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Chat Internal</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
+<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 <button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
 <div id="akuntanGroup" class="sidebar-settings-group order-6 md:order-5">
@@ -6504,19 +6519,28 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </section>
 <section id="tab-internal-chat" class="admin-tab space-y-4 hidden">
 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Chat Internal</h2><p class="mt-1 text-xs text-gray-500">Ruang bersama untuk komunikasi SUPER ADMIN dan SUPER SPAS1. Gunakan untuk koordinasi internal, bukan untuk mengirim kata sandi atau kode verifikasi.</p></div>
-<button type="button" onclick="loadAdminInternalChat()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Super Chat</h2><p class="mt-1 text-xs text-gray-500">Percakapan privat antara admin SPPG aktif dan SUPER SPAS1. Gunakan untuk koordinasi, bukan untuk mengirim kata sandi atau kode verifikasi.</p></div>
+<button type="button" onclick="loadAdminInternalChat()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
+</div>
+<div id="superChatThreadsPane" class="hidden light-card rounded-xl border border-gray-200 p-3 sm:p-4">
+<h3 class="text-sm font-bold text-gray-900">Inbox SPPG aktif</h3>
+<p class="mt-1 text-xs text-gray-500">Pilih percakapan; pesan tiap SPPG hanya terlihat oleh SPPG tersebut dan SUPER SPAS1.</p>
+<div id="superChatThreads" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"><p class="text-xs text-gray-500">Memuat inbox...</p></div>
 </div>
 <div class="light-card overflow-hidden rounded-xl border border-gray-200">
-<div id="adminInternalChatStatus" class="border-b border-gray-200 px-4 py-3 text-xs text-gray-600" role="status" aria-live="polite">Memuat chat...</div>
-<ol id="adminInternalChatMessages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Memuat pesan...</li></ol>
+<div id="adminInternalChatStatus" class="border-b border-gray-200 px-4 py-3 text-xs text-gray-600" role="status" aria-live="polite">Memuat Super Chat...</div>
+<div class="border-b border-gray-200 px-4 py-3">
+<h3 id="superChatThreadTitle" class="text-sm font-bold text-gray-900">Percakapan dengan SUPER SPAS1</h3>
+<p id="superChatThreadSubtitle" class="mt-1 text-xs text-gray-500">Pesan hanya terlihat oleh admin SPPG ini dan SUPER SPAS1.</p>
+</div>
+<ol id="adminInternalChatMessages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
-<label for="adminInternalChatInput" class="sr-only">Tulis pesan untuk SUPER ADMIN dan SUPER SPAS1</label>
+<label for="adminInternalChatInput" class="sr-only">Tulis pesan di Super Chat</label>
 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-<textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan internal..." class="min-h-12 flex-1 resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
+<textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan ke SUPER SPAS1..." class="min-h-12 flex-1 resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
 <button id="adminInternalChatSendButton" type="submit" class="rounded-lg bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
 </div>
-<p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Pesan tersimpan untuk anggota kedua portal yang berwenang.</p>
+<p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
 </div>
 </section>
@@ -7027,8 +7051,29 @@ if (superSpas1Group) superSpas1Group.classList.toggle('hidden', !hasSuperSpas1Cl
 let adminInternalChatPollTimer = null;
 let adminInternalChatLoading = false;
 let adminInternalChatSending = false;
+let adminInternalChatSelectedSppgId = '';
+let adminInternalChatPendingSppgId = '';
 function hasAdminInternalChatAccess() {
-return hasPlatformAdminClaim() || hasSuperSpas1Claim();
+if (hasSuperSpas1Claim()) return true;
+if (window.SPAS1_AUTH_ROLE !== 'admin') return false;
+const tokenParts = String(window.SPAS1_SUPABASE_SESSION || '').split('.');
+if (!tokenParts[1]) return false;
+try {
+const base64 = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+const binary = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
+const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, function(character) {
+return character.charCodeAt(0);
+})));
+const sppgId = claims && claims.app_metadata && claims.app_metadata.sppg_id;
+return typeof sppgId === 'string' &&
+/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sppgId);
+} catch (error) {
+console.error('Klaim SPPG untuk Super Chat tidak dapat dibaca:', error);
+return false;
+}
+}
+function isSuperSpas1ChatSession() {
+return hasSuperSpas1Claim();
 }
 function updateAdminInternalChatBadges(count) {
 const unread = Math.max(0, Number(count) || 0);
@@ -7039,6 +7084,12 @@ badge.textContent = unread > 99 ? '99+' : String(unread);
 badge.classList.toggle('hidden', unread === 0);
 });
 }
+function formatSuperChatDate(value) {
+const date = new Date(value);
+return Number.isNaN(date.getTime())
+? 'Waktu tidak tersedia'
+: date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+}
 function renderAdminInternalChatMessages(messages) {
 const list = document.getElementById('adminInternalChatMessages');
 if (!list) return;
@@ -7046,7 +7097,7 @@ list.replaceChildren();
 if (!messages.length) {
 const empty = document.createElement('li');
 empty.className = 'py-8 text-center text-xs text-gray-500';
-empty.textContent = 'Belum ada pesan. Mulai percakapan internal di sini.';
+empty.textContent = 'Belum ada pesan di percakapan ini. Kirim pesan untuk memulai.';
 list.appendChild(empty);
 return;
 }
@@ -7054,24 +7105,25 @@ messages.forEach(function(message) {
 const item = document.createElement('li');
 item.className = 'flex ' + (message.isMine ? 'justify-end' : 'justify-start');
 const bubble = document.createElement('article');
-bubble.className = 'max-w-[90%] rounded-xl border px-3 py-2 sm:max-w-[75%] ' +
-(message.isMine ? 'border-indigo-200 bg-indigo-50' : 'light-card border-gray-200');
+bubble.className = 'super-chat-message-bubble max-w-[90%] rounded-xl border px-3 py-2 sm:max-w-[75%]' +
+(message.isMine ? ' is-mine' : '');
 const header = document.createElement('div');
 header.className = 'mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1';
 const sender = document.createElement('strong');
-sender.className = 'text-xs font-bold text-gray-900';
-sender.textContent = (message.sender_name || 'Admin') + ' · ' +
-(message.sender_role === 'super_spas1' ? 'SUPER SPAS1' : 'SUPER ADMIN');
+sender.className = 'text-xs font-bold';
+sender.textContent = message.isMine
+? 'Anda · ' + (message.sender_name || 'Admin')
+: message.sender_role === 'sppg_admin'
+? 'Message from ' + (message.sender_name || 'Super Admin SPPG')
+: 'Message from SUPER SPAS1';
 const time = document.createElement('time');
-time.className = 'text-[10px] text-gray-500';
+time.className = 'super-chat-message-time text-[10px]';
 const timestamp = new Date(message.created_at);
 time.dateTime = Number.isNaN(timestamp.getTime()) ? '' : timestamp.toISOString();
-time.textContent = Number.isNaN(timestamp.getTime())
-? 'Waktu tidak tersedia'
-: timestamp.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+time.textContent = formatSuperChatDate(message.created_at);
 header.append(sender, time);
 const content = document.createElement('p');
-content.className = 'whitespace-pre-wrap break-words text-sm leading-6 text-gray-800';
+content.className = 'whitespace-pre-wrap break-words text-sm leading-6';
 content.textContent = message.content || '';
 bubble.append(header, content);
 item.appendChild(bubble);
@@ -7079,29 +7131,144 @@ list.appendChild(item);
 });
 list.scrollTop = list.scrollHeight;
 }
-async function loadAdminInternalChat(quiet) {
-const status = document.getElementById('adminInternalChatStatus');
-if (!hasAdminInternalChatAccess() || !window.SPAS1_SUPABASE_SESSION) {
-if (status) status.textContent = 'Chat hanya tersedia untuk akun SUPER ADMIN dan SUPER SPAS1.';
+function renderAdminInternalChatThreads(threads) {
+const container = document.getElementById('superChatThreads');
+if (!container) return;
+container.replaceChildren();
+if (!threads.length) {
+const empty = document.createElement('p');
+empty.className = 'text-xs text-gray-500';
+empty.textContent = 'Belum ada pesan dari SPPG aktif.';
+container.appendChild(empty);
 return;
 }
-if (adminInternalChatLoading) return;
-adminInternalChatLoading = true;
-if (status && !quiet) status.textContent = 'Memuat pesan chat...';
-try {
-const result = await callSupabaseFunction('admin-internal-chat', { action: 'list' });
-if (!result || result.status !== 'success' || !Array.isArray(result.messages)) {
-throw new Error('Respons riwayat chat tidak valid.');
+threads.forEach(function(thread) {
+const button = document.createElement('button');
+button.type = 'button';
+button.className = 'super-chat-thread-button w-full rounded-xl border p-3 text-left transition hover:border-indigo-400';
+button.dataset.sppgId = thread.sppgId;
+if (thread.sppgId === adminInternalChatSelectedSppgId) button.classList.add('is-selected');
+button.addEventListener('click', function() {
+selectAdminInternalChatThread(thread.sppgId);
+});
+const row = document.createElement('div');
+row.className = 'flex items-start justify-between gap-2';
+const title = document.createElement('strong');
+title.className = 'block text-xs font-bold';
+title.textContent = thread.sppgName || 'SPPG';
+row.appendChild(title);
+if (thread.unreadCount > 0) {
+const unread = document.createElement('span');
+unread.className = 'min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black text-white';
+unread.textContent = thread.unreadCount > 99 ? '99+' : String(thread.unreadCount);
+unread.setAttribute('aria-label', thread.unreadCount + ' pesan baru');
+row.appendChild(unread);
 }
+const preview = document.createElement('span');
+preview.className = 'mt-2 block text-[11px] leading-5';
+preview.textContent = thread.lastSenderRole === 'sppg_admin'
+? 'Message from ' + (thread.lastSenderName || 'Super Admin SPPG') + ': ' + (thread.lastContent || '')
+: 'Message from SUPER SPAS1: ' + (thread.lastContent || '');
+const time = document.createElement('time');
+time.className = 'mt-1 block text-[10px]';
+time.textContent = formatSuperChatDate(thread.lastMessageAt);
+button.append(row, preview, time);
+container.appendChild(button);
+});
+}
+function setAdminInternalChatThread(thread) {
+const title = document.getElementById('superChatThreadTitle');
+const subtitle = document.getElementById('superChatThreadSubtitle');
+const form = document.getElementById('adminInternalChatForm');
+const inbox = document.getElementById('superChatThreadsPane');
+if (inbox) inbox.classList.toggle('hidden', !isSuperSpas1ChatSession());
+if (title) title.textContent = thread ? 'Super Chat — ' + thread.sppgName : 'Pilih percakapan';
+if (subtitle) subtitle.textContent = thread
+? 'Message from ' + (isSuperSpas1ChatSession() ? 'Super Admin SPPG ' + thread.sppgName : 'SUPER SPAS1') +
+  ' · Pesan hanya terlihat oleh SPPG ini dan SUPER SPAS1.'
+: 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
+if (form) form.classList.toggle('hidden', !thread);
+}
+async function loadAdminInternalChat(quiet, requestedSppgId) {
+const status = document.getElementById('adminInternalChatStatus');
+const isSuperSpas1 = isSuperSpas1ChatSession();
+if (!hasAdminInternalChatAccess() || !window.SPAS1_SUPABASE_SESSION) {
+if (status) status.textContent = 'Super Chat hanya tersedia untuk admin SPPG aktif dan SUPER SPAS1.';
+return;
+}
+if (adminInternalChatLoading) {
+if (isSuperSpas1 && requestedSppgId) adminInternalChatPendingSppgId = requestedSppgId;
+return;
+}
+adminInternalChatLoading = true;
+if (status && !quiet) status.textContent = 'Memuat Super Chat...';
+let loadedSppgId = '';
+try {
+let threads = [];
+let targetSppgId = '';
+if (isSuperSpas1) {
+const inbox = await callSupabaseFunction('admin-internal-chat', { action: 'listThreads' });
+if (!inbox || inbox.status !== 'success' || !Array.isArray(inbox.threads)) {
+throw new Error('Respons inbox Super Chat tidak valid.');
+}
+threads = inbox.threads;
+renderAdminInternalChatThreads(threads);
+targetSppgId = requestedSppgId || adminInternalChatSelectedSppgId;
+if (!threads.some(function(thread) { return thread.sppgId === targetSppgId; })) {
+targetSppgId = threads.length ? threads[0].sppgId : '';
+}
+adminInternalChatSelectedSppgId = targetSppgId;
+loadedSppgId = targetSppgId;
+updateAdminInternalChatBadges(inbox.unreadCount);
+} else {
+adminInternalChatSelectedSppgId = '';
+}
+
+if (isSuperSpas1 && !targetSppgId) {
+setAdminInternalChatThread(null);
+renderAdminInternalChatMessages([]);
+if (status) status.textContent = 'Inbox diperbarui. Menunggu pesan pertama dari admin SPPG aktif.';
+return;
+}
+
+const payload = { action: 'list' };
+if (isSuperSpas1) payload.sppgId = targetSppgId;
+const result = await callSupabaseFunction('admin-internal-chat', payload);
+if (!result || result.status !== 'success' || !Array.isArray(result.messages) || !result.thread) {
+throw new Error('Respons riwayat Super Chat tidak valid.');
+}
+setAdminInternalChatThread(result.thread);
 renderAdminInternalChatMessages(result.messages);
+if (isSuperSpas1) {
+const selectedThread = threads.find(function(thread) { return thread.sppgId === targetSppgId; });
+const totalUnread = Number(inbox.unreadCount || 0) - Number(selectedThread ? selectedThread.unreadCount : 0);
+if (selectedThread) selectedThread.unreadCount = 0;
+renderAdminInternalChatThreads(threads);
+updateAdminInternalChatBadges(totalUnread);
+} else {
 updateAdminInternalChatBadges(0);
-if (status) status.textContent = 'Pesan diperbarui otomatis setiap 15 detik saat menu chat terbuka.';
+}
+if (status) status.textContent = 'Pesan diperbarui otomatis setiap 15 detik saat Super Chat terbuka.';
 } catch (error) {
-if (status) status.textContent = 'Chat gagal dimuat: ' + error.message;
-console.error('Internal admin chat load failed:', error);
+if (status) status.textContent = 'Super Chat gagal dimuat: ' + error.message;
+console.error('Super Chat load failed:', error);
 } finally {
 adminInternalChatLoading = false;
+const pendingSppgId = adminInternalChatPendingSppgId;
+adminInternalChatPendingSppgId = '';
+if (pendingSppgId && pendingSppgId !== loadedSppgId && isSuperSpas1ChatSession()) {
+adminInternalChatSelectedSppgId = pendingSppgId;
+loadAdminInternalChat(false, pendingSppgId);
 }
+}
+}
+function selectAdminInternalChatThread(sppgId) {
+if (!isSuperSpas1ChatSession() || typeof sppgId !== 'string') return;
+adminInternalChatSelectedSppgId = sppgId;
+document.querySelectorAll('#superChatThreads .super-chat-thread-button').forEach(function(button) {
+button.classList.toggle('is-selected', button.dataset.sppgId === sppgId);
+});
+loadAdminInternalChat(false, sppgId);
 }
 async function refreshAdminInternalChatUnreadCount() {
 if (!hasAdminInternalChatAccess() || !window.SPAS1_SUPABASE_SESSION) return;
@@ -7112,17 +7279,17 @@ throw new Error('Respons jumlah pesan baru tidak valid.');
 }
 updateAdminInternalChatBadges(result.unreadCount);
 } catch (error) {
-console.error('Internal admin chat unread count failed:', error);
+console.error('Super Chat unread count failed:', error);
 const status = document.getElementById('adminInternalChatStatus');
 if (status && !document.getElementById('tab-internal-chat').classList.contains('hidden')) {
-status.textContent = 'Status pesan baru gagal diperbarui: ' + error.message;
+status.textContent = 'Notifikasi pesan baru gagal diperbarui: ' + error.message;
 }
 }
 }
 function pollAdminInternalChat() {
 if (!hasAdminInternalChatAccess() || adminInternalChatLoading || adminInternalChatSending) return;
 const tab = document.getElementById('tab-internal-chat');
-if (tab && !tab.classList.contains('hidden')) loadAdminInternalChat(true);
+if (tab && !tab.classList.contains('hidden')) loadAdminInternalChat(true, adminInternalChatSelectedSppgId);
 else refreshAdminInternalChatUnreadCount();
 }
 function startAdminInternalChatPolling() {
@@ -7136,11 +7303,16 @@ if (adminInternalChatPollTimer !== null) {
 window.clearInterval(adminInternalChatPollTimer);
 adminInternalChatPollTimer = null;
 }
+adminInternalChatSelectedSppgId = '';
+adminInternalChatPendingSppgId = '';
 updateAdminInternalChatBadges(0);
+const threads = document.getElementById('superChatThreads');
+if (threads) threads.replaceChildren();
 const list = document.getElementById('adminInternalChatMessages');
 if (list) list.replaceChildren();
 const status = document.getElementById('adminInternalChatStatus');
-if (status) status.textContent = 'Chat internal belum dibuka.';
+if (status) status.textContent = 'Super Chat belum dibuka.';
+setAdminInternalChatThread(null);
 }
 async function sendAdminInternalChatMessage(event) {
 event.preventDefault();
@@ -7149,19 +7321,25 @@ const button = document.getElementById('adminInternalChatSendButton');
 const status = document.getElementById('adminInternalChatStatus');
 const content = input ? input.value.trim() : '';
 if (!hasAdminInternalChatAccess() || !content || content.length > 2000 || adminInternalChatSending) return;
+if (isSuperSpas1ChatSession() && !adminInternalChatSelectedSppgId) {
+if (status) status.textContent = 'Pilih percakapan SPPG sebelum mengirim pesan.';
+return;
+}
 adminInternalChatSending = true;
 if (button) button.disabled = true;
 if (status) status.textContent = 'Mengirim pesan...';
 try {
-const result = await callSupabaseFunction('admin-internal-chat', { action: 'send', content: content });
+const payload = { action: 'send', content: content };
+if (isSuperSpas1ChatSession()) payload.sppgId = adminInternalChatSelectedSppgId;
+const result = await callSupabaseFunction('admin-internal-chat', payload);
 if (!result || result.status !== 'success' || !result.message) {
 throw new Error('Pesan belum berhasil dikirim.');
 }
 input.value = '';
-await loadAdminInternalChat(true);
+await loadAdminInternalChat(true, adminInternalChatSelectedSppgId);
 } catch (error) {
 if (status) status.textContent = 'Pesan gagal dikirim: ' + error.message;
-console.error('Internal admin chat send failed:', error);
+console.error('Super Chat send failed:', error);
 } finally {
 adminInternalChatSending = false;
 if (button) button.disabled = false;
@@ -10835,7 +11013,7 @@ switchAdminTab(config.tabId, navButton);
 }
 function switchAdminTab(tabId, btn) {
 if (tabId === 'tab-internal-chat' && !hasAdminInternalChatAccess()) {
-alert('Chat internal hanya tersedia untuk akun SUPER ADMIN dan SUPER SPAS1.');
+alert('Super Chat hanya tersedia untuk admin SPPG aktif dan SUPER SPAS1.');
 return;
 }
 if (tabId === 'tab-organization-requests' && !hasSuperSpas1Claim()) {
@@ -10860,7 +11038,7 @@ const settingsToggle = document.getElementById('nav-settings-toggle');
 if (settingsToggle) settingsToggle.classList.toggle('is-current', settingsTab);
 if (settingsTab) toggleAdminSettingsMenu(true);
 const superAksesTab = ['tab-laporan', 'tab-karyawan', 'tab-module-access', 'tab-account-recovery', 'tab-registrations', 'tab-support-report'].indexOf(tabId) !== -1 ||
-(tabId === 'tab-internal-chat' && hasPlatformAdminClaim());
+(tabId === 'tab-internal-chat' && hasAdminInternalChatAccess() && !hasSuperSpas1Claim());
 const superAksesToggle = document.getElementById('nav-super-akses-toggle');
 if (superAksesToggle) superAksesToggle.classList.toggle('is-current', superAksesTab);
 if (superAksesTab) toggleSuperAksesMenu(true);
