@@ -48,17 +48,17 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
     add: function() {},
     remove: function() {}
   };
-  const faceLabelClasses = new Set(['hidden']);
+  const guidedScanClasses = new Set(['hidden']);
   const elements = {
     webcamVideo: video,
     faceCanvas: { width: 0, height: 0 },
     cameraStatusText: { innerHTML: '' },
     frErrorPanel: { classList: classList },
     frLoadingOverlay: { classList: classList },
-    frLabelContainer: {
+    frGuidedScan: {
       classList: {
-        add: function(name) { faceLabelClasses.add(name); },
-        remove: function(name) { faceLabelClasses.delete(name); }
+        add: function(name) { guidedScanClasses.add(name); },
+        remove: function(name) { guidedScanClasses.delete(name); }
       }
     }
   };
@@ -93,7 +93,7 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
     elements: elements,
     errors: errors,
     stream: stream,
-    faceLabelIsHidden: function() { return faceLabelClasses.has('hidden'); },
+    guidedScanIsVisible: function() { return !guidedScanClasses.has('hidden'); },
     trackWasStopped: function() { return trackStopped; },
     trackingStarted: function() { return trackingStarted; }
   };
@@ -138,7 +138,7 @@ test('attendance camera falls back to default video constraints and starts witho
   assert.equal(camera.elements.webcamVideo.srcObject, camera.stream);
   assert.equal(camera.elements.faceCanvas.width, 1280);
   assert.equal(camera.elements.faceCanvas.height, 720);
-  assert.equal(camera.faceLabelIsHidden(), false, 'The face label should be restored when reopening the camera');
+  assert.equal(camera.guidedScanIsVisible(), true, 'The guided camera steps should appear when the camera opens');
   assert.equal(camera.trackingStarted(), true);
   assert.deepEqual(camera.errors, []);
   assert.doesNotMatch(html, /<video[^>]*id="webcamVideo"[^>]*transform:/);
@@ -146,16 +146,18 @@ test('attendance camera falls back to default video constraints and starts witho
   assert.match(html, /captureCtx\.drawImage\(video, 0, 0\)/);
 });
 
-test('automatic photo capture hides the face recognition label after saving the preview', function() {
+test('guided camera steps run before automatic local photo capture', function() {
   for (const page of [html, deployedHtml]) {
-    assert.match(page, /class="fr-label-container" id="frLabelContainer"/);
-    assert.match(page, /const faceLabel = document\.getElementById\('frLabelContainer'\);\s*if \(faceLabel\) faceLabel\.classList\.add\('hidden'\);/);
-    assert.match(page, /faceLabel\.classList\.remove\('hidden'\)/);
+    assert.match(page, /class="fr-guided-scan hidden" id="frGuidedScan"/);
+    assert.match(page, /Gerakan tidak dideteksi dan wajah tidak diverifikasi/);
   }
 
   const classes = new Set();
+  const guidedScanClasses = new Set();
   const elements = {
-    frLabelContainer: { classList: { add: function(name) { classes.add(name); } } },
+    frGuidedScan: { classList: { add: function(name) { guidedScanClasses.add(name); } } },
+    frGuidedStepLabel: { textContent: '' },
+    frGuidedStepCount: { textContent: '' },
     frFilePreview: { style: { display: 'none' } },
     frFilePreviewImg: { src: '' },
     cameraStatusText: { innerHTML: '' }
@@ -206,12 +208,18 @@ test('automatic photo capture hides the face recognition label after saving the 
   };
 
   context.runAIFaceTrackingLoop(video, canvas, elements.cameraStatusText);
-  for (let tick = 0; tick < 38; tick++) intervalCallback();
+  for (let tick = 0; tick < 13; tick++) intervalCallback();
+  assert.equal(elements.frGuidedStepLabel.textContent, 'Putar kepala perlahan ke kiri');
+  assert.equal(elements.frGuidedStepCount.textContent, 'LANGKAH 2 DARI 4');
+  assert.equal(elements.frFilePreview.style.display, 'none');
+  for (let tick = 13; tick < 48; tick++) intervalCallback();
 
-  assert.equal(classes.has('hidden'), true);
   assert.equal(elements.frFilePreview.style.display, 'block');
   assert.equal(elements.frFilePreviewImg.src, 'data:image/jpeg;base64,captured');
+  assert.equal(guidedScanClasses.has('hidden'), true);
   assert.match(elements.cameraStatusText.innerHTML, /Foto tertangkap/);
+  assert.match(html, /Gerakan tidak dideteksi dan wajah tidak diverifikasi/);
+  assert.match(html, /Foto tertangkap; identitas tidak diverifikasi/);
 });
 
 test('attendance scan cleanup stops animation and clears photo state on logout', function() {

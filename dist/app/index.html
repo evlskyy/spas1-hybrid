@@ -536,10 +536,13 @@ body.app-light-mode .mn-login-footer, body.app-light-mode .sl-login-footer { col
 .fr-rotating-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 240px; height: 240px; border: 2px dashed rgba(100, 180, 255, 0.35); border-radius: 50%; animation: frRotateCircle 20s linear infinite; pointer-events: none; z-index: 12; }
 .fr-rotating-arc { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 260px; height: 260px; border: 3px solid transparent; border-top: 3px solid #64b4ff; border-radius: 50%; animation: frRotateArc 3s linear infinite; pointer-events: none; z-index: 12; box-shadow: 0 0 15px rgba(100, 180, 255, 0.4); }
 .fr-scan-line { position: absolute; left: 10%; width: 80%; height: 2px; background: linear-gradient(90deg, transparent, #64b4ff, #ffffff, #64b4ff, transparent); box-shadow: 0 0 10px #64b4ff, 0 0 20px rgba(100, 180, 255, 0.5); animation: frScanLine 3s ease-in-out infinite; z-index: 25; pointer-events: none; }
-.fr-label-container { position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); text-align: center; width: 100%; pointer-events: none; z-index: 30; }
-.fr-label-title { color: #64b4ff; font-size: 16px; font-weight: 800; letter-spacing: 3px; text-shadow: 0 0 10px rgba(100, 180, 255, 0.6); margin-bottom: 8px; }
-.fr-progress-bar { width: 60%; max-width: 220px; height: 6px; background: rgba(100, 180, 255, 0.15); border-radius: 3px; margin: 0 auto; overflow: hidden; border: 1px solid rgba(100, 180, 255, 0.3); }
-.fr-progress-fill { height: 100%; background: linear-gradient(90deg, #64b4ff, #4facfe, #64b4ff); background-size: 200% 100%; animation: frProgressFill 3s ease-in-out infinite; border-radius: 3px; box-shadow: 0 0 8px #64b4ff; }
+.fr-guided-scan { position: absolute; z-index: 32; inset: 42px 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; pointer-events: none; text-align: center; }
+.fr-guided-ring { --scan-progress: 0%; width: clamp(132px, 38vw, 154px); aspect-ratio: 1; flex: 0 0 auto; border-radius: 50%; padding: 5px; background: conic-gradient(#22c55e var(--scan-progress), rgba(226, 232, 240, 0.85) var(--scan-progress)); box-shadow: 0 0 18px rgba(34, 197, 94, 0.3); }
+.fr-guided-ring-inner { width: 100%; height: 100%; display: grid; place-items: center; border: 2px solid rgba(255, 255, 255, 0.82); border-radius: 50%; background: rgba(4, 12, 20, 0.16); }
+.fr-guided-step { max-width: 290px; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; background: rgba(4, 12, 20, 0.88); color: #fff; text-shadow: 0 1px 3px #000; }
+.fr-guided-step-count { color: #86efac; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.fr-guided-step-label { margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.fr-guided-disclaimer { max-width: 300px; color: #e2e8f0; font-size: 9px; line-height: 1.25; text-shadow: 0 1px 3px #000; }
 .fr-status-pill { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); background: rgba(10, 22, 40, 0.85); padding: 6px 14px; border-radius: 20px; border: 1px solid #64b4ff; font-size: 11px; color: #64b4ff; backdrop-filter: blur(5px); white-space: nowrap; z-index: 35; font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .fr-status-dot { display: inline-block; width: 7px; height: 7px; background: #28a745; border-radius: 50%; animation: frPulseDot 1.5s infinite; box-shadow: 0 0 6px #28a745; }
 .fr-status-dot.warning { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; animation: frBlinkWarning 1s infinite; }
@@ -5183,8 +5186,12 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <video id="webcamVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-90"></video>
 <canvas id="faceCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10" style="filter: drop-shadow(0 0 10px rgba(100,180,255,0.5));"></canvas>
 <div class="fr-grid-overlay"></div>
-<div class="fr-status-pill" id="cameraStatusText"><span class="fr-status-dot"></span><span>Animasi pemindaian; bukan verifikasi identitas.</span></div>
-<div class="fr-label-container" id="frLabelContainer"><div class="fr-label-title">FACE RECOGNITION</div><div class="fr-progress-bar"><div class="fr-progress-fill"></div></div></div>
+<div class="fr-status-pill" id="cameraStatusText"><span class="fr-status-dot"></span><span>Panduan kamera; bukan verifikasi identitas.</span></div>
+<div class="fr-guided-scan hidden" id="frGuidedScan" aria-live="polite">
+<div class="fr-guided-ring" id="frGuidedRing"><div class="fr-guided-ring-inner"><i class="fa-solid fa-user" aria-hidden="true" style="color:#fff;font-size:42px;text-shadow:0 2px 8px #000;"></i></div></div>
+<div class="fr-guided-step"><div class="fr-guided-step-count" id="frGuidedStepCount">LANGKAH 1 DARI 4</div><div class="fr-guided-step-label" id="frGuidedStepLabel">Posisikan wajah di tengah kamera</div></div>
+<div class="fr-guided-disclaimer">Ikuti petunjuk di layar. Gerakan tidak dideteksi dan wajah tidak diverifikasi.</div>
+</div>
 <div class="fr-error-panel" id="frErrorPanel"><h4><i class="fa-solid fa-triangle-exclamation"></i> Kamera Tidak Tersedia</h4><p id="frErrorMessage">Izin kamera ditolak atau perangkat kamera tidak ditemukan.</p><div><button class="fr-error-btn retry" onclick="retryCameraAccess()"><i class="fa-solid fa-rotate-right"></i> Coba Lagi</button><button class="fr-error-btn settings" onclick="openCameraSettings()"><i class="fa-solid fa-gear"></i> Pengaturan</button></div><p style="font-size:10px;color:#94a3b8;margin-top:8px;">Atau gunakan tombol "Pilih File" di bawah untuk upload foto dari galeri.</p></div>
 <div class="fr-loading-overlay" id="frLoadingOverlay"><div class="fr-loading-spinner"></div></div>
 </div>
@@ -14701,9 +14708,9 @@ const canvas = document.getElementById('faceCanvas');
 const statusText = document.getElementById('cameraStatusText');
 const errorPanel = document.getElementById('frErrorPanel');
 const loadingOverlay = document.getElementById('frLoadingOverlay');
-const faceLabel = document.getElementById('frLabelContainer');
 stopCamera();
-if (faceLabel) faceLabel.classList.remove('hidden');
+const guidedScan = document.getElementById('frGuidedScan');
+if (guidedScan) guidedScan.classList.remove('hidden');
 errorPanel.classList.remove('show');
 loadingOverlay.classList.add('show');
 statusText.innerHTML = '<span class="fr-status-dot"></span><span>Menghubungkan kamera...</span>';
@@ -14779,7 +14786,7 @@ showCameraError(message);
 function showCameraError(message) { const statusText = document.getElementById('cameraStatusText'); const errorPanel = document.getElementById('frErrorPanel'); const errorMessage = document.getElementById('frErrorMessage'); statusText.innerHTML = '<span class="fr-status-dot error"></span><span>Kamera Tidak Tersedia</span>'; errorMessage.textContent = message; errorPanel.classList.add('show'); }
 async function retryCameraAccess() { const errorPanel = document.getElementById('frErrorPanel'); errorPanel.classList.remove('show'); await bukaKameraDepanOtomatis(); }
 function openCameraSettings() { alert('Pengaturan Browser:\n1. Buka Settings/Pengaturan browser\n2. Cari "Site Settings" / "Privacy"\n3. Cari "Camera" permissions\n4. Izinkan untuk situs ini\n5. Refresh halaman'); }
-window.handleFileCapture = function(event, source) { const file = event.target.files[0]; if (!file) return; if (!file.type.startsWith('image/')) { alert('⚠️ File harus berupa gambar (JPG/PNG).'); event.target.value = ''; return; } const maxSize = 10 * 1024 * 1024; if (file.size > maxSize) { alert('⚠️ Ukuran file terlalu besar. Maksimal 10MB.'); event.target.value = ''; return; } const reader = new FileReader(); reader.onload = function(e) { const dataUrl = e.target.result; if (!dataUrl || dataUrl.length < 100) { alert('❌ Gagal membaca file. Coba file lain.'); return; } const preview = document.getElementById('frFilePreview'); const previewImg = document.getElementById('frFilePreviewImg'); previewImg.src = dataUrl; preview.style.display = 'block'; capturedFaceFileBase64 = dataUrl; const statusText = document.getElementById('cameraStatusText'); const errorPanel = document.getElementById('frErrorPanel'); if (errorPanel) errorPanel.classList.remove('show'); if (statusText) { const sourceText = source === 'camera' ? 'Kamera' : 'Galeri'; statusText.innerHTML = '<span class="fr-status-dot" style="background:#28a745"></span><span>Foto dari ' + sourceText + ' ✓</span>'; } const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2); showToast('✅ Foto berhasil dipilih dari ' + (source === 'camera' ? 'kamera' : 'galeri') + ' (' + fileSizeMB + ' MB)'); setTimeout(() => { event.target.value = ''; }, 100); }; reader.onerror = function() { alert('❌ Gagal membaca file. Coba file lain.'); event.target.value = ''; }; reader.readAsDataURL(file); };
+window.handleFileCapture = function(event, source) { const file = event.target.files[0]; if (!file) return; if (!file.type.startsWith('image/')) { alert('⚠️ File harus berupa gambar (JPG/PNG).'); event.target.value = ''; return; } const maxSize = 10 * 1024 * 1024; if (file.size > maxSize) { alert('⚠️ Ukuran file terlalu besar. Maksimal 10MB.'); event.target.value = ''; return; } const reader = new FileReader(); reader.onload = function(e) { const dataUrl = e.target.result; if (!dataUrl || dataUrl.length < 100) { alert('❌ Gagal membaca file. Coba file lain.'); return; } const preview = document.getElementById('frFilePreview'); const previewImg = document.getElementById('frFilePreviewImg'); previewImg.src = dataUrl; preview.style.display = 'block'; capturedFaceFileBase64 = dataUrl; const guidedScan = document.getElementById('frGuidedScan'); if (guidedScan) guidedScan.classList.add('hidden'); const statusText = document.getElementById('cameraStatusText'); const errorPanel = document.getElementById('frErrorPanel'); if (errorPanel) errorPanel.classList.remove('show'); if (statusText) { const sourceText = source === 'camera' ? 'Kamera' : 'Galeri'; statusText.innerHTML = '<span class="fr-status-dot" style="background:#28a745"></span><span>Foto dari ' + sourceText + ' ✓; identitas tidak diverifikasi.</span>'; } const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2); showToast('✅ Foto berhasil dipilih dari ' + (source === 'camera' ? 'kamera' : 'galeri') + ' (' + fileSizeMB + ' MB)'); setTimeout(() => { event.target.value = ''; }, 100); }; reader.onerror = function() { alert('❌ Gagal membaca file. Coba file lain.'); event.target.value = ''; }; reader.readAsDataURL(file); };
 const handleValidatedFileCapture = window.handleFileCapture;
 window.handleFileCapture = function(event, source) {
 const file = event && event.target.files && event.target.files[0];
@@ -14796,14 +14803,32 @@ function simpanAbsensiFinal() { const btn = document.getElementById('btnSimpanAb
 function stopCamera() { if (faceTrackInterval) { clearInterval(faceTrackInterval); faceTrackInterval = null; } if(cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; } const video = document.getElementById('webcamVideo'); if (video) { video.onplay = null; video.srcObject = null; } }
 function runAIFaceTrackingLoop(video, canvas, statusText) {
 const ctx = canvas.getContext('2d');
+const scanSteps = [
+'Posisikan wajah di tengah kamera',
+'Putar kepala perlahan ke kiri',
+'Putar kepala perlahan ke kanan',
+'Kembali hadap kamera'
+];
+const ticksPerStep = 12;
+const totalScanTicks = scanSteps.length * ticksPerStep;
 let scanTicks = 0;
+let currentStep = -1;
 let autoCaptured = false;
 faceTrackInterval = setInterval(() => {
 if (!video || video.paused || video.ended) return;
 ctx.clearRect(0, 0, canvas.width, canvas.height);
 scanTicks++;
-const time = Date.now() * 0.001;
-if (!autoCaptured && scanTicks > 37) {
+const stepIndex = Math.min(Math.floor((scanTicks - 1) / ticksPerStep), scanSteps.length - 1);
+const stepLabel = document.getElementById('frGuidedStepLabel');
+const stepCount = document.getElementById('frGuidedStepCount');
+const progressRing = document.getElementById('frGuidedRing');
+if (stepIndex !== currentStep) {
+currentStep = stepIndex;
+if (stepLabel) stepLabel.textContent = scanSteps[stepIndex];
+if (stepCount) stepCount.textContent = 'LANGKAH ' + (stepIndex + 1) + ' DARI ' + scanSteps.length;
+}
+if (progressRing) progressRing.style.setProperty('--scan-progress', Math.round(scanTicks / totalScanTicks * 100) + '%');
+if (!autoCaptured && scanTicks >= totalScanTicks) {
 autoCaptured = true;
 try {
 const captureCanvas = document.createElement('canvas');
@@ -14813,8 +14838,8 @@ const captureCtx = captureCanvas.getContext('2d');
 captureCtx.drawImage(video, 0, 0);
 const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.85);
 capturedFaceFileBase64 = dataUrl;
-const faceLabel = document.getElementById('frLabelContainer');
-if (faceLabel) faceLabel.classList.add('hidden');
+const guidedScan = document.getElementById('frGuidedScan');
+if (guidedScan) guidedScan.classList.add('hidden');
 const preview = document.getElementById('frFilePreview');
 const previewImg = document.getElementById('frFilePreviewImg');
 if (preview && previewImg) {
