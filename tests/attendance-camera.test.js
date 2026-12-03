@@ -99,6 +99,15 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
   };
 }
 
+test('attendance menu includes overtime actions without the static face outline', function() {
+  for (const page of [html, deployedHtml]) {
+    assert.match(page, /triggerAbsenAction\('Masuk Lembur'\)/);
+    assert.match(page, /triggerAbsenAction\('Pulang Lembur'\)/);
+  }
+  assert.doesNotMatch(html, /class="fr-face-id-outline"/);
+  assert.doesNotMatch(html, /#CDEAFF/);
+});
+
 test('attendance camera falls back to default video constraints and starts without mirroring', async function() {
   const calls = [];
   const camera = createCameraContext(true, async function(constraints) {
