@@ -69,6 +69,7 @@ Untuk menguji endpoint `/api/media` secara lokal, jalankan `npx wrangler pages d
 
 - Project produksi Cloudflare Pages: `spas1-hybrid`, production branch `main`, dengan domain `spas1.my.id` terhubung. Push ke `main` dapat menerbitkan perubahan ke produksi.
 - Project Supabase produksi: `SPAS1-Hybrid`, branch `main`. Frontend di `app/index.html` dan `dist/app/index.html` menggunakan project ini; publishable key memang bersifat publik.
+- Chat Internal menyediakan satu ruang teks bersama untuk SUPER ADMIN dan SUPER SPAS1. Tabel chat hanya dapat diakses melalui Edge Function `admin-internal-chat`; sebelum rilis, tinjau dan jalankan `supabase/admin_internal_chat_migration.sql` melalui SQL Editor pada project target, lalu deploy fungsi tersebut. Pesan baru dan unread badge diperbarui melalui polling 15 detik selama sesi admin aktif; tidak ada lampiran atau akses chat langsung dari browser.
 - Pemeriksaan produksi pada 2 Desember 2026 mengonfirmasi `MAINTENANCE_MODE=false`, binding Workers AI `AI`, secret `TURNSTILE_SECRET_KEY`, dan `APP_ALLOWED_ORIGINS` yang mengizinkan domain produksi. Nilai secret tidak boleh dimasukkan ke kode atau Git.
 - File Storage aplikasi diakses melalui proxy same-origin `/api/media`; bucket dan path dibatasi, autentikasi pengguna diteruskan ke Supabase, dan RLS tetap mengatur akses. Domain Supabase masih digunakan langsung untuk autentikasi dan database.
 - Edge Function registrasi relawan memerlukan secret `TURNSTILE_SECRET_KEY` di Supabase. Jangan masukkan secret ini ke kode frontend atau commit ke Git.

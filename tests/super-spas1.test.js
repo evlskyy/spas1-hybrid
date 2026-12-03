@@ -19,7 +19,7 @@ test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its port
   assert.match(source, /id="loginModeTabSuperSpas1"[^>]*role="tab"[^>]*>Login SUPER SPAS1/);
   assert.match(source, /id="portalSuperSpas1LoginSubmit"[^>]*onclick="handleSuperSpas1Login\(\)"/);
   assert.match(source, /portalSuperSpas1LoginSubmit"[^>]*><img src="\/assets\/spas1-mark\.png"/);
-  assert.match(source, /body\.super-spas1-session #view-admin #adminPortalTitle::before[^}]*spas1-mark\.png/);
+  assert.doesNotMatch(source, /adminPortalTitle::before/);
   assert.match(source, /id="adminPortalLogoFrame"[\s\S]*?data-spas1-logo="true"[^>]*class="admin-portal-spas1-logo"/);
   assert.match(source, /body\.super-spas1-session #view-admin #adminPortalLogoFrame \[data-brand-logo="true"\] \{ display: none !important; \}/);
   assert.match(source, /body\.super-spas1-session #view-admin #adminPortalLogoFrame \.admin-portal-spas1-logo \{ display: block !important; \}/);
@@ -44,7 +44,7 @@ test('public SUPER SPAS1 login uses admin authentication, enforces the claim, an
 
 test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
-  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests'\]\.indexOf\(tabId\) === -1\)/);
+  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'\]\.indexOf\(tabId\) === -1\)/);
   assert.match(html, /const wasSuperSpas1Session = document\.body\.classList\.contains\('super-spas1-session'\);[\s\S]*?if \(wasSuperSpas1Session\) \{\s*document\.body\.classList\.remove\('super-spas1-session'\);[\s\S]*?document\.getElementById\('view-admin'\)\.classList\.add\('hidden'\);/);
   assert.match(html, /window\.SPAS1_SUPABASE_SESSION = '';\s*window\.SPAS1_SUPABASE_REFRESH_TOKEN = '';/);
 });
