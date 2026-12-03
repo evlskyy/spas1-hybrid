@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isMfaSatisfied } from "../_shared/mfa.ts";
+import { isMfaSatisfied, isSuperSpas1MfaSatisfied } from "../_shared/mfa.ts";
 
 type SupabaseClientInstance = SupabaseClient<any, any, any, any, any>;
 
@@ -155,10 +155,13 @@ Deno.serve(async (request) => {
     const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user) return jsonResponse({ error: "Sesi login tidak valid." }, 401, origin);
     if (input.action === "listOrganizationRequests" || input.action === "reviewOrganizationRequest") {
-      if (user.app_metadata?.platform_admin !== true) {
-        return jsonResponse({ error: "Aksi hanya tersedia untuk admin platform." }, 403, origin);
+      if (user.app_metadata?.role !== "admin" || user.app_metadata?.super_spas1 !== true) {
+        return jsonResponse({ error: "Aksi hanya tersedia untuk akun SUPER SPAS1." }, 403, origin);
       }
       adminAuthorized = true;
+      if (!await isSuperSpas1MfaSatisfied(adminClient, user.id, token)) {
+        return jsonResponse({ error: "Aktifkan dan verifikasi 2FA Google Authenticator sebelum meninjau permohonan SPPG." }, 403, origin);
+      }
       if (input.action === "listOrganizationRequests") return await listOrganizationRequests(adminClient, origin);
       return await reviewOrganizationRequest(input, user.id, adminClient, origin);
     }
@@ -350,6 +353,7 @@ async function submitOrganizationRequest(
       regency_name: regencyName,
       district_code: districtCode,
       district_name: districtName,
+      status: "pending",
     })
     .select("id")
     .maybeSingle();
@@ -358,27 +362,10 @@ async function submitOrganizationRequest(
   }
   if (error) throw error;
   if (!data) throw new Error("Permohonan SPPG tidak berhasil disimpan.");
-  try {
-    const activation = await reviewOrganizationRequest(
-      { requestId: data.id, decision: "approve" },
-      null,
-      adminClient,
-      origin,
-    );
-    const result = await activation.json() as { status?: string; error?: string };
-    if (activation.status !== 200 || result.status !== "success") {
-      return jsonResponse({ error: result.error || "SPPG belum dapat diaktifkan." }, activation.status, origin);
-    }
-    return jsonResponse({
-      status: "success",
-      message: "SPPG berhasil diaktifkan. Undangan untuk membuat password admin telah dikirim ke email pemohon.",
-    }, 200, origin);
-  } catch (error) {
-    console.error("Automatic SPPG activation failed:", getErrorMessage(error) || "Unknown error");
-    return jsonResponse({
-      error: "Aktivasi SPPG belum berhasil. Pastikan email admin belum terdaftar; jika masalah berlanjut, hubungi pengelola.",
-    }, 500, origin);
-  }
+  return jsonResponse({
+    status: "success",
+    message: "Permohonan SPPG diterima dan menunggu tinjauan SUPER SPAS1. Undangan admin akan dikirim setelah permohonan disetujui.",
+  }, 200, origin);
 }
 
 async function listOrganizationRequests(
@@ -394,6 +381,43 @@ async function listOrganizationRequests(
   return jsonResponse({ status: "success", requests: data || [] }, 200, origin);
 }
 
+async function sendOrganizationRejectionEmail(
+  requestRow: { id: string; name: string; contact_name: string; contact_email: string },
+) {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("SPAS1_FROM_EMAIL");
+  if (!apiKey || !from) {
+    throw new Error("Email penolakan belum dikonfigurasi. Atur RESEND_API_KEY dan SPAS1_FROM_EMAIL terlebih dahulu.");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `sppg-rejection-${requestRow.id}`,
+    },
+    body: JSON.stringify({
+      from,
+      to: [requestRow.contact_email],
+      subject: "Pembaruan permohonan pendaftaran SPPG SPAS1",
+      text: [
+        `Halo ${requestRow.contact_name},`,
+        "",
+        `Permohonan pendaftaran SPPG "${requestRow.name}" pada SPAS1 belum dapat disetujui setelah ditinjau.`,
+        "Tenant dan akun admin tidak dibuat.",
+        "",
+        "Jika ingin mengajukan kembali, silakan gunakan formulir pendaftaran SPPG: https://spas1.my.id/daftar-sppg/",
+        "",
+        "Email ini merupakan pemberitahuan otomatis. Jangan kirim kata sandi atau kode verifikasi melalui email.",
+      ].join("\n"),
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Layanan email menolak pemberitahuan (HTTP ${response.status}). Periksa API key dan alamat pengirim Resend.`);
+  }
+}
+
 async function reviewOrganizationRequest(
   input: Record<string, unknown>,
   adminId: string | null,
@@ -407,16 +431,41 @@ async function reviewOrganizationRequest(
   }
 
   if (decision === "reject") {
-    const { data, error } = await adminClient
+    const { data: requestRow, error: claimError } = await adminClient
       .from("spas1_organization_requests")
-      .update({ status: "rejected", decided_at: new Date().toISOString(), decided_by: adminId })
+      .update({ status: "processing" })
       .eq("id", requestId)
       .eq("status", "pending")
-      .select("id")
+      .select("id,name,contact_name,contact_email")
       .maybeSingle();
-    if (error) throw error;
-    if (!data) return jsonResponse({ error: "Permohonan tidak ditemukan atau sudah diproses." }, 409, origin);
-    return jsonResponse({ status: "success", message: "Permohonan SPPG ditolak." }, 200, origin);
+    if (claimError) throw claimError;
+    if (!requestRow) return jsonResponse({ error: "Permohonan tidak ditemukan atau sudah diproses." }, 409, origin);
+    try {
+      await sendOrganizationRejectionEmail(requestRow);
+      const { data: rejectedRequest, error: rejectionError } = await adminClient
+        .from("spas1_organization_requests")
+        .update({ status: "rejected", decided_at: new Date().toISOString(), decided_by: adminId })
+        .eq("id", requestId)
+        .eq("status", "processing")
+        .select("id")
+        .maybeSingle();
+      if (rejectionError) throw rejectionError;
+      if (!rejectedRequest) throw new Error("Status permohonan berubah sebelum pemberitahuan selesai dikirim.");
+    } catch (error) {
+      const { error: restoreError } = await adminClient
+        .from("spas1_organization_requests")
+        .update({ status: "pending" })
+        .eq("id", requestId)
+        .eq("status", "processing");
+      if (restoreError) {
+        throw new Error("Email penolakan gagal diproses dan status permohonan tidak dapat dipulihkan ke pending. Periksa permohonan sebelum mencoba lagi.");
+      }
+      throw error;
+    }
+    return jsonResponse({
+      status: "success",
+      message: "Permohonan ditolak; email pemberitahuan telah dikirim ke " + requestRow.contact_email + ".",
+    }, 200, origin);
   }
 
   const { data: requestRow, error: claimError } = await adminClient

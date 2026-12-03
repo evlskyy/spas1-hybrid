@@ -1,6 +1,7 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { isMfaSatisfied, jwtAssuranceLevel } from "../_shared/mfa.ts";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isMfaSatisfied, isSuperSpas1MfaSatisfied } from "../_shared/mfa.ts";
 
+type SupabaseClientInstance = SupabaseClient<any, any, any, any, any>;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const pageSize = 500;
 
@@ -46,7 +47,7 @@ function text(value: unknown) {
 }
 
 async function loadAllPages<T>(
-  loadPage: (from: number, to: number) => Promise<{ data: T[] | null; error: unknown }>,
+  loadPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
   errorMessage: string,
 ) {
   const rows: T[] = [];
@@ -60,27 +61,20 @@ async function loadAllPages<T>(
 }
 
 async function requireSuperSpas1(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   user: { id: string; app_metadata?: Record<string, unknown> },
   token: string,
 ) {
   if (user.app_metadata?.role !== "admin" || user.app_metadata?.super_spas1 !== true) {
     throw new RequestError("Dashboard hanya tersedia untuk akun SUPER SPAS1.", 403);
   }
-  const { data, error } = await adminClient
-    .from("spas1_mfa_enforced_users")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (error) throw new Error("Status 2FA akun SUPER SPAS1 tidak dapat diperiksa.");
-  if (!data || !await isMfaSatisfied(adminClient, user.id, token) ||
-      jwtAssuranceLevel(token) !== "aal2") {
+  if (!await isSuperSpas1MfaSatisfied(adminClient, user.id, token)) {
     throw new RequestError("Aktifkan dan verifikasi 2FA Google Authenticator sebelum membuka dashboard SUPER SPAS1.", 403);
   }
 }
 
 async function requireActiveReporter(
-  adminClient: ReturnType<typeof createClient>,
+  adminClient: SupabaseClientInstance,
   user: { id: string; app_metadata?: Record<string, unknown> },
   token: string,
   requestedSppgId: string,
@@ -128,7 +122,7 @@ async function requireActiveReporter(
   return sppgId;
 }
 
-async function getDashboard(adminClient: ReturnType<typeof createClient>) {
+async function getDashboard(adminClient: SupabaseClientInstance) {
   const [organizations, memberships, enforcedUsers, reports] = await Promise.all([
     loadAllPages(
       (from, to) => adminClient.from("spas1_organizations")
@@ -240,10 +234,10 @@ Deno.serve(async (request) => {
   const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || "";
   if (!token) return jsonResponse({ error: "Login diperlukan." }, 401, origin);
 
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+  const adminClient = createClient<any>(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const userClient = createClient(supabaseUrl, anonKey, {
+  const userClient = createClient<any>(supabaseUrl, anonKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 

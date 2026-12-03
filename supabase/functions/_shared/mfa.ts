@@ -25,3 +25,17 @@ export async function isMfaSatisfied(
   if (error) throw new Error("Status 2FA akun tidak dapat diperiksa.");
   return !data || jwtAssuranceLevel(token) === "aal2";
 }
+
+export async function isSuperSpas1MfaSatisfied(
+  adminClient: SupabaseClient<any, any, any, any, any>,
+  userId: string,
+  token: string,
+) {
+  const { data, error } = await adminClient
+    .from("spas1_mfa_enforced_users")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw new Error("Status 2FA akun SUPER SPAS1 tidak dapat diperiksa.");
+  return Boolean(data) && jwtAssuranceLevel(token) === "aal2";
+}

@@ -109,10 +109,16 @@ test('volunteer Edge Function authorizes and scopes service-role actions by acti
 });
 
 test('SPPG invite and recovery links open the password setup form', function() {
-  assert.match(volunteerFunction, /submitOrganizationRequest[\s\S]*?reviewOrganizationRequest\([\s\S]*?decision: "approve"[\s\S]*?null,/);
+  const sppgSubmission = volunteerFunction.slice(
+    volunteerFunction.indexOf('async function submitOrganizationRequest'),
+    volunteerFunction.indexOf('\nasync function listOrganizationRequests')
+  );
+  assert.match(sppgSubmission, /\.insert\(\{[\s\S]*?status: "pending"/);
+  assert.doesNotMatch(sppgSubmission, /reviewOrganizationRequest\(/);
+  assert.match(sppgSubmission, /menunggu tinjauan SUPER SPAS1/);
   assert.match(volunteerFunction, /inviteUserByEmail\(/);
   assert.match(volunteerFunction, /member_role: "admin",\s+status: "active"/);
-  assert.match(volunteerFunction, /SPPG berhasil diaktifkan/);
+  assert.match(volunteerFunction, /SPPG aktif dan undangan admin pertama telah dikirim/);
   assert.match(html, /Pendaftaran tidak mengirim OTP\.[\s\S]*Email yang dimasukkan belum otomatis diverifikasi; SUPER ADMIN perlu memeriksa permohonan secara manual sebelum menyetujui\./);
   assert.match(html, /Pilih SPPG tempat Anda bertugas/);
   assert.match(html, /sppgId: document\.getElementById\('registrationSppgId'\)\.value/);
@@ -152,12 +158,30 @@ test('empty-tenant migration refuses to remove legacy data and removes implicit 
   assert.match(emptyTenantMigration, /select public\.spas1_current_sppg_id\(\)::text/);
 });
 
-test('organization approval controls are platform-admin-only and invoke the review workflow', function() {
-  assert.match(html, /id="nav-tab-organization-requests" class="hidden/);
-  assert.match(html, /function hasPlatformAdminClaim\(\)[\s\S]*?app_metadata\.platform_admin === true/);
-  assert.match(html, /if \(tabId === 'tab-organization-requests' && !hasPlatformAdminClaim\(\)\)/);
+test('SPPG onboarding approval is assigned to SUPER SPAS1 and requires its verified MFA', function() {
+  assert.doesNotMatch(html, /id="nav-tab-organization-requests"/);
+  assert.match(html, /id="nav-tab-super-spas1-organization-requests"[^>]*switchAdminTab\('tab-organization-requests'/);
+  assert.match(html, /id="nav-tab-registrations"[^>]*switchAdminTab\('tab-registrations', this\)/);
+  assert.match(html, /Permohonan Registrasi Relawan[\s\S]*?SUPER ADMIN dapat mengubah/);
+  assert.match(html, /if \(tabId === 'tab-organization-requests' && !hasSuperSpas1Claim\(\)\)/);
+  assert.match(html, /contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests'\]/);
   assert.match(html, /function loadOrganizationRequests\(btn\)[\s\S]*?fetchOrganizationRequests/);
   assert.match(html, /function reviewOrganizationRequest\(requestId, decision, approveButton, rejectButton\)[\s\S]*?reviewOrganizationRequest/);
-  assert.match(volunteerFunction, /input\.action === "listOrganizationRequests" \|\| input\.action === "reviewOrganizationRequest"[\s\S]*?user\.app_metadata\?\.platform_admin !== true/);
+  assert.match(volunteerFunction, /input\.action === "listOrganizationRequests" \|\| input\.action === "reviewOrganizationRequest"[\s\S]*?user\.app_metadata\?\.role !== "admin" \|\| user\.app_metadata\?\.super_spas1 !== true[\s\S]*?isSuperSpas1MfaSatisfied\(adminClient, user\.id, token\)/);
   assert.match(volunteerFunction, /if \(input\.action === "listOrganizationRequests"\) return await listOrganizationRequests/);
+});
+
+test('SPPG rejection sends an idempotent email and leaves the request pending if delivery fails', function() {
+  const rejectionFlow = volunteerFunction.slice(
+    volunteerFunction.indexOf('if (decision === "reject")'),
+    volunteerFunction.indexOf('\n  const { data: requestRow, error: claimError }')
+  );
+  assert.match(volunteerFunction, /Deno\.env\.get\("RESEND_API_KEY"\)/);
+  assert.match(volunteerFunction, /Deno\.env\.get\("SPAS1_FROM_EMAIL"\)/);
+  assert.match(volunteerFunction, /"Idempotency-Key": `sppg-rejection-\$\{requestRow\.id\}`/);
+  assert.match(rejectionFlow, /\.update\(\{ status: "processing" \}\)/);
+  assert.match(rejectionFlow, /await sendOrganizationRejectionEmail\(requestRow\)/);
+  assert.match(rejectionFlow, /\.update\(\{ status: "rejected", decided_at:/);
+  assert.match(rejectionFlow, /\.update\(\{ status: "pending" \}\)/);
+  assert.match(rejectionFlow, /email pemberitahuan telah dikirim ke/);
 });

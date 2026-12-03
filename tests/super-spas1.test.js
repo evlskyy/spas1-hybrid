@@ -44,7 +44,7 @@ test('public SUPER SPAS1 login uses admin authentication, enforces the claim, an
 
 test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
-  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery'\]\.indexOf\(tabId\) === -1\)/);
+  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests'\]\.indexOf\(tabId\) === -1\)/);
   assert.match(html, /const wasSuperSpas1Session = document\.body\.classList\.contains\('super-spas1-session'\);[\s\S]*?if \(wasSuperSpas1Session\) \{\s*document\.body\.classList\.remove\('super-spas1-session'\);[\s\S]*?document\.getElementById\('view-admin'\)\.classList\.add\('hidden'\);/);
   assert.match(html, /window\.SPAS1_SUPABASE_SESSION = '';\s*window\.SPAS1_SUPABASE_REFRESH_TOKEN = '';/);
 });
@@ -62,12 +62,12 @@ test('SUPER SPAS1 logout returns to its dedicated login route and dashboard erro
 
 test('SUPER SPAS1 dashboard and Support Sky reports are protected by claim and MFA checks', function() {
   const edge = fs.readFileSync(path.join(root, 'supabase/functions/super-spas1/index.ts'), 'utf8');
+  const mfa = fs.readFileSync(path.join(root, 'supabase/functions/_shared/mfa.ts'), 'utf8');
   const security = fs.readFileSync(path.join(root, 'supabase/functions/account-security/index.ts'), 'utf8');
   const migration = fs.readFileSync(path.join(root, 'supabase/support_sky_reports_migration.sql'), 'utf8');
   assert.match(edge, /user\.app_metadata\?\.super_spas1 !== true/);
-  assert.match(edge, /spas1_mfa_enforced_users/);
-  assert.match(edge, /isMfaSatisfied\(adminClient, user\.id, token\)/);
-  assert.match(edge, /jwtAssuranceLevel\(token\) !== "aal2"/);
+  assert.match(edge, /isSuperSpas1MfaSatisfied\(adminClient, user\.id, token\)/);
+  assert.match(mfa, /from\("spas1_mfa_enforced_users"\)[\s\S]*?jwtAssuranceLevel\(token\) === "aal2"/);
   assert.match(edge, /supportDataNote: "Status Support Sky adalah laporan sukarela yang belum diverifikasi/);
   assert.match(security, /if \(user\.app_metadata\?\.role === "admin" && user\.app_metadata\?\.super_spas1 === true\) return;/);
   assert.match(migration, /alter table public\.spas1_support_reports enable row level security;/i);

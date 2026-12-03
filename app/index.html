@@ -5812,13 +5812,13 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="nav-tab-module-access" onclick="switchAdminTab('tab-module-access', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-key w-5"></i> <span>Akun &amp; Akses Modul</span></button>
 <button id="nav-tab-account-recovery" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-shield w-5"></i> <span>Keamanan &amp; Pemulihan</span></button>
 <button id="nav-tab-registrations" onclick="switchAdminTab('tab-registrations', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-clock w-5"></i> <span>Registrasi</span><span id="volunteerRegistrationBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Permohonan menunggu">0</span></button>
-<button id="nav-tab-organization-requests" class="hidden sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap" onclick="switchAdminTab('tab-organization-requests', this)"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
 <button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
 </div>
 </div>
 <div id="superSpas1Group" class="sidebar-settings-group hidden order-4">
 <div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
 <button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
+<button id="nav-tab-super-spas1-organization-requests" onclick="switchAdminTab('tab-organization-requests', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
 <button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
 <div id="akuntanGroup" class="sidebar-settings-group order-6 md:order-5">
@@ -6497,10 +6497,10 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </section>
 <section id="tab-organization-requests" class="admin-tab space-y-4 hidden">
 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Permohonan SPPG</h2><p class="mt-1 text-xs text-gray-500">Hanya admin platform yang dapat menyetujui. Persetujuan mengaktifkan tenant dan mengirim undangan admin pertama melalui email.</p></div>
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Permohonan SPPG</h2><p class="mt-1 text-xs text-gray-500">Tinjau identitas dan wilayah SPPG. Persetujuan membuat tenant aktif dan mengirim undangan admin pertama; penolakan tidak membuat tenant.</p></div>
 <button type="button" onclick="loadOrganizationRequests(this)" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold flex items-center gap-2 shadow"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
 </div>
-<div id="organizationRequestList" class="space-y-3" aria-live="polite"><div class="light-card rounded-2xl p-4 text-sm text-gray-500">Permohonan dimuat setelah admin platform membuka tab ini.</div></div>
+<div id="organizationRequestList" class="space-y-3" aria-live="polite"><div class="light-card rounded-2xl p-4 text-sm text-gray-500">Permohonan dimuat setelah SUPER SPAS1 membuka menu ini.</div></div>
 </section>
 <section id="tab-super-spas1" class="admin-tab space-y-4 hidden">
 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -7002,8 +7002,6 @@ return hasAdminAppMetadataFlag('super_spas1');
 }
 
 function updatePlatformAdminControls() {
-const navButton = document.getElementById('nav-tab-organization-requests');
-if (navButton) navButton.classList.toggle('hidden', !hasPlatformAdminClaim());
 const superSpas1Group = document.getElementById('superSpas1Group');
 if (superSpas1Group) superSpas1Group.classList.toggle('hidden', !hasSuperSpas1Claim());
 }
@@ -10671,8 +10669,8 @@ dateInput.value = date;
 switchAdminTab(config.tabId, navButton);
 }
 function switchAdminTab(tabId, btn) {
-if (tabId === 'tab-organization-requests' && !hasPlatformAdminClaim()) {
-alert('Tab permohonan SPPG hanya tersedia untuk admin platform.');
+if (tabId === 'tab-organization-requests' && !hasSuperSpas1Claim()) {
+alert('Tab permohonan SPPG hanya tersedia untuk akun SUPER SPAS1.');
 return;
 }
 if (tabId === 'tab-super-spas1' && !hasSuperSpas1Claim()) {
@@ -10680,8 +10678,8 @@ alert('Dashboard hanya tersedia untuk akun SUPER SPAS1.');
 return;
 }
 if (document.body.classList.contains('super-spas1-session') &&
-['tab-super-spas1', 'tab-account-recovery'].indexOf(tabId) === -1) {
-alert('Akun SUPER SPAS1 hanya dapat membuka dashboard global dan pengaturan keamanan.');
+['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests'].indexOf(tabId) === -1) {
+alert('Akun SUPER SPAS1 hanya dapat membuka dashboard global, permohonan SPPG, dan pengaturan keamanan.');
 return;
 }
 document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
@@ -10692,7 +10690,7 @@ const settingsTab = ['tab-appearance', 'tab-settings', 'tab-about', 'tab-testimo
 const settingsToggle = document.getElementById('nav-settings-toggle');
 if (settingsToggle) settingsToggle.classList.toggle('is-current', settingsTab);
 if (settingsTab) toggleAdminSettingsMenu(true);
-const superAksesTab = ['tab-laporan', 'tab-karyawan', 'tab-module-access', 'tab-account-recovery', 'tab-registrations', 'tab-organization-requests', 'tab-support-report'].indexOf(tabId) !== -1;
+const superAksesTab = ['tab-laporan', 'tab-karyawan', 'tab-module-access', 'tab-account-recovery', 'tab-registrations', 'tab-support-report'].indexOf(tabId) !== -1;
 const superAksesToggle = document.getElementById('nav-super-akses-toggle');
 if (superAksesToggle) superAksesToggle.classList.toggle('is-current', superAksesTab);
 if (superAksesTab) toggleSuperAksesMenu(true);
@@ -10959,8 +10957,8 @@ list.appendChild(card);
 });
 }
 function loadOrganizationRequests(btn) {
-if (!hasPlatformAdminClaim()) {
-alert('Aksi hanya tersedia untuk admin platform.');
+if (!hasSuperSpas1Claim()) {
+alert('Aksi hanya tersedia untuk akun SUPER SPAS1.');
 return;
 }
 if (btn) {
@@ -10987,7 +10985,7 @@ alert('Gagal memuat permohonan SPPG: ' + error.message);
 });
 }
 function reviewOrganizationRequest(requestId, decision, approveButton, rejectButton) {
-const decisionText = decision === 'approve' ? 'menyetujui dan mengundang admin pertama untuk' : 'menolak';
+const decisionText = decision === 'approve' ? 'menyetujui dan mengundang admin pertama untuk' : 'menolak dan mengirim email pemberitahuan untuk';
 if (!confirm('Yakin ingin ' + decisionText + ' permohonan SPPG ini?')) return;
 approveButton.disabled = true;
 rejectButton.disabled = true;
