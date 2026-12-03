@@ -17710,7 +17710,8 @@ function updateClock() { const now = new Date(); const options = { weekday: 'lon
 setInterval(updateClock, 1000);
 function saveHaccpCheck() { haccpChecks = { cold: document.getElementById('haccpCold').checked, organo: document.getElementById('haccpOrgano').checked, sanitasi: document.getElementById('haccpSanitasi').checked, label: document.getElementById('haccpLabel').checked }; saveAppDataToCloud(); }
 function redirectUnauthenticatedAppRoute() {
-if (!['/app', '/app/', '/app/index.html'].includes(window.location.pathname)) return false;
+const path = window.location.pathname.toLowerCase();
+if (!['/app', '/app/', '/app/index.html'].includes(path)) return false;
 if (window.location.hash === '#login') {
 window.location.replace('/login/');
 return true;

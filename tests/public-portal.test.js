@@ -245,6 +245,7 @@ test('direct app routes require a live login while public pages and auth callbac
     };
 
     assert.deepEqual(runGuard('/app/', '#App', false), { result: true, destination: '/login/' }, appPath);
+    assert.deepEqual(runGuard('/App/', '#App', false), { result: true, destination: '/login/' }, appPath);
     assert.deepEqual(runGuard('/app/', '#App', true), { result: false, destination: '' }, appPath);
     assert.deepEqual(runGuard('/app/', '#info-proyek', false), { result: false, destination: '' }, appPath);
     assert.deepEqual(runGuard('/app/', '#type=invite&access_token=token', false), { result: false, destination: '' }, appPath);
