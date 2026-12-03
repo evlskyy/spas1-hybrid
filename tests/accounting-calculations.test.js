@@ -27,11 +27,11 @@ test('Pagu PO converts units case-insensitively and rejects incompatible units',
 
 test('kitchen usage exposes a dated folder and save confirmation', function() {
   assert.match(html, /id="slKitchenUsageFolder"/);
-  assert.match(html, /function renderKitchenUsageFolder\(savedCount\)/);
+  assert.match(html, /function renderKitchenUsageFolder\(savedCount, folderCount\)/);
   assert.match(html, /Folder Pemakaian Koki/);
-  assert.match(html, /slKitchenActiveTab/);
-  assert.match(html, /slKitchenSavedTab/);
-  assert.match(html, /setKitchenUsageArchiveView\(true\)/);
+  assert.doesNotMatch(html, /slKitchenActiveTab|slKitchenSavedTab|setKitchenUsageArchiveView/);
+  assert.match(html, /Semua pemakaian hari ini sudah tersimpan/);
+  assert.match(html, /renderKitchenUsageFolder\(slKitchenUsageTransactions\.length, cachedDates\.size\)/);
   assert.match(html, /Tersimpan di folder pemakaian/);
   assert.match(html, /Data Pemakaian Koki/);
   assert.match(html, /renderKitchenUsageArchiveDetail/);
