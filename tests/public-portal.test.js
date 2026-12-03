@@ -35,10 +35,11 @@ test('public homepage presents the product and routes users to registration or t
   assert.doesNotMatch(homepage, /\.brand img \{[^}]*border-radius/);
   assert.match(homepage, /@media \(max-width: 400px\)/);
   const mobileFooter = homepage.slice(homepage.indexOf('@media (max-width: 620px)'), homepage.indexOf('@media (max-width: 400px)'));
-  assert.match(mobileFooter, /\.footer-row \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
-  assert.match(mobileFooter, /\.footer-row > \.brand \{[^}]*grid-column: 1/);
-  assert.match(mobileFooter, /\.footer-utilities \{[^}]*grid-column: 2;[^}]*border-right: 1px solid var\(--line\); border-left: 1px solid var\(--line\)/);
-  assert.match(mobileFooter, /\.footer-contact \{[^}]*grid-column: 3;[^}]*text-align: right/);
+  assert.match(mobileFooter, /\.footer-row \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(mobileFooter, /\.footer-row > \.brand \{[^}]*grid-column: 1[^}]*grid-row: 1/);
+  assert.match(mobileFooter, /\.footer-utilities \{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;[^}]*width: 100%/);
+  assert.match(mobileFooter, /\.footer-powered \{[^}]*justify-content: center;[^}]*width: 100%/);
+  assert.match(mobileFooter, /\.footer-contact \{[^}]*grid-column: 2;[^}]*grid-row: 1;[^}]*text-align: right/);
   assert.match(homepage, /body \{ margin: 0; min-width: 0;/);
   assert.doesNotMatch(homepage, /transform:\s*rotate\(1deg\)/);
   assert.match(homepage, /:root\[data-theme="light"\]/);
