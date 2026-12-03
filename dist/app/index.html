@@ -526,15 +526,7 @@ body.app-light-mode .mn-login-footer, body.app-light-mode .sl-login-footer { col
 @keyframes frProgressFill { 0% { width: 0%; } 50% { width: 100%; } 100% { width: 0%; } }
 @keyframes frPulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
 @keyframes frBlinkWarning { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-@keyframes frFaceRingRotate { to { transform: rotate(360deg); } }
-@keyframes frFaceScan { 0%, 10% { top: 19%; opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 90%, 100% { top: 81%; opacity: 0; } }
-@keyframes frFaceNodePulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 .fr-rotating-circle, .fr-rotating-arc, .fr-scan-line, .fr-corner { display: none !important; }
-.fr-face-id { position: absolute; left: 50%; top: 50%; width: min(62%, 210px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 18; filter: drop-shadow(0 7px 18px rgba(37, 99, 235, .28)); }
-.fr-face-id svg { width: 100%; height: 100%; display: block; }
-.fr-face-id-ring { transform-origin: 100px 100px; animation: frFaceRingRotate 18s linear infinite; }
-.fr-face-id-nodes { animation: frFaceNodePulse 1.8s ease-in-out infinite; }
-.fr-face-id-scan { position: absolute; left: 24%; width: 52%; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent, #55AEEF 18%, #FFFFFF 50%, #55AEEF 82%, transparent); box-shadow: 0 0 7px #55AEEF, 0 0 14px rgba(85, 174, 239, .7); animation: frFaceScan 3s ease-in-out infinite; }
 .fr-grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(100, 180, 255, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100, 180, 255, 0.08) 1px, transparent 1px); background-size: 30px 30px; pointer-events: none; z-index: 5; }
 .fr-corner { position: absolute; width: 40px; height: 40px; border: 3px solid #64b4ff; z-index: 15; pointer-events: none; }
 .fr-corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
@@ -1249,7 +1241,7 @@ body[class*="ui-theme-"] #view-sponsor .sponsor-404-close { border-radius: 50% !
 .home-footer-copyright { align-self: center; width: 100%; margin: 0; color: #6B7280; font-size: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .home-footer-copyright > a { flex: 0 0 auto; }
 .home-footer-copyright a { color: inherit; text-decoration: none; }
-.home-footer-powered { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; margin-left: auto; }
+.home-footer-powered { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-left: auto; }
 .home-footer-powered-label { font-weight: 700; white-space: nowrap; }
 .home-footer-powered a { display: inline-flex; height: 22px; width: 22px; align-items: center; justify-content: center; border-radius: 5px; transition: transform 0.18s ease, opacity 0.18s ease; }
 .home-footer-powered a:hover, .home-footer-powered a:focus-visible { transform: translateY(-2px) scale(1.08); opacity: 0.82; }
@@ -1330,7 +1322,7 @@ body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
   .home-footer-social { grid-area: social; justify-self: center; }
   .home-footer-copyright { display: contents; }
   .home-footer-copyright > a { grid-area: crafted; justify-self: start; align-self: center; }
-  .home-footer-powered { grid-area: powered; justify-self: end; align-self: center; margin-left: 0; }
+  .home-footer-powered { grid-area: powered; justify-self: center; align-self: center; margin-left: 0; }
   .home-footer-layout > .home-news-launcher { grid-area: news; }
 }
 .home-footer-admin button:hover, .home-footer-admin button:focus-visible, .home-footer-trakteer > *, #btnToggleTheme:hover, #btnToggleTheme:focus-visible { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
@@ -2040,9 +2032,9 @@ body.app-light-mode #view-admin .site-settings-heading .site-settings-icon { col
   .home-footer-layout > .home-footer-copyright { grid-area: copyright; }
   .home-footer-layout > .home-footer-copyright { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; width: 100%; gap: 9px; overflow: visible; }
   .home-footer-layout > .home-footer-copyright > a { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 100%; min-height: 44px; font-size: 10px; line-height: 1.35; text-align: center; }
-  .home-footer-powered { width: 100%; max-width: 100%; justify-content: center !important; margin-left: 0 !important; gap: 4px !important; flex-wrap: wrap !important; }
+  .home-footer-powered { width: 100%; max-width: 100%; justify-content: center !important; margin-left: 0 !important; gap: 0 !important; flex-wrap: nowrap !important; }
   .home-footer-powered-label { font-size: 7px; white-space: nowrap; }
-  .home-footer-powered a { width: 44px; height: 44px; min-width: 44px; flex: 0 0 44px; }
+  .home-footer-powered a { width: 32px; height: 32px; min-width: 32px; flex: 0 0 32px; }
   .home-footer-powered img { width: 18px; height: 18px; flex: 0 0 18px; }
   .sponsor-page { width: 100%; min-height: 0; padding: 0 8px; }
   #view-sponsor { min-height: 100svh !important; padding: 12px !important; }
@@ -4806,7 +4798,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
  <span class="home-utility-content"><span class="home-utility-title">Radar Info Terbaru</span><span class="home-utility-description">Pengumuman, Poster AKG, dan informasi terbaru.</span></span>
  <i class="fa-solid fa-arrow-right home-news-launcher-arrow" aria-hidden="true"></i>
  </button>
- <div class="home-footer-copyright"><a href="mailto:hallosky@spas1.my.id" aria-label="Email CraftedSkyy">©2026-CraftedSkyy.With ❤️ for Sungai Pasir 1 Meral</a><span class="home-footer-powered"><span class="home-footer-powered-label">Powered :</span><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visual Studio Code"><img src="/assets/powered/visualstudiocode.svg" alt="Visual Studio Code"></a><a href="https://supabase.com/" target="_blank" rel="noopener noreferrer" aria-label="Supabase"><img src="/assets/powered/supabase.svg" alt="Supabase"></a><a href="https://www.gatsbyjs.com/" target="_blank" rel="noopener noreferrer" aria-label="Gatsby"><img src="/assets/powered/gatsby.svg" alt="Gatsby"></a><a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="/assets/powered/github.svg" alt="GitHub"></a><a href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer" aria-label="GitHub Copilot"><img src="/assets/powered/copilot.svg" alt="GitHub Copilot"></a><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt="Cloudflare Pages"></a></span></div>
+ <div class="home-footer-copyright"><a href="mailto:hallosky@spas1.my.id" aria-label="Email CraftedSkyy">© 2026 SPAS1 · iamsky · Build with ❤️</a><span class="home-footer-powered"><span class="home-footer-powered-label">Powered :</span><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visual Studio Code"><img src="/assets/powered/visualstudiocode.svg" alt="Visual Studio Code"></a><a href="https://supabase.com/" target="_blank" rel="noopener noreferrer" aria-label="Supabase"><img src="/assets/powered/supabase.svg" alt="Supabase"></a><a href="https://www.gatsbyjs.com/" target="_blank" rel="noopener noreferrer" aria-label="Gatsby"><img src="/assets/powered/gatsby.svg" alt="Gatsby"></a><a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="/assets/powered/github.svg" alt="GitHub"></a><a href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer" aria-label="GitHub Copilot"><img src="/assets/powered/copilot.svg" alt="GitHub Copilot"></a><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt="Cloudflare Pages"></a></span></div>
  </div>
  </div>
   </div>
@@ -5191,36 +5183,6 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <video id="webcamVideo" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-90"></video>
 <canvas id="faceCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10" style="filter: drop-shadow(0 0 10px rgba(100,180,255,0.5));"></canvas>
 <div class="fr-grid-overlay"></div>
-<div class="fr-face-id" aria-label="Animasi pemindaian wajah">
-  <svg viewBox="0 0 200 200" role="img" aria-hidden="true">
-    <g class="fr-face-id-ring">
-      <circle cx="100" cy="100" r="92" fill="none" stroke="#55AEEF" stroke-width="3.5" stroke-dasharray="2 5" stroke-linecap="round" />
-      <circle cx="100" cy="100" r="82" fill="none" stroke="#55AEEF" stroke-width="1.5" stroke-dasharray="1 8" opacity=".8" />
-    </g>
-    <g class="fr-face-id-lines" fill="none" stroke="#55AEEF" stroke-width="2.2" stroke-linecap="round">
-      <path d="M44 64 L44 48 L60 48" />
-      <path d="M156 64 L156 48 L140 48" />
-      <path d="M44 136 L44 152 L60 152" />
-      <path d="M156 136 L156 152 L140 152" />
-      <path d="M64 122 C77 125 84 132 92 142" />
-      <path d="M136 122 C123 125 116 132 108 142" />
-      <path d="M65 98 L82 98" />
-      <path d="M118 98 L135 98" />
-    </g>
-    <g class="fr-face-id-nodes" fill="#55AEEF">
-      <circle cx="44" cy="64" r="4.5" /><circle cx="44" cy="48" r="3.5" /><circle cx="60" cy="48" r="3.5" />
-      <circle cx="156" cy="64" r="4.5" /><circle cx="156" cy="48" r="3.5" /><circle cx="140" cy="48" r="3.5" />
-      <circle cx="44" cy="136" r="4.5" /><circle cx="44" cy="152" r="3.5" /><circle cx="60" cy="152" r="3.5" />
-      <circle cx="156" cy="136" r="4.5" /><circle cx="156" cy="152" r="3.5" /><circle cx="140" cy="152" r="3.5" />
-      <circle cx="64" cy="122" r="3.5" /><circle cx="136" cy="122" r="3.5" />
-    </g>
-    <g class="fr-face-id-eyes" fill="none" stroke="#55AEEF" stroke-width="2.5" stroke-linecap="round">
-      <path d="M78 92 Q86 88 94 92" /><path d="M106 92 Q114 88 122 92" />
-      <circle cx="86" cy="92" r="1.8" fill="#55AEEF" /><circle cx="114" cy="92" r="1.8" fill="#55AEEF" />
-    </g>
-  </svg>
-  <div class="fr-face-id-scan"></div>
-</div>
 <div class="fr-status-pill" id="cameraStatusText"><span class="fr-status-dot"></span><span>Animasi pemindaian; bukan verifikasi identitas.</span></div>
 <div class="fr-label-container" id="frLabelContainer"><div class="fr-label-title">FACE RECOGNITION</div><div class="fr-progress-bar"><div class="fr-progress-fill"></div></div></div>
 <div class="fr-error-panel" id="frErrorPanel"><h4><i class="fa-solid fa-triangle-exclamation"></i> Kamera Tidak Tersedia</h4><p id="frErrorMessage">Izin kamera ditolak atau perangkat kamera tidak ditemukan.</p><div><button class="fr-error-btn retry" onclick="retryCameraAccess()"><i class="fa-solid fa-rotate-right"></i> Coba Lagi</button><button class="fr-error-btn settings" onclick="openCameraSettings()"><i class="fa-solid fa-gear"></i> Pengaturan</button></div><p style="font-size:10px;color:#94a3b8;margin-top:8px;">Atau gunakan tombol "Pilih File" di bawah untuk upload foto dari galeri.</p></div>
@@ -14352,7 +14314,7 @@ link.click();
 document.body.removeChild(link);
 showToast('✅ Export CSV ' + filename + ' berhasil!');
 }
-let activeAbsenType = 'Masuk'; let activeUserData = null; let cameraStream = null; let faceTrackInterval = null; let capturedFaceFileBase64 = '';
+let activeAbsenType = 'Masuk'; let activeUserData = null; let cameraStream = null; let faceTrackInterval = null; let attendanceLocationWatchId = null; let capturedFaceFileBase64 = '';
 setInterval(() => { const now = new Date(); document.getElementById('digitalClock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }, 1000);
 async function loadVolunteerSppgDirectory() {
 const select = document.getElementById('registrationSppgId');
@@ -14730,7 +14692,9 @@ window.location.assign('/daftar-sppg/');
 }
 function prosesLoginKaryawan() { const inputNik = document.getElementById('inputNikLogin').value.trim(); const pin = document.getElementById('inputEmployeePin').value; const btn = document.getElementById('btnLoginKaryawan'); if(!inputNik || !pin) { alert('Masukkan ID relawan dan PIN Anda!'); return; } btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengecek Database...</span>'; btn.disabled = true; callSupabaseAction('verifyEmployeeLogin', { nik: inputNik, pin: pin }, function(res) { btn.innerHTML = '<span>Verifikasi & Masuk</span> <i class="fa-solid fa-arrow-right"></i>'; btn.disabled = false; if (res.status === 'success' && res.sessionToken) { window.SPAS1_AUTH_TOKEN = res.sessionToken; window.SPAS1_AUTH_ROLE = 'employee'; activeUserData = res; setModuleLoginBackground(false); document.getElementById('userIdDisplay').innerText = 'ID: #' + res.idKaryawan + ' | ' + res.divisi; document.getElementById('userNameDisplay').innerText = res.nama; document.getElementById('userInitial').innerText = res.nama.charAt(0).toUpperCase(); document.getElementById('screen-login-nik').classList.add('hidden'); document.getElementById('screen-menu-absen').classList.remove('hidden'); loadAuthenticatedSppgIdentityStatus(); showToast('Selamat Datang, ' + res.nama); } else { alert(res.message || 'Login gagal.'); } }, function(err) { btn.innerHTML = '<span>Verifikasi & Masuk</span>'; btn.disabled = false; alert('Gagal memverifikasi: ' + err.message); }); }
 function logoutKaryawan() { resetAttendanceScan(); const token = window.SPAS1_AUTH_TOKEN; if (token) callSupabaseAction('logout', { authToken: token }); window.SPAS1_AUTH_TOKEN = ''; window.SPAS1_AUTH_ROLE = ''; activeUserData = null; clearSppgIdentityStatus(); document.getElementById('inputNikLogin').value = ''; document.getElementById('inputEmployeePin').value = ''; document.getElementById('screen-menu-absen').classList.add('hidden'); document.getElementById('screen-login-nik').classList.remove('hidden'); setModuleLoginBackground(true); document.getElementById('loginPortal').style.display = 'flex'; document.getElementById('dashboardActionButtons').style.display = 'none'; }
-function triggerAbsenAction(jenis) { activeAbsenType = jenis; document.getElementById('screen-menu-absen').classList.add('hidden'); document.getElementById('screen-scan-wajah').classList.remove('hidden'); document.getElementById('titleScanAksi').innerText = 'Pemindaian visual (tanpa pencocokan wajah) - ' + jenis; document.getElementById('lokasiGPSDisplay').innerText = 'Lokasi tidak tersedia'; if (navigator.geolocation) { navigator.geolocation.getCurrentPosition(position => { const lat = position.coords.latitude; const lon = position.coords.longitude; document.getElementById('lokasiGPSDisplay').innerText = lat.toFixed(4) + ', ' + lon.toFixed(4) + ' (dilaporkan browser; tidak diverifikasi)'; }, () => { document.getElementById('lokasiGPSDisplay').innerText = 'Lokasi tidak tersedia'; }); } }
+function stopAttendanceLocationWatch() { if (attendanceLocationWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(attendanceLocationWatchId); attendanceLocationWatchId = null; }
+function updateAttendanceLocation(position) { const lat = position.coords.latitude; const lon = position.coords.longitude; const accuracy = Number.isFinite(position.coords.accuracy) ? position.coords.accuracy : null; const accuracyText = accuracy !== null ? ' akurasi ±' + Math.round(accuracy) + 'm' : ''; document.getElementById('lokasiGPSDisplay').innerText = lat.toFixed(6) + ', ' + lon.toFixed(6) + accuracyText + ' (GPS browser)'; }
+function triggerAbsenAction(jenis) { activeAbsenType = jenis; document.getElementById('screen-menu-absen').classList.add('hidden'); document.getElementById('screen-scan-wajah').classList.remove('hidden'); document.getElementById('titleScanAksi').innerText = 'Pemindaian visual (tanpa pencocokan wajah) - ' + jenis; stopAttendanceLocationWatch(); const locationDisplay = document.getElementById('lokasiGPSDisplay'); locationDisplay.innerText = 'Mencari lokasi perangkat...'; if (navigator.geolocation) { attendanceLocationWatchId = navigator.geolocation.watchPosition(updateAttendanceLocation, () => { locationDisplay.innerText = 'Lokasi tidak tersedia. Aktifkan izin GPS dan lokasi perangkat.'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }); } else { locationDisplay.innerText = 'Perangkat tidak mendukung geolocation.'; } }
 async function bukaKameraDepanOtomatis() {
 const video = document.getElementById('webcamVideo');
 const canvas = document.getElementById('faceCanvas');
@@ -14826,7 +14790,7 @@ return;
 }
 return handleValidatedFileCapture(event, source);
 };
-function resetAttendanceScan() { stopCamera(); document.getElementById('screen-scan-wajah').classList.add('hidden'); const preview = document.getElementById('frFilePreview'); if (preview) preview.style.display = 'none'; const previewImg = document.getElementById('frFilePreviewImg'); if (previewImg) previewImg.removeAttribute('src'); capturedFaceFileBase64 = ''; ['frFileInputGallery', 'frFileInputCamera'].forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; }); const canvas = document.getElementById('faceCanvas'); if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
+function resetAttendanceScan() { if (typeof stopAttendanceLocationWatch === 'function') stopAttendanceLocationWatch(); stopCamera(); document.getElementById('screen-scan-wajah').classList.add('hidden'); const preview = document.getElementById('frFilePreview'); if (preview) preview.style.display = 'none'; const previewImg = document.getElementById('frFilePreviewImg'); if (previewImg) previewImg.removeAttribute('src'); capturedFaceFileBase64 = ''; ['frFileInputGallery', 'frFileInputCamera'].forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; }); const canvas = document.getElementById('faceCanvas'); if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
 function kembaliKeMenuAbsen() { resetAttendanceScan(); document.getElementById('screen-menu-absen').classList.remove('hidden'); }
 function simpanAbsensiFinal() { const btn = document.getElementById('btnSimpanAbsen'); if (!activeUserData || !window.SPAS1_AUTH_TOKEN || window.SPAS1_AUTH_ROLE !== 'employee') { alert('Sesi relawan tidak valid. Silakan login kembali.'); logoutKaryawan(); return; } btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan ke Database...</span>'; btn.disabled = true; const payload = { employeeId: activeUserData.idKaryawan, employeeName: activeUserData.nama, divisi: activeUserData.divisi, tipe: activeAbsenType, lokasi: document.getElementById('lokasiGPSDisplay').innerText }; callSupabaseAction('recordUserAttendance', payload, function(res) { btn.innerHTML = '<i class="fa-solid fa-user-check"></i> <span>Verifikasi Kehadiran</span>'; btn.disabled = false; if (!res || res.status !== 'success') { alert('❌ ' + (res && res.message ? res.message : 'Absensi gagal disimpan.')); return; } showToast(res.message + ' (PIN valid; identitas wajah/lokasi tidak diverifikasi)'); stopCamera(); const preview = document.getElementById('frFilePreview'); if (preview) preview.style.display = 'none'; capturedFaceFileBase64 = ''; kembaliKeMenuAbsen(); }, function(err) { btn.innerHTML = '<i class="fa-solid fa-user-check"></i> <span>Verifikasi Kehadiran</span>'; btn.disabled = false; alert('❌ Gagal: ' + err.message); }); }
 function stopCamera() { if (faceTrackInterval) { clearInterval(faceTrackInterval); faceTrackInterval = null; } if(cameraStream) { cameraStream.getTracks().forEach(track => track.stop()); cameraStream = null; } const video = document.getElementById('webcamVideo'); if (video) { video.onplay = null; video.srcObject = null; } }
@@ -14834,21 +14798,6 @@ function runAIFaceTrackingLoop(video, canvas, statusText) {
 const ctx = canvas.getContext('2d');
 let scanTicks = 0;
 let autoCaptured = false;
-const centerX = canvas.width / 2;
-const centerY = canvas.height / 2;
-const particles = [];
-for (let i = 0; i < 25; i++) {
-particles.push({
-x: Math.random() * canvas.width,
-y: Math.random() * canvas.height,
-vx: (Math.random() - 0.5) * 0.4,
-vy: (Math.random() - 0.5) * 0.4,
-size: Math.random() * 2 + 0.5,
-alpha: Math.random() * 0.4 + 0.2
-});
-}
-let pulseRadius = 0;
-let pulseAlpha = 1;
 faceTrackInterval = setInterval(() => {
 if (!video || video.paused || video.ended) return;
 ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -14878,57 +14827,6 @@ statusText.innerHTML = '<span class="fr-status-dot" style="background:#28a745"><
 showToast('Foto tertangkap secara lokal; tidak dipakai untuk verifikasi identitas.');
 } catch(e) { console.error('Auto capture error:', e); }
 }
-pulseRadius += 1.5;
-pulseAlpha = 1 - (pulseRadius / 180);
-if (pulseRadius > 180) { pulseRadius = 0; pulseAlpha = 1; }
-ctx.strokeStyle = `rgba(100, 180, 255, ${pulseAlpha * 0.4})`;
-ctx.lineWidth = 2;
-ctx.beginPath();
-ctx.arc(centerX, centerY, pulseRadius, 0, Math.PI * 2);
-ctx.stroke();
-particles.forEach(p => {
-p.x += p.vx;
-p.y += p.vy;
-if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-ctx.fillStyle = `rgba(100, 180, 255, ${p.alpha})`;
-ctx.beginPath();
-ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-ctx.fill();
-});
-const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 120);
-gradient.addColorStop(0, 'rgba(100, 180, 255, 0.12)');
-gradient.addColorStop(0.5, 'rgba(100, 180, 255, 0.04)');
-gradient.addColorStop(1, 'rgba(100, 180, 255, 0)');
-ctx.fillStyle = gradient;
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-const bracketSize = 30;
-const bracketOffset = 20;
-ctx.strokeStyle = 'rgba(100, 180, 255, 0.9)';
-ctx.lineWidth = 3;
-ctx.shadowColor = '#64b4ff';
-ctx.shadowBlur = 12;
-ctx.beginPath();
-ctx.moveTo(bracketOffset, bracketOffset + bracketSize);
-ctx.lineTo(bracketOffset, bracketOffset);
-ctx.lineTo(bracketOffset + bracketSize, bracketOffset);
-ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(canvas.width - bracketOffset - bracketSize, bracketOffset);
-ctx.lineTo(canvas.width - bracketOffset, bracketOffset);
-ctx.lineTo(canvas.width - bracketOffset, bracketOffset + bracketSize);
-ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(bracketOffset, canvas.height - bracketOffset - bracketSize);
-ctx.lineTo(bracketOffset, canvas.height - bracketOffset);
-ctx.lineTo(bracketOffset + bracketSize, canvas.height - bracketOffset);
-ctx.stroke();
-ctx.beginPath();
-ctx.moveTo(canvas.width - bracketOffset - bracketSize, canvas.height - bracketOffset);
-ctx.lineTo(canvas.width - bracketOffset, canvas.height - bracketOffset);
-ctx.lineTo(canvas.width - bracketOffset, canvas.height - bracketOffset - bracketSize);
-ctx.stroke();
-ctx.shadowBlur = 0;
 }, 80);
 }
 (function() {

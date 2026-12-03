@@ -99,6 +99,15 @@ function createCameraContext(isSecureContext, getUserMedia, failVideoLoad = fals
   };
 }
 
+test('attendance uses live high accuracy GPS and has no inner canvas animation', function() {
+  assert.match(html, /enableHighAccuracy:\s*true/);
+  assert.match(html, /maximumAge:\s*0/);
+  assert.match(html, /navigator\.geolocation\.watchPosition/);
+  assert.doesNotMatch(html, /pulseRadius|particles|bracketSize|fr-face-id-ring|fr-face-id-nodes/);
+  assert.doesNotMatch(html, /-6\.1810, 106\.8260/);
+  assert.match(deployedHtml, /Pulang Lembur/);
+});
+
 test('attendance menu includes overtime actions without the static face outline', function() {
   for (const page of [html, deployedHtml]) {
     assert.match(page, /triggerAbsenAction\('Masuk Lembur'\)/);

@@ -207,8 +207,10 @@
     .quick-link-copy small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.45; }
     .quick-link-arrow { width: 15px; height: 15px; flex: 0 0 auto; color: var(--mint); }
     footer { padding: 27px 0 34px; border-top: 1px solid var(--line); }
-    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--footer-muted); font-size: 12px; font-weight: 600; }
-    .footer-utilities { display: flex; align-items: center; gap: 15px; }
+    .footer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; color: var(--footer-muted); font-size: 12px; font-weight: 600; }
+    .footer-row > .brand { justify-self: start; }
+    .footer-utilities { display: flex; align-items: center; justify-content: center; gap: 15px; justify-self: center; }
+    .footer-contact { justify-self: end; text-align: right; }
     .footer-powered { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
     .footer-powered-label { font-weight: 750; }
     .footer-powered a { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; transition: transform .18s ease, opacity .18s ease; }
@@ -253,8 +255,10 @@
       .feature-icon { margin-bottom: 17px; }
       .workflow { gap: 24px; padding: 23px 19px; border-radius: 17px; }
       .closing { padding: 38px 19px; }
-      .footer-row { align-items: flex-start; flex-direction: column; font-size: 11px; }
-      .footer-utilities { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .footer-row { grid-template-columns: 1fr; justify-items: center; align-items: center; gap: 14px; font-size: 11px; text-align: center; }
+      .footer-row > .brand { justify-self: center; }
+      .footer-utilities { align-items: center; flex-direction: row; gap: 9px; justify-self: center; }
+      .footer-contact { justify-self: center; text-align: center; }
     }
     @media (max-width: 400px) {
       .nav { gap: 6px; }
@@ -273,7 +277,7 @@
     <div class="shell nav">
       <a class="brand" href="/" aria-label="SPAS1, halaman utama">
         <img src="/assets/spas1-mark.png" alt="">
-        <span>SPAS1<small>OPERASIONAL SPPG</small></span>
+        <span>SPAS1<small>Hybrid</small></span>
       </a>
       <nav class="nav-links" aria-label="Navigasi utama">
         <a href="#fitur">Fitur</a>
@@ -405,7 +409,7 @@
     <div class="shell footer-row">
       <a class="brand" href="/" aria-label="SPAS1">
         <img src="/assets/spas1-mark.png" alt="">
-        <span>SPAS1<small>OPERASIONAL SPPG</small></span>
+        <span>SPAS1<small>Hybrid</small></span>
       </a>
       <div class="footer-utilities">
         <nav class="footer-powered" aria-label="Powered by">
@@ -418,7 +422,7 @@
           <a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt=""></a>
         </nav>
       </div>
-      <span>© 2026 SPAS1 · iamsky · Build with ❤️</span>
+      <span class="footer-contact">© 2026 SPAS1 · iamsky · Build with ❤️</span>
     </div>
   </footer>
   <script>
