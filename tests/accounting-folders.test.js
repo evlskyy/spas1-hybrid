@@ -162,6 +162,19 @@ test('kitchen usage archive opens date folders in the same full-detail mode as p
   assert.match(html, /await openKitchenUsageArchive\(slSelectedStockDate\)/);
 });
 
+test('kitchen usage archive overlay is mounted beside Stok Logistik, not inside Accountant tabs', function() {
+  const stockModule = html.indexOf('<div id="modul-stok"');
+  const stockModuleEnd = html.indexOf('<div id="modul-joblist"', stockModule);
+  const archive = html.indexOf('<section id="slKitchenUsageArchiveModal"');
+  const accountantTabs = html.indexOf('<section id="tab-audit"');
+
+  assert.notEqual(stockModule, -1);
+  assert.notEqual(stockModuleEnd, -1);
+  assert.notEqual(archive, -1);
+  assert.ok(archive > stockModule && archive < stockModuleEnd);
+  assert.ok(archive < accountantTabs);
+});
+
 test('purchase archive folder cards use high-contrast colors in the default light theme', function() {
   assert.match(html, /body\.app-light-mode \.sl-purchase-archive-folder \{ border-color:#94A3B8;background:#F1F5F9;color:#0F172A; \}/);
   assert.match(html, /body\.app-light-mode \.sl-purchase-archive-folder\[aria-current="true"\] \{ border-color:#047857;background:#D1FAE5;color:#064E3B; \}/);

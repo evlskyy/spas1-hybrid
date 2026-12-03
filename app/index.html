@@ -5367,6 +5367,15 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </section>
 </div>
 </div>
+<section id="slKitchenUsageArchiveModal" class="sl-purchase-archive-overlay" aria-hidden="true" aria-labelledby="slKitchenUsageArchiveTitle">
+<div class="sl-purchase-archive-card" role="dialog" aria-modal="true">
+<div class="sl-purchase-archive-header"><div><h2 id="slKitchenUsageArchiveTitle" class="text-lg font-black">Data Pemakaian Koki</h2><p class="mt-1 text-xs text-gray-400">Folder otomatis berdasarkan tanggal pemakaian. Pilih folder untuk melihat rincian dan menghapus catatan salah input.</p></div><button type="button" class="sl-movement-close" onclick="closeKitchenUsageArchive()">Tutup</button></div>
+<div class="sl-purchase-archive-body">
+<div id="slKitchenUsageArchiveFolders" class="sl-purchase-archive-list" aria-label="Folder pemakaian berdasarkan tanggal"><p class="text-xs text-gray-500">Memuat pemakaian...</p></div>
+<div id="slKitchenUsageArchiveDetail" class="sl-purchase-archive-detail" aria-live="polite"><p class="text-sm text-gray-500">Pilih folder tanggal untuk melihat rincian pemakaian.</p></div>
+</div>
+</div>
+</section>
 <div class="sl-edit-modal" id="slEditModal">
 <div class="sl-edit-card">
 <h3><i class="fa-solid fa-pen-to-square"></i> Edit Item Stok Logistik</h3>
@@ -5847,15 +5856,6 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="sl-purchase-archive-body">
 <div id="slPurchaseTransactionFolders" class="sl-purchase-archive-list" aria-label="Folder transaksi berdasarkan tanggal"><p class="text-xs text-gray-500">Memuat transaksi...</p></div>
 <div id="slPurchaseTransactionDetail" class="sl-purchase-archive-detail" aria-live="polite"><p class="text-sm text-gray-500">Pilih transaksi pembelian di sebelah kiri.</p></div>
-</div>
-</div>
-</section>
-<section id="slKitchenUsageArchiveModal" class="sl-purchase-archive-overlay" aria-hidden="true" aria-labelledby="slKitchenUsageArchiveTitle">
-<div class="sl-purchase-archive-card" role="dialog" aria-modal="true">
-<div class="sl-purchase-archive-header"><div><h2 id="slKitchenUsageArchiveTitle" class="text-lg font-black">Data Pemakaian Koki</h2><p class="mt-1 text-xs text-gray-400">Folder otomatis berdasarkan tanggal pemakaian. Pilih folder untuk melihat rincian dan menghapus catatan salah input.</p></div><button type="button" class="sl-movement-close" onclick="closeKitchenUsageArchive()">Tutup</button></div>
-<div class="sl-purchase-archive-body">
-<div id="slKitchenUsageArchiveFolders" class="sl-purchase-archive-list" aria-label="Folder pemakaian berdasarkan tanggal"><p class="text-xs text-gray-500">Memuat pemakaian...</p></div>
-<div id="slKitchenUsageArchiveDetail" class="sl-purchase-archive-detail" aria-live="polite"><p class="text-sm text-gray-500">Pilih folder tanggal untuk melihat rincian pemakaian.</p></div>
 </div>
 </div>
 </section>
