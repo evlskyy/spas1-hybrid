@@ -117,7 +117,35 @@ test('attendance menu includes overtime actions without the static face outline'
   assert.doesNotMatch(html, /#CDEAFF/);
 });
 
-test('attendance camera falls back to default video constraints and starts without mirroring', async function() {
+test('attendance panel visibility hides and restores panels explicitly', function() {
+  for (const page of [html, deployedHtml]) {
+    const panelClasses = new Set(['hidden']);
+    const panel = {
+      classList: {
+        add: function(name) { panelClasses.add(name); },
+        remove: function(name) { panelClasses.delete(name); }
+      },
+      style: { display: '' }
+    };
+    const helperStart = page.indexOf('function setAttendancePanelVisibility(');
+    const helperEnd = page.indexOf('\nfunction triggerAbsenAction', helperStart);
+    assert.notEqual(helperStart, -1, 'Attendance visibility helper is missing');
+    assert.notEqual(helperEnd, -1, 'Attendance visibility helper boundary is missing');
+    const context = {
+      document: { getElementById: function() { return panel; } }
+    };
+    vm.runInNewContext(page.slice(helperStart, helperEnd), context);
+
+    context.setAttendancePanelVisibility('screen-scan-wajah', true);
+    assert.equal(panelClasses.has('hidden'), false);
+    assert.equal(panel.style.display, '');
+    context.setAttendancePanelVisibility('screen-scan-wajah', false);
+    assert.equal(panelClasses.has('hidden'), true);
+    assert.equal(panel.style.display, 'none');
+  }
+});
+
+test('attendance front camera is mirrored in preview and captured photo', async function() {
   const calls = [];
   const camera = createCameraContext(true, async function(constraints) {
     calls.push(constraints);
@@ -141,8 +169,9 @@ test('attendance camera falls back to default video constraints and starts witho
   assert.equal(camera.guidedScanIsVisible(), true, 'The guided camera steps should appear when the camera opens');
   assert.equal(camera.trackingStarted(), true);
   assert.deepEqual(camera.errors, []);
-  assert.doesNotMatch(html, /<video[^>]*id="webcamVideo"[^>]*transform:/);
-  assert.doesNotMatch(html, /captureCtx\.(?:translate|scale)\(/);
+  assert.match(html, /class="fr-camera-mirrored[^\"]*"/);
+  assert.match(html, /\.fr-camera-mirrored \{ transform: scaleX\(-1\); \}/);
+  assert.match(html, /captureCtx\.translate\(captureCanvas\.width, 0\);\s*captureCtx\.scale\(-1, 1\);\s*captureCtx\.drawImage\(video, 0, 0\)/);
   assert.match(html, /captureCtx\.drawImage\(video, 0, 0\)/);
 });
 
@@ -176,7 +205,7 @@ test('guided camera steps run before automatic local photo capture', function() 
     createRadialGradient: function() { return { addColorStop: function() {} }; }
   };
   const captureCanvas = {
-    getContext: function() { return { drawImage: function() {} }; },
+    getContext: function() { return { translate: function() {}, scale: function() {}, drawImage: function() {} }; },
     toDataURL: function() { return 'data:image/jpeg;base64,captured'; }
   };
   let intervalCallback;
@@ -228,7 +257,7 @@ test('attendance scan cleanup stops animation and clears photo state on logout',
   for (const page of [html, deployedHtml]) {
     const classes = new Set();
     const elements = {
-      'screen-scan-wajah': { classList: { add: function(name) { classes.add(name); } } },
+      'screen-scan-wajah': { classList: { add: function(name) { classes.add(name); } }, style: { display: '' } },
       frFilePreview: { style: { display: 'block' } },
       frFilePreviewImg: { removeAttribute: function(name) { this.removedAttribute = name; } },
       frFileInputGallery: { value: 'gallery.jpg' },
@@ -237,6 +266,16 @@ test('attendance scan cleanup stops animation and clears photo state on logout',
     };
     const context = {
       document: { getElementById: function(id) { return elements[id]; } },
+      setAttendancePanelVisibility: function(id, visible) {
+        const panel = elements[id];
+        if (visible) {
+          panel.classList.remove('hidden');
+          panel.style.display = '';
+        } else {
+          panel.classList.add('hidden');
+          panel.style.display = 'none';
+        }
+      },
       capturedFaceFileBase64: 'data:image/jpeg;base64,captured',
       stopCamera: function() { context.cameraStopped = true; }
     };
@@ -250,12 +289,14 @@ test('attendance scan cleanup stops animation and clears photo state on logout',
 
     assert.equal(context.cameraStopped, true);
     assert.equal(classes.has('hidden'), true);
+    assert.equal(elements['screen-scan-wajah'].style.display, 'none');
     assert.equal(elements.frFilePreview.style.display, 'none');
     assert.equal(elements.frFilePreviewImg.removedAttribute, 'src');
     assert.equal(elements.frFileInputGallery.value, '');
     assert.equal(elements.frFileInputCamera.value, '');
     assert.equal(context.capturedFaceFileBase64, '');
     assert.match(page, /function logoutKaryawan\(\) \{ resetAttendanceScan\(\);/);
+    assert.match(page, /function kembaliKeMenuAbsen\(\) \{ resetAttendanceScan\(\); setAttendancePanelVisibility\('screen-menu-absen', true\); \}/);
   }
 });
 
