@@ -138,6 +138,33 @@ test('recovery chat opens above the admin login dialog so outside clicks do not 
   assert.match(html, /id="recoveryChatOverlay"[^>]*onclick="if\(event\.target===this\) closeRecoveryChat\(\)"/);
 });
 
+test('MFA challenge is a centered fixed overlay above the admin login in both app copies', function() {
+  for (const [file, source] of [['app/index.html', html], ['dist/app/index.html', deployedHtml]]) {
+    const loginModalZIndex = Number(source.match(/#modal-admin-login\s*\{\s*z-index:\s*(\d+)/)?.[1]);
+    const overlayCss = source.match(/#mfaChallengeModal\s*\{([^}]+)\}/)?.[1];
+    const cardCss = source.match(/#mfaChallengeModal\s+\.modal-card\s*\{([^}]+)\}/)?.[1];
+    const mfaZIndex = Number(overlayCss?.match(/z-index:\s*(\d+)/)?.[1]);
+
+    assert.ok(overlayCss, file + ' should define the MFA overlay outside the app root');
+    assert.match(overlayCss, /position:\s*fixed/);
+    assert.match(overlayCss, /align-items:\s*center/);
+    assert.match(overlayCss, /justify-content:\s*center/);
+    assert.ok(cardCss, file + ' should style the MFA card outside the app root');
+    assert.match(cardCss, /box-sizing:\s*border-box/);
+    assert.ok(mfaZIndex > loginModalZIndex, file + ' should place MFA above admin login');
+  }
+});
+
+test('MFA challenge shows the SPAS1 mark, copyright, and updated 2FA title in both app copies', function() {
+  for (const [file, source] of [['app/index.html', html], ['dist/app/index.html', deployedHtml]]) {
+    const challenge = source.match(/<div id="mfaChallengeModal"[\s\S]*?<\/div>\s*<div id="recoveryChatOverlay"/)?.[0];
+
+    assert.ok(challenge, file + ' should contain the complete MFA challenge dialog');
+    assert.match(challenge, /<h2 id="mfaChallengeTitle"[^>]*>Verifikasi dua langkah <strong>2FA<\/strong><\/h2>/);
+    assert.match(challenge, /<footer class="mfa-challenge-footer"><img src="\/assets\/spas1-mark\.png" alt="Ikon S SPAS1"><span>© 2026 SPAS1 · iamsky · made with ❤️<\/span><\/footer>/);
+  }
+});
+
 test('admin login dialog closes only through its explicit cancel button, not backdrop clicks', function() {
   const modal = html.match(/<div id="modal-admin-login"[^>]*>/);
   const cancel = html.match(/<button type="button" onclick="tutupAdminLogin\(\)"[^>]*>Batal<\/button>/);
