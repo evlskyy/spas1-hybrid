@@ -74,11 +74,17 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/id="nav-tab-super-spas1-chat"/);
   appContains(/<span>Super Chat<\/span>/);
   appContains(/id="tab-internal-chat"/);
+  const superAksesSubnavStart = app.indexOf('<div id="superAksesSubnav"');
+  const superAksesSubnavEnd = app.indexOf('</div>', superAksesSubnavStart);
+  const superAksesSubnav = app.slice(superAksesSubnavStart, superAksesSubnavEnd);
+  assert.doesNotMatch(superAksesSubnav, /id="nav-tab-(?:internal-chat|support-report)"/);
+  appContains(/body\.super-spas1-session #view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ display: none !important; \}/);
   appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
   appContains(/id="adminInternalChatClosedPanel"/);
   appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
   appContains(/function closeAdminInternalChatPanel\(\)/);
   appContains(/function openAdminInternalChatPanel\(\)/);
+  appContains(/#superSpas1Group > \.sidebar-link \{ font-size: 11px; \}/);
   appContains(/if \(tabId === 'tab-internal-chat' && !hasAdminInternalChatAccess\(\)\)/);
   appContains(/'tab-organization-requests', 'tab-internal-chat'/);
   appContains(/content\.textContent = message\.content \|\| ''/);
@@ -101,4 +107,9 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/window\.setInterval\(pollAdminInternalChat, 15000\)/);
   appContains(/callSupabaseFunction\('admin-internal-chat', \{ action: 'unreadCount' \}\)/);
   appContains(/!tab\.classList\.contains\('hidden'\) && !adminInternalChatPanelClosed/);
+  const selectThread = app.slice(
+    app.indexOf('function selectAdminInternalChatThread'),
+    app.indexOf('async function refreshAdminInternalChatUnreadCount')
+  );
+  assert.match(selectThread, /if \(adminInternalChatPanelClosed\) \{\s*openAdminInternalChatPanel\(\);\s*return;\s*\}/);
 });
