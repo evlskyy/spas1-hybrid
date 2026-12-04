@@ -1730,9 +1730,9 @@ body.app-light-mode #view-admin .site-settings-heading p { color: #4B5563 !impor
 .admin-settings-subnav { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid #E5E7EB; margin-left: 15px; }
 .admin-settings-subnav .sidebar-link { padding-top: 9px; padding-bottom: 9px; font-size: 11px; }
 #superSpas1Group > .sidebar-link { font-size: 11px; }
-#view-admin :is(#nav-tab-support-report, #nav-tab-internal-chat) { font-size: 11px !important; }
-.admin-sidebar-chat-links .sidebar-link,
-#superSpas1Group > .sidebar-link { justify-content: flex-start; text-align: left; }
+#view-admin :is(#nav-tab-support-report, #nav-tab-internal-chat, #nav-tab-super-spas1-chat) { font-size: 11px !important; }
+.admin-sidebar-chat-links > .sidebar-link,
+#superSpas1Group > .sidebar-link { width: 100%; justify-content: flex-start; text-align: left; }
 body.super-spas1-session #view-admin #adminThemeToggle,
 body.super-spas1-session #view-admin #adminHomeButton { display: none !important; }
 body.super-spas1-session #view-admin #adminPortalLogoFrame [data-brand-logo="true"] { display: none !important; }
@@ -1742,7 +1742,8 @@ body.super-spas1-session #view-admin #adminSettingsGroup,
 body.super-spas1-session #view-admin #superAksesGroup,
 body.super-spas1-session #view-admin #akuntanGroup,
 body.super-spas1-session #view-admin #superGiziGroup { display: none !important; }
-body.super-spas1-session #view-admin .admin-sidebar-chat-links { display: none !important; }
+body.super-spas1-session #view-admin :is(#nav-tab-support-report, #nav-tab-internal-chat),
+body:not(.super-spas1-session) #view-admin #nav-tab-super-spas1-chat { display: none !important; }
 .site-logo-preview-shell { display: grid; width: 76px; height: 76px; flex: 0 0 76px; place-items: center; overflow: hidden; border: 1px solid #D1D5DB; border-radius: 14px; background: #F8FAFC; }
 .site-logo-preview-shell img { width: 100%; height: 100%; object-fit: contain; }
 body:not(.app-light-mode) #view-admin { background-color: #0B132B !important; color: #E2E8F0 !important; }
@@ -1817,7 +1818,7 @@ body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offli
 #adminInternalChatMessages { flex: 1 1 0%; min-height: 0; max-height: none; overscroll-behavior: contain; }
 #adminInternalChatForm { flex: 0 0 auto; }
 #adminInternalChatStatus:empty { display: none; }
-.super-chat-composer-tools { position: relative; z-index: 4; display: flex; flex: 0 0 auto; align-items: center; }
+.super-chat-composer-tools { position: absolute; bottom: 8px; left: 8px; z-index: 4; display: flex; align-items: center; }
 .super-chat-composer-menu { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 30; width: min(340px, calc(100vw - 32px)); max-height: min(58dvh, 440px); overflow-y: auto; box-shadow: 0 18px 42px rgba(15, 23, 42, .28); }
 .super-chat-composer-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .super-chat-composer-actions > button { display: flex; width: 100%; min-width: 0; min-height: 44px; align-items: center; justify-content: flex-start; gap: 8px; white-space: normal; text-align: left; line-height: 1.35; }
@@ -6013,18 +6014,11 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="nav-tab-registrations" onclick="switchAdminTab('tab-registrations', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-user-clock w-5"></i> <span>Registrasi</span><span id="volunteerRegistrationBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Permohonan menunggu">0</span></button>
 </div>
 </div>
-<div id="adminSidebarChatLinks" class="sidebar-settings-group admin-sidebar-chat-links order-6 md:order-5">
-<div class="admin-settings-subnav" aria-label="Menu komunikasi">
-<button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-left text-gray-600 hover:bg-gray-50 flex items-center justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
-<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-left text-gray-600 hover:bg-gray-50 flex items-center justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
-</div>
-</div>
 <div id="superSpas1Group" class="sidebar-settings-group hidden order-4">
 <div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
 <button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
 <button id="nav-tab-super-spas1-organization-requests" onclick="switchAdminTab('tab-organization-requests', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
 <button id="nav-tab-super-spas1-site" onclick="switchAdminTab('tab-super-spas1-site', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-globe w-5"></i><span>Landing Page &amp; Info Publik</span></button>
-<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 <button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
 <div id="akuntanGroup" class="sidebar-settings-group order-6 md:order-5">
@@ -6049,6 +6043,11 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div id="superGiziSubnav" class="admin-settings-subnav hidden" aria-label="Menu SUPER GIZI">
 <button id="nav-tab-gizi" onclick="switchAdminTab('tab-gizi', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-calculator w-5"></i><span>Kalkulator AKG</span></button>
 </div>
+</div>
+<div id="adminSidebarChatLinks" class="sidebar-settings-group admin-sidebar-chat-links order-8 md:order-7">
+<button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-left text-gray-600 hover:bg-gray-50 flex items-center justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
+<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-left text-gray-600 hover:bg-gray-50 flex items-center justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
+<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-left text-gray-600 hover:bg-gray-50 flex items-center justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 </div>
 </div>
 </aside>
@@ -6763,10 +6762,9 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
 <label for="adminInternalChatInput" class="sr-only">Tulis pesan di Super Chat</label>
 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-<textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan ke SUPER SPAS1..." class="min-h-12 flex-1 resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
-<button id="adminInternalChatSendButton" type="submit" class="rounded-lg bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
-</div>
-<div class="super-chat-composer-tools mt-2">
+<div class="relative min-w-0 flex-1">
+<textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan ke SUPER SPAS1..." class="block min-h-12 w-full resize-y rounded-lg border border-gray-300 bg-white p-3 pl-12 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
+<div class="super-chat-composer-tools">
 <input id="adminInternalChatPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'image')">
 <input id="adminInternalChatFileInput" type="file" accept=".pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'file')">
 <button id="adminInternalChatComposerMenuToggle" type="button" onclick="toggleAdminInternalChatComposerMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="adminInternalChatComposerMenu" aria-label="Buka lampiran dan aksi chat" title="Lampiran dan aksi chat" class="super-chat-composer-menu-toggle super-chat-refresh-button inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></button>
@@ -6781,6 +6779,8 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="adminInternalChatStopLiveLocationButton" type="button" onclick="closeAdminInternalChatComposerMenu(); stopAdminInternalChatLiveLocation()" class="hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Hentikan lokasi live</button>
 </div>
 </div>
+</div>
+<button id="adminInternalChatSendButton" type="submit" class="rounded-lg bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
 </div>
 <div id="adminInternalChatPastePreview" class="hidden mt-2 items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-2">
 <img id="adminInternalChatPastePreviewImage" class="hidden h-16 w-16 rounded object-cover" alt="Pratinjau gambar yang ditempel">
