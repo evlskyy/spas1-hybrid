@@ -83,10 +83,12 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   const superAksesSubnavEnd = app.indexOf('</div>', superAksesSubnavStart);
   const superAksesSubnav = app.slice(superAksesSubnavStart, superAksesSubnavEnd);
   assert.doesNotMatch(superAksesSubnav, /id="nav-tab-(?:internal-chat|support-report)"/);
-  appContains(/body\.super-spas1-session #view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ display: none !important; \}/);
+  appContains(/body\.super-spas1-session #view-admin \.admin-sidebar-chat-links \{ display: none !important; \}/);
   appContains(/#view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ font-size: 11px !important; \}/);
-  appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatMenu\(\); closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
-  appContains(/id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true"/);
+  appContains(/\.admin-sidebar-chat-links \.sidebar-link,\s*#superSpas1Group > \.sidebar-link \{ justify-content: flex-start; text-align: left; \}/);
+  appContains(/<div id="adminSidebarChatLinks" class="sidebar-settings-group admin-sidebar-chat-links order-6 md:order-5">[\s\S]*?<div class="admin-settings-subnav" aria-label="Menu komunikasi">[\s\S]*?id="nav-tab-support-report"[\s\S]*?id="nav-tab-internal-chat"[\s\S]*?<\/div>\s*<\/div>/);
+  appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatPanel\(\)"[^>]*aria-label="Tutup Chat"/);
+  appContains(/id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="superChatThreadTitle">/);
   appContains(/\.super-chat-overlay \{ position: fixed; inset: 0; z-index: 2147483647; display: flex; box-sizing: border-box; margin: 0; width: 100vw; height: 100vh; height: 100dvh;[^}]*background: rgba\(2, 6, 23, 0\.94\); backdrop-filter: blur\(12px\); -webkit-backdrop-filter: blur\(12px\); \}/);
   appContains(/#tab-internal-chat \.super-chat-overlay \{ margin: 0; \}/);
   appContains(/\.super-chat-dialog \{ position: relative; display: flex; width: min\(1120px, 100%\); max-height: min\(92dvh, 900px\)/);
@@ -97,7 +99,10 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   const chatHeaderStart = app.indexOf('<div class="super-chat-panel-header');
   const chatHeaderEnd = app.indexOf('</div>\n<ol id="adminInternalChatMessages"', chatHeaderStart);
   assert.ok(chatHeaderStart >= 0 && chatHeaderEnd > chatHeaderStart, 'Chat menu must be inside the positioned header');
-  assert.match(app.slice(chatHeaderStart, chatHeaderEnd), /id="adminInternalChatMenu"/);
+  const chatHeader = app.slice(chatHeaderStart, chatHeaderEnd);
+  assert.match(chatHeader, /id="adminInternalChatMenu"/);
+  assert.ok(chatHeader.indexOf('id="adminInternalChatMenuToggle"') < chatHeader.indexOf('id="adminInternalChatCloseButton"'), 'Close button must be immediately after the menu toggle');
+  assert.match(chatHeader, /id="adminInternalChatCloseButton"[\s\S]*?<\/button>\s*<div id="adminInternalChatMenu"/);
   appContains(/id="adminInternalChatSettings" class="hidden mt-3 border-t/);
   const chatMenuStart = app.indexOf('<div id="adminInternalChatMenu"');
   const chatMenuEnd = app.indexOf('</div>\n<ol id="adminInternalChatMessages"', chatMenuStart);
@@ -106,7 +111,7 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   assert.match(chatMenu, /id="adminInternalChatExportButton"/);
   assert.match(chatMenu, /id="adminInternalChatDriveBackupButton"/);
   assert.match(chatMenu, /id="adminInternalChatSettingsButton"/);
-  assert.match(chatMenu, /id="adminInternalChatCloseButton"/);
+  assert.doesNotMatch(chatMenu, /id="adminInternalChatCloseButton"/);
   appContains(/function toggleAdminInternalChatMenu\(\)/);
   appContains(/function closeAdminInternalChatMenu\(\)/);
   appContains(/super-chat-actions-menu \{ position: absolute; top: calc\(100% \+ 6px\); right: 0;/);
@@ -239,8 +244,20 @@ test('Super Chat includes accessible media, live location, personal settings, ar
   assert.doesNotMatch(composer, /Emoji|adminInternalChatEmojiPicker/);
   assert.doesNotMatch(composer, /Maksimal 2\.000 karakter\. Tempel teks/);
   assert.match(composer, /class="super-chat-composer-tools mt-2/);
-  appContains(/\.super-chat-composer-tools \.super-chat-tool-button \{ min-height: 32px; padding: 5px 8px; font-size: 11px;/);
-  assert.match(composer, /id="adminInternalChatVoiceButton"[^>]*class="super-chat-tool-button/);
+  assert.match(composer, /id="adminInternalChatComposerMenuToggle"[^>]*aria-controls="adminInternalChatComposerMenu"/);
+  const composerMenuStart = composer.indexOf('<div id="adminInternalChatComposerMenu"');
+  const composerMenuEnd = composer.indexOf('</div>\n</div>', composerMenuStart);
+  assert.ok(composerMenuStart >= 0 && composerMenuEnd > composerMenuStart, 'Composer actions must be in one expandable menu');
+  const composerMenu = composer.slice(composerMenuStart, composerMenuEnd);
+  for (const action of ['Foto', 'File', 'Lokasi', 'Bagikan lokasi live', 'Tempel teks', 'Voice note']) {
+    assert.ok(composerMenu.includes(action), 'Composer menu must keep the ' + action + ' action');
+  }
+  assert.match(composerMenu, /id="adminInternalChatVoiceButton"/);
+  assert.match(composerMenu, /id="adminInternalChatStopLiveLocationButton"/);
+  assert.doesNotMatch(composer, /super-chat-tool-button/);
+  appContains(/\.super-chat-composer-menu \{ position: absolute; bottom: calc\(100% \+ 8px\); left: 0;/);
+  appContains(/function closeAdminInternalChatComposerMenu\(\)/);
+  appContains(/function toggleAdminInternalChatComposerMenu\(\)/);
   appContains(/pasteAdminInternalChatClipboardText\(\)/);
   appContains(/document\.addEventListener\('paste'/);
   appContains(/stageAdminInternalChatPastedImage/);
