@@ -67,10 +67,18 @@ test('chat Edge Function verifies active SPPG membership, SUPER SPAS1 MFA, and b
 
 test('both portals expose the private Super Chat inbox, scoped notifications, readable themes, and unread polling', function() {
   assert.ok(deployedApp === app, 'Published app HTML must match the source copy');
+  assert.ok(fs.existsSync(path.join(root, 'assets/super-chat-doodle-wallpaper.jpg')));
+  assert.ok(fs.existsSync(path.join(root, 'dist/assets/super-chat-doodle-wallpaper.jpg')));
+  appContains(/#adminInternalChatMessages \{[\s\S]*?url\('\/assets\/super-chat-doodle-wallpaper\.jpg'\)/);
   appContains(/id="nav-tab-internal-chat"/);
   appContains(/id="nav-tab-super-spas1-chat"/);
   appContains(/<span>Super Chat<\/span>/);
   appContains(/id="tab-internal-chat"/);
+  appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
+  appContains(/id="adminInternalChatClosedPanel"/);
+  appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
+  appContains(/function closeAdminInternalChatPanel\(\)/);
+  appContains(/function openAdminInternalChatPanel\(\)/);
   appContains(/if \(tabId === 'tab-internal-chat' && !hasAdminInternalChatAccess\(\)\)/);
   appContains(/'tab-organization-requests', 'tab-internal-chat'/);
   appContains(/content\.textContent = message\.content \|\| ''/);
@@ -92,4 +100,5 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/text-gray-500, \.text-gray-600, \.text-gray-700, \.text-gray-900/);
   appContains(/window\.setInterval\(pollAdminInternalChat, 15000\)/);
   appContains(/callSupabaseFunction\('admin-internal-chat', \{ action: 'unreadCount' \}\)/);
+  appContains(/!tab\.classList\.contains\('hidden'\) && !adminInternalChatPanelClosed/);
 });

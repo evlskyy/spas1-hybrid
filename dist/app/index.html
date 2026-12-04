@@ -1768,6 +1768,20 @@ body:not(.app-light-mode) #view-admin input[type="file"]::file-selector-button:h
 body:not(.app-light-mode) #view-admin .site-logo-controls { border-color: #334155; background: #0F172A; }
 body:not(.app-light-mode) #view-admin .site-logo-controls button.bg-gray-100 { border: 1px solid #475569; background: #334155; color: #E2E8F0 !important; }
 body:not(.app-light-mode) #view-admin .site-logo-controls button.bg-gray-100:hover { background: #475569; }
+body.app-light-mode #view-admin #tab-internal-chat #adminInternalChatMessages {
+background-color: #E2E8F0;
+background-image: linear-gradient(rgba(248, 250, 252, 0.62), rgba(248, 250, 252, 0.62)), url('/assets/super-chat-doodle-wallpaper.jpg');
+background-position: center;
+background-repeat: no-repeat;
+background-size: cover;
+}
+body:not(.app-light-mode) #view-admin #tab-internal-chat #adminInternalChatMessages {
+background-color: #0F172A;
+background-image: linear-gradient(rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0.3)), url('/assets/super-chat-doodle-wallpaper.jpg');
+background-position: center;
+background-repeat: no-repeat;
+background-size: cover;
+}
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble { background: #F8FAFC !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble.is-mine { background: #E0E7FF !important; border-color: #A5B4FC !important; color: #1E1B4B !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-message-bubble :is(strong, time, p) { color: inherit !important; }
@@ -6558,11 +6572,14 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <p class="mt-1 text-xs text-gray-500">Pilih percakapan; pesan tiap SPPG hanya terlihat oleh SPPG tersebut dan SUPER SPAS1.</p>
 <div id="superChatThreads" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"><p class="text-xs text-gray-500">Memuat inbox...</p></div>
 </div>
-<div class="light-card overflow-hidden rounded-xl border border-gray-200">
+<div id="adminInternalChatPanel" class="light-card overflow-hidden rounded-xl border border-gray-200">
 <div id="adminInternalChatStatus" class="border-b border-gray-200 px-4 py-3 text-xs text-gray-600" role="status" aria-live="polite">Memuat Super Chat...</div>
-<div class="border-b border-gray-200 px-4 py-3">
+<div class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+<div class="min-w-0">
 <h3 id="superChatThreadTitle" class="text-sm font-bold text-gray-900">Percakapan dengan SUPER SPAS1</h3>
 <p id="superChatThreadSubtitle" class="mt-1 text-xs text-gray-500">Pesan hanya terlihat oleh admin SPPG ini dan SUPER SPAS1.</p>
+</div>
+<button id="adminInternalChatCloseButton" type="button" onclick="closeAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tutup Chat</button>
 </div>
 <ol id="adminInternalChatMessages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
@@ -6573,6 +6590,12 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 <p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
+</div>
+<div id="adminInternalChatClosedPanel" class="hidden light-card rounded-xl border border-gray-200 p-4">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div><h3 class="text-sm font-bold text-gray-900">Chat ditutup</h3><p class="mt-1 text-xs text-gray-500">Riwayat pesan tetap tersimpan. Notifikasi pesan baru tetap diperbarui.</p></div>
+<button id="adminInternalChatOpenButton" type="button" onclick="openAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-comments" aria-hidden="true"></i> Buka Chat</button>
+</div>
 </div>
 </section>
 <section id="tab-super-spas1" class="admin-tab space-y-4 hidden">
@@ -7125,6 +7148,7 @@ let adminInternalChatLoading = false;
 let adminInternalChatSending = false;
 let adminInternalChatSelectedSppgId = '';
 let adminInternalChatPendingSppgId = '';
+let adminInternalChatPanelClosed = false;
 function hasAdminInternalChatAccess() {
 if (hasSuperSpas1Claim()) return true;
 if (window.SPAS1_AUTH_ROLE !== 'admin') return false;
@@ -7275,6 +7299,25 @@ if (subtitle) subtitle.textContent = thread
 : 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
 if (form) form.classList.toggle('hidden', !thread);
 }
+function closeAdminInternalChatPanel() {
+adminInternalChatPanelClosed = true;
+const panel = document.getElementById('adminInternalChatPanel');
+const closedPanel = document.getElementById('adminInternalChatClosedPanel');
+if (panel) panel.classList.add('hidden');
+if (closedPanel) closedPanel.classList.remove('hidden');
+const openButton = document.getElementById('adminInternalChatOpenButton');
+if (openButton) openButton.focus();
+}
+function openAdminInternalChatPanel() {
+adminInternalChatPanelClosed = false;
+const panel = document.getElementById('adminInternalChatPanel');
+const closedPanel = document.getElementById('adminInternalChatClosedPanel');
+if (panel) panel.classList.remove('hidden');
+if (closedPanel) closedPanel.classList.add('hidden');
+const closeButton = document.getElementById('adminInternalChatCloseButton');
+if (closeButton) closeButton.focus();
+loadAdminInternalChat(false, adminInternalChatSelectedSppgId);
+}
 async function loadAdminInternalChat(quiet, requestedSppgId) {
 const status = document.getElementById('adminInternalChatStatus');
 const isSuperSpas1 = isSuperSpas1ChatSession();
@@ -7395,7 +7438,7 @@ function pollAdminInternalChat() {
 if (!hasAdminInternalChatAccess() || adminInternalChatLoading || adminInternalChatSending) return;
 sendAdminInternalChatHeartbeat();
 const tab = document.getElementById('tab-internal-chat');
-if (tab && !tab.classList.contains('hidden')) loadAdminInternalChat(true, adminInternalChatSelectedSppgId);
+if (tab && !tab.classList.contains('hidden') && !adminInternalChatPanelClosed) loadAdminInternalChat(true, adminInternalChatSelectedSppgId);
 else refreshAdminInternalChatUnreadCount();
 }
 function startAdminInternalChatPolling() {
@@ -7412,6 +7455,11 @@ adminInternalChatPollTimer = null;
 }
 adminInternalChatSelectedSppgId = '';
 adminInternalChatPendingSppgId = '';
+adminInternalChatPanelClosed = false;
+const panel = document.getElementById('adminInternalChatPanel');
+const closedPanel = document.getElementById('adminInternalChatClosedPanel');
+if (panel) panel.classList.remove('hidden');
+if (closedPanel) closedPanel.classList.add('hidden');
 updateAdminInternalChatBadges(0);
 const threads = document.getElementById('superChatThreads');
 if (threads) threads.replaceChildren();
