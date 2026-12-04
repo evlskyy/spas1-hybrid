@@ -87,6 +87,7 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/#view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ font-size: 11px !important; \}/);
   appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatMenu\(\); closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
   appContains(/id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true"/);
+  appContains(/\.super-chat-overlay \{ position: fixed; inset: 0; z-index: 10000; display: flex;[^}]*background: rgba\(2, 6, 23, 0\.94\); backdrop-filter: blur\(12px\); -webkit-backdrop-filter: blur\(12px\); \}/);
   appContains(/\.super-chat-dialog \{ position: relative; display: flex; width: min\(1120px, 100%\); max-height: min\(92dvh, 900px\)/);
   appContains(/id="adminInternalChatClosedPanel"/);
   appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
