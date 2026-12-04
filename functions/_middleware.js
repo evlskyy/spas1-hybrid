@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://blogger.googleusercontent.com https://edge-cdn.trakteer.id https://www.google-analytics.com https://stats.g.doubleclick.net",
   "media-src 'self' blob: https://kgmmbjcpztioelowwdra.supabase.co",
   "connect-src 'self' https://kgmmbjcpztioelowwdra.supabase.co https://challenges.cloudflare.com https://xss.spas1.my.id https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com",
-  "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com https://www.openstreetmap.org",
+  "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com https://maps.google.com https://www.google.com https://www.google.co.id",
   "upgrade-insecure-requests"
 ].join("; ");
 

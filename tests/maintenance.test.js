@@ -110,7 +110,8 @@ test('security middleware blocks repository files and adds browser hardening hea
   assert.equal(response.headers.get('X-Frame-Options'), 'DENY');
   assert.equal(response.headers.get('Permissions-Policy'), 'camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()');
   assert.match(response.headers.get('Content-Security-Policy'), /media-src 'self' blob: https:\/\/kgmmbjcpztioelowwdra\.supabase\.co/);
-  assert.match(response.headers.get('Content-Security-Policy'), /frame-src[^;]*https:\/\/www\.openstreetmap\.org/);
+  assert.match(response.headers.get('Content-Security-Policy'), /frame-src[^;]*https:\/\/maps\.google\.com[^;]*https:\/\/www\.google\.com/);
+  assert.doesNotMatch(response.headers.get('Content-Security-Policy'), /https:\/\/www\.openstreetmap\.org/);
   assert.equal(response.headers.get('Cross-Origin-Opener-Policy'), 'same-origin-allow-popups');
   assert.match(response.headers.get('Content-Security-Policy'), /https:\/\/accounts\.google\.com/);
   assert.match(response.headers.get('Content-Security-Policy'), /https:\/\/www\.googleapis\.com/);

@@ -1806,15 +1806,20 @@ body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offli
 @media (prefers-reduced-motion: reduce) { .super-chat-presence.is-online::before { animation: none; } }
 .super-chat-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
 .super-chat-overlay.hidden { display: none; }
-.super-chat-dialog { display: flex; width: min(1120px, 100%); max-height: min(92dvh, 900px); flex-direction: column; }
-#adminInternalChatMessages { flex: 1 1 auto; min-height: 12rem; max-height: 55dvh; }
+.super-chat-dialog { position: relative; display: flex; width: min(1120px, 100%); max-height: min(92dvh, 900px); flex-direction: column; }
+.super-chat-panel-header { position: relative; flex: 0 0 auto; overflow: visible; }
+.super-chat-actions-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: min(360px, calc(100vw - 48px)); max-height: min(68dvh, 560px); overflow-y: auto; box-shadow: 0 18px 42px rgba(15, 23, 42, .28); }
+.super-chat-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.super-chat-actions-grid > button { display: flex; width: 100%; min-width: 0; min-height: 44px; align-items: center; justify-content: flex-start; gap: 8px; white-space: normal; text-align: left; line-height: 1.35; }
+#adminInternalChatMessages { flex: 1 1 0%; min-height: 0; max-height: none; overscroll-behavior: contain; }
+#adminInternalChatForm { flex: 0 0 auto; }
 .super-chat-message-actions summary::-webkit-details-marker { display: none; }
 .super-chat-map-preview { display: block; width: min(100%, 360px); height: 190px; border: 0; border-radius: 10px; background: #e2e8f0; }
 .super-chat-location-preview { width: 100%; max-width: 560px; }
 @media (max-width: 640px) {
   .super-chat-overlay { align-items: flex-end; padding: 0; }
   .super-chat-dialog { width: 100%; max-height: 96dvh; min-height: min(78dvh, 620px); border-radius: 18px 18px 0 0; }
-  #adminInternalChatMessages { max-height: 42dvh; }
+  .super-chat-actions-menu { width: min(360px, calc(100vw - 24px)); max-height: min(68dvh, 560px); }
   .super-chat-location-preview iframe { height: 220px; }
 }
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-read-receipt { color: #A5B4FC !important; }
@@ -1959,8 +1964,9 @@ body.app-light-mode #view-admin .site-settings-heading .site-settings-icon { col
 }
 @media (max-width: 640px) {
   .sidebar-settings-group { width: max-content; max-width: 82vw; flex: 0 0 auto; }
-  .admin-settings-subnav { flex-direction: row; width: max-content; max-width: 82vw; overflow-x: auto; padding: 5px 0 7px; border-top: 1px solid #E5E7EB; border-left: 0; margin-left: 0; }
-  .admin-settings-subnav .sidebar-link { padding: 8px 10px; }
+  .admin-settings-subnav { flex-direction: column; width: min(82vw, 320px); max-width: 82vw; overflow: visible; padding: 5px 0 7px; border-top: 1px solid #E5E7EB; border-left: 0; margin-left: 0; }
+  .admin-settings-subnav .sidebar-link { width: 100%; min-height: 44px; justify-content: flex-start; padding: 8px 10px; white-space: normal; text-align: left; }
+  .admin-settings-subnav .sidebar-link span { min-width: 0; overflow-wrap: anywhere; }
   #view-home #btnToggleTheme { min-height: 44px; padding: 8px 10px !important; font-size: 11px !important; }
   .home-footer-layout .home-about-button,
   .home-footer-layout .trakteer-link,
@@ -5302,10 +5308,10 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <h3 id="tutorialAssistantChatTitle"><i class="fa-solid fa-comments" aria-hidden="true"></i> 9. Assistant Sky dan Super Chat (Private)</h3>
 <ol class="project-tutorial-list">
 <li><strong>Assistant Sky:</strong> tekan tombol robot mengambang, tulis pertanyaan tentang penggunaan SPAS1, lalu kirim. Jawaban dapat merujuk panduan publik atau pencarian web dengan tautan sumber. Jangan kirim kata sandi, PIN, OTP, email, nomor telepon, atau informasi pribadi.</li>
-<li><strong>Buka Super Chat:</strong> masuk ke <strong>SUPER ADMIN → Super Chat</strong> dengan akun admin SPPG aktif atau SUPER SPAS1, pilih percakapan yang sesuai, lalu tekan <strong>Buka Chat</strong>. Panel percakapan tampil mengambang; gunakan <strong>Tutup Chat</strong> setelah selesai. Isi percakapan hanya terlihat oleh peserta yang berwenang.</li>
+<li><strong>Buka Super Chat:</strong> masuk ke <strong>SUPER ADMIN → Super Chat</strong> dengan akun admin SPPG aktif atau SUPER SPAS1, pilih percakapan yang sesuai, lalu tekan <strong>Buka Chat</strong>. Panel percakapan tampil mengambang. Gunakan ikon hamburger di dalam panel untuk membuka pengaturan pribadi, arsip, ekspor ZIP, backup Google Drive, atau menutup chat. Isi percakapan hanya terlihat oleh peserta yang berwenang.</li>
 <li><strong>Kirim pesan dan media:</strong> tulis pesan lalu tekan <strong>Kirim</strong>; gunakan tombol <strong>Foto</strong>, <strong>File</strong>, atau <strong>Voice note</strong> untuk lampiran. Izinkan mikrofon pada browser saat merekam. Voice note dapat diputar dari kontrol audio pada pesan; jika browser tidak mendukung pemutaran, gunakan tautan unduh yang tersedia.</li>
 <li><strong>Atur dan coba suara notifikasi:</strong> buka <strong>Pengaturan</strong>, pilih nada bawaan atau <strong>File pilihan perangkat</strong>, lalu tekan <strong>Coba suara</strong>. File pilihan dibatasi 5 MB dan 30 detik serta tersimpan hanya di browser/perangkat ini.</li>
-<li><strong>Bagikan lokasi:</strong> tekan <strong>Lokasi</strong> atau <strong>Bagikan lokasi live</strong>, lalu izinkan akses lokasi di browser. Periksa pratinjau peta dan koordinat; <strong>Lihat Google Maps</strong> membuka tautan peta. Tekan <strong>Bagikan lokasi</strong> atau <strong>Mulai bagikan live</strong> hanya jika lokasinya benar, atau tekan <strong>Batal</strong>. Lokasi live dapat dihentikan dengan tombol <strong>Hentikan lokasi live</strong> dan berhenti otomatis setelah 24 jam.</li>
+<li><strong>Bagikan lokasi:</strong> tekan <strong>Lokasi</strong> atau <strong>Bagikan lokasi live</strong>, lalu izinkan akses lokasi di browser. Periksa pratinjau Google Maps, pin, koordinat GPS, dan perkiraan akurasi perangkat; titik GPS dapat berbeda sesuai sinyal perangkat. <strong>Lihat Google Maps</strong> membuka koordinat yang sama di Google Maps. Tekan <strong>Bagikan lokasi</strong> atau <strong>Mulai bagikan live</strong> hanya jika lokasinya benar, atau tekan <strong>Batal</strong>. Lokasi live dapat dihentikan dengan tombol <strong>Hentikan lokasi live</strong> dan berhenti otomatis setelah 24 jam.</li>
 </ol>
 <p class="home-project-info-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Gunakan percakapan yang tepat dan jangan mengirim kata sandi, PIN, OTP, atau data sensitif. Izin mikrofon dan lokasi dikendalikan browser/perangkat.</p>
 </section>
@@ -6701,20 +6707,22 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="superChatThreadTitle" onclick="if (event.target === this) closeAdminInternalChatPanel()">
 <div id="adminInternalChatPanel" class="super-chat-dialog light-card hidden overflow-hidden rounded-xl border border-gray-200" onclick="event.stopPropagation()">
 <div id="adminInternalChatStatus" class="border-b border-gray-200 px-4 py-3 text-xs text-gray-600" role="status" aria-live="polite">Memuat Super Chat...</div>
-<div class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-<div class="min-w-0">
+<div class="super-chat-panel-header flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-3">
+<div class="min-w-0 flex-1">
 <h3 id="superChatThreadTitle" class="text-sm font-bold text-gray-900">Percakapan dengan SUPER SPAS1</h3>
 <p id="superChatThreadSubtitle" class="mt-1 text-xs text-gray-500">Pesan hanya terlihat oleh admin SPPG ini dan SUPER SPAS1.</p>
 </div>
-<div class="flex flex-wrap gap-2">
-<button id="adminInternalChatArchiveButton" type="button" onclick="toggleAdminInternalChatArchive()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">Arsipkan chat</button>
-<button id="adminInternalChatExportButton" type="button" onclick="exportAdminInternalChat()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Ekspor ZIP</button>
-<button id="adminInternalChatDriveBackupButton" type="button" onclick="exportAdminInternalChatToDrive()" class="super-chat-refresh-button rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-100"><i class="fa-brands fa-google-drive" aria-hidden="true"></i> Backup ke Google Drive</button>
+<button id="adminInternalChatMenuToggle" type="button" onclick="toggleAdminInternalChatMenu()" aria-expanded="false" aria-controls="adminInternalChatMenu" aria-label="Buka menu chat" class="super-chat-refresh-button inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+</div>
+<div id="adminInternalChatMenu" class="super-chat-actions-menu light-card hidden rounded-xl border border-gray-200 p-3" aria-label="Menu tindakan Super Chat">
+<div class="super-chat-actions-grid">
+<button id="adminInternalChatArchiveButton" type="button" onclick="closeAdminInternalChatMenu(); toggleAdminInternalChatArchive()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">Arsipkan chat</button>
+<button id="adminInternalChatExportButton" type="button" onclick="closeAdminInternalChatMenu(); exportAdminInternalChat()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Ekspor ZIP</button>
+<button id="adminInternalChatDriveBackupButton" type="button" onclick="closeAdminInternalChatMenu(); exportAdminInternalChatToDrive()" class="super-chat-refresh-button rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-100"><i class="fa-brands fa-google-drive" aria-hidden="true"></i> Backup ke Google Drive</button>
 <button id="adminInternalChatSettingsButton" type="button" onclick="toggleAdminInternalChatSettings()" aria-expanded="false" aria-controls="adminInternalChatSettings" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-gear" aria-hidden="true"></i> Pengaturan</button>
-<button id="adminInternalChatCloseButton" type="button" onclick="closeAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tutup Chat</button>
+<button id="adminInternalChatCloseButton" type="button" onclick="closeAdminInternalChatMenu(); closeAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tutup Chat</button>
 </div>
-</div>
-<div id="adminInternalChatSettings" class="hidden border-b border-gray-200 bg-gray-50 px-4 py-3">
+<div id="adminInternalChatSettings" class="hidden mt-3 border-t border-gray-200 pt-3">
 <p class="mb-2 text-xs font-bold text-gray-800">Pengaturan pribadi di perangkat akun ini</p>
 <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-700">
 <label class="inline-flex items-center gap-2"><input id="adminInternalChatSoundSetting" type="checkbox" checked onchange="saveAdminInternalChatSettings()"> Bunyi notifikasi pesan</label>
@@ -6735,7 +6743,8 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <p class="mt-1 text-[11px] text-gray-500">File audio hingga 5 MB dan 30 detik disimpan hanya di browser/perangkat ini, tidak diunggah.</p>
 <p id="adminInternalChatSettingsStatus" class="mt-2 text-[11px] text-gray-500" role="status"></p>
 </div>
-<ol id="adminInternalChatMessages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
+</div>
+<ol id="adminInternalChatMessages" class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
 <label for="adminInternalChatInput" class="sr-only">Tulis pesan di Super Chat</label>
 <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -7933,6 +7942,14 @@ const status = document.getElementById('adminInternalChatMediaStatus');
 if (status) status.textContent = 'Lampiran gagal dimuat: ' + error.message;
 }
 }
+function getAdminInternalChatGoogleMapsUrl(latitude, longitude) {
+return 'https://www.google.com/maps/search/?api=1&query=' +
+encodeURIComponent(latitude + ',' + longitude);
+}
+function getAdminInternalChatGoogleMapsEmbedUrl(latitude, longitude) {
+return 'https://maps.google.com/maps?q=' +
+encodeURIComponent(latitude + ',' + longitude) + '&z=17&output=embed';
+}
 function renderAdminInternalChatMessages(messages, emptyMessage) {
 const list = document.getElementById('adminInternalChatMessages');
 if (!list) return;
@@ -7991,7 +8008,7 @@ if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
 latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180) {
 const mapLink = document.createElement('a');
 mapLink.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 underline';
-mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(latitude + ',' + longitude);
+mapLink.href = getAdminInternalChatGoogleMapsUrl(latitude, longitude);
 mapLink.target = '_blank';
 mapLink.rel = 'noopener noreferrer';
 const locationExpired = typeof metadata.expires_at === 'string' &&
@@ -8001,17 +8018,12 @@ mapLink.textContent = messageType === 'live_location'
 ? (locationIsLive ? 'Lihat lokasi live' : 'Lihat lokasi terakhir')
 : 'Lihat lokasi di peta';
 bubble.append(header, content);
-const latitudeDelta = 0.008;
-const longitudeDelta = 0.008;
 const mapFrame = document.createElement('iframe');
 mapFrame.className = 'super-chat-map-preview mt-2';
 mapFrame.title = 'Peta lokasi yang dibagikan';
 mapFrame.loading = 'lazy';
 mapFrame.referrerPolicy = 'no-referrer';
-mapFrame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
-encodeURIComponent((longitude - longitudeDelta) + ',' + (latitude - latitudeDelta) + ',' +
-(longitude + longitudeDelta) + ',' + (latitude + latitudeDelta)) +
-'&layer=mapnik&marker=' + encodeURIComponent(latitude + ',' + longitude);
+mapFrame.src = getAdminInternalChatGoogleMapsEmbedUrl(latitude, longitude);
 bubble.append(mapFrame, mapLink);
 if (messageType === 'live_location') {
 const liveStatus = document.createElement('span');
@@ -8203,6 +8215,7 @@ const form = document.getElementById('adminInternalChatForm');
 const inbox = document.getElementById('superChatThreadsPane');
 const archiveButton = document.getElementById('adminInternalChatArchiveButton');
 const exportButton = document.getElementById('adminInternalChatExportButton');
+const driveBackupButton = document.getElementById('adminInternalChatDriveBackupButton');
 if (inbox) inbox.classList.toggle('hidden', !isSuperSpas1ChatSession());
 if (title) title.textContent = thread ? 'Super Chat — ' + thread.sppgName : 'Pilih percakapan';
 const counterpartRole = isSuperSpas1ChatSession() ? 'SUPER ADMIN' : 'SUPER SPAS1';
@@ -8228,9 +8241,11 @@ archiveButton.disabled = !thread;
 archiveButton.textContent = thread && thread.isArchived ? 'Kembalikan dari arsip' : 'Arsipkan chat';
 }
 if (exportButton) exportButton.disabled = !thread;
+if (driveBackupButton) driveBackupButton.disabled = !thread;
 }
 function closeAdminInternalChatPanel() {
 adminInternalChatPanelClosed = true;
+closeAdminInternalChatMenu();
 const panel = document.getElementById('adminInternalChatPanel');
 const overlay = document.getElementById('adminInternalChatOverlay');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
@@ -8242,18 +8257,27 @@ if (openButton) openButton.focus();
 }
 function openAdminInternalChatPanel() {
 adminInternalChatPanelClosed = false;
+closeAdminInternalChatMenu();
 const panel = document.getElementById('adminInternalChatPanel');
 const overlay = document.getElementById('adminInternalChatOverlay');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
 if (panel) panel.classList.remove('hidden');
 if (overlay) overlay.classList.remove('hidden');
 if (closedPanel) closedPanel.classList.add('hidden');
-const closeButton = document.getElementById('adminInternalChatCloseButton');
-if (closeButton) closeButton.focus();
+const menuToggle = document.getElementById('adminInternalChatMenuToggle');
+if (menuToggle) menuToggle.focus();
 loadAdminInternalChat(false, adminInternalChatSelectedSppgId);
 }
 document.addEventListener('keydown', function(event) {
-if (event.key === 'Escape' && !adminInternalChatPanelClosed) closeAdminInternalChatPanel();
+if (event.key !== 'Escape' || adminInternalChatPanelClosed) return;
+const menu = document.getElementById('adminInternalChatMenu');
+if (menu && !menu.classList.contains('hidden')) {
+closeAdminInternalChatMenu();
+const toggle = document.getElementById('adminInternalChatMenuToggle');
+if (toggle) toggle.focus();
+return;
+}
+closeAdminInternalChatPanel();
 });
 async function loadAdminInternalChat(quiet, requestedSppgId) {
 const status = document.getElementById('adminInternalChatStatus');
@@ -8393,6 +8417,40 @@ const opening = panel.classList.contains('hidden');
 panel.classList.toggle('hidden', !opening);
 button.setAttribute('aria-expanded', opening ? 'true' : 'false');
 }
+function closeAdminInternalChatMenu() {
+const menu = document.getElementById('adminInternalChatMenu');
+const toggle = document.getElementById('adminInternalChatMenuToggle');
+const settings = document.getElementById('adminInternalChatSettings');
+const settingsButton = document.getElementById('adminInternalChatSettingsButton');
+const restoreFocus = Boolean(menu && menu.contains(document.activeElement));
+if (menu) menu.classList.add('hidden');
+if (toggle) {
+toggle.setAttribute('aria-expanded', 'false');
+toggle.setAttribute('aria-label', 'Buka menu chat');
+}
+if (settings) settings.classList.add('hidden');
+if (settingsButton) settingsButton.setAttribute('aria-expanded', 'false');
+if (restoreFocus && toggle) toggle.focus();
+}
+function toggleAdminInternalChatMenu() {
+const menu = document.getElementById('adminInternalChatMenu');
+const toggle = document.getElementById('adminInternalChatMenuToggle');
+if (!menu || !toggle) return;
+if (!menu.classList.contains('hidden')) {
+closeAdminInternalChatMenu();
+return;
+}
+menu.classList.remove('hidden');
+toggle.setAttribute('aria-expanded', 'true');
+toggle.setAttribute('aria-label', 'Tutup menu chat');
+}
+document.addEventListener('click', function(event) {
+const menu = document.getElementById('adminInternalChatMenu');
+const toggle = document.getElementById('adminInternalChatMenuToggle');
+if (!menu || menu.classList.contains('hidden') ||
+menu.contains(event.target) || (toggle && toggle.contains(event.target))) return;
+closeAdminInternalChatMenu();
+}, true);
 async function saveAdminInternalChatSettings() {
 const sound = document.getElementById('adminInternalChatSoundSetting');
 const autoDownload = document.getElementById('adminInternalChatAutoDownloadSetting');
@@ -8561,27 +8619,17 @@ const coordinates = document.getElementById('adminInternalChatLocationPreviewCoo
 const confirmButton = document.getElementById('adminInternalChatLocationConfirmButton');
 const googleMapsLink = document.getElementById('adminInternalChatGoogleMapsPreviewLink');
 const point = adminInternalChatPendingLocation;
-const longitudeDelta = 0.008;
-const latitudeDelta = 0.008;
 if (frame) {
-const bounds = [
-point.longitude - longitudeDelta,
-point.latitude - latitudeDelta,
-point.longitude + longitudeDelta,
-point.latitude + latitudeDelta
-].join(',');
-frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
-encodeURIComponent(bounds) + '&layer=mapnik&marker=' +
-encodeURIComponent(point.latitude + ',' + point.longitude);
+frame.src = getAdminInternalChatGoogleMapsEmbedUrl(point.latitude, point.longitude);
 }
 if (title) title.textContent = mode === 'live'
 ? 'Periksa lokasi awal sebelum membagikan lokasi live'
 : 'Periksa lokasi sebelum dikirim';
-if (coordinates) coordinates.textContent = 'Titik awal: ' + point.latitude.toFixed(6) +
-', ' + point.longitude.toFixed(6) + ' · akurasi sekitar ' + Math.round(point.accuracy) + ' meter';
+if (coordinates) coordinates.textContent = 'Titik GPS: ' + point.latitude.toFixed(6) +
+', ' + point.longitude.toFixed(6) + ' · akurasi perangkat ±' + Math.round(point.accuracy) +
+' m. Cocokkan titik di peta sebelum membagikan.';
 if (googleMapsLink) {
-googleMapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' +
-encodeURIComponent(point.latitude + ',' + point.longitude);
+googleMapsLink.href = getAdminInternalChatGoogleMapsUrl(point.latitude, point.longitude);
 }
 if (confirmButton) confirmButton.textContent = mode === 'live' ? 'Mulai bagikan live' : 'Bagikan lokasi';
 if (preview) {
