@@ -154,17 +154,27 @@ async function getSuperSpas1Inbox(adminClient: SupabaseClientInstance, userId: s
     p_user_id: userId,
   });
   if (error) throw new Error("Inbox Super Chat tidak dapat dimuat.");
-  return (data || []).map((thread: Record<string, unknown>) => ({
+  const rows = data || [];
+  const sppgIds = rows.map((thread: Record<string, unknown>) => String(thread.sppg_id || ""));
+  let onlineSppgIds = new Set<string>();
+  if (sppgIds.length) {
+    const { data: presenceRows, error: presenceError } = await adminClient
+      .from("spas1_admin_internal_chat_presence")
+      .select("sppg_id")
+      .eq("participant_role", "sppg_admin")
+      .in("sppg_id", sppgIds)
+      .gt("last_seen_at", new Date(Date.now() - 60_000).toISOString());
+    if (presenceError) throw new Error("Status online admin SPPG tidak dapat dimuat.");
+    onlineSppgIds = new Set((presenceRows || []).map((presence: Record<string, unknown>) =>
+      String(presence.sppg_id || "")));
+  }
+  return rows.map((thread: Record<string, unknown>) => ({
     sppgId: String(thread.sppg_id || ""),
     sppgName: String(thread.sppg_name || "SPPG"),
     sppgStatus: String(thread.sppg_status || "unknown"),
-    lastMessageId: String(thread.last_message_id || ""),
-    lastSenderId: String(thread.last_sender_id || ""),
-    lastSenderRole: String(thread.last_sender_role || ""),
-    lastSenderName: String(thread.last_sender_name || ""),
-    lastContent: String(thread.last_content || ""),
     lastMessageAt: String(thread.last_message_at || ""),
     unreadCount: Number(thread.unread_count || 0),
+    sppgAdminOnline: onlineSppgIds.has(String(thread.sppg_id || "")),
   }));
 }
 
@@ -172,15 +182,49 @@ async function markChatRead(
   adminClient: SupabaseClientInstance,
   userId: string,
   sppgId: string,
+  readerRole: "sppg_admin" | "super_spas1",
 ) {
   const { error } = await adminClient
     .from("spas1_admin_internal_chat_reads")
     .upsert({
       user_id: userId,
       sppg_id: sppgId,
+      reader_role: readerRole,
       last_read_at: new Date().toISOString(),
     }, { onConflict: "user_id,sppg_id" });
   if (error) throw new Error("Status pesan dibaca tidak dapat disimpan.");
+}
+
+async function getOtherRoleReadAt(
+  adminClient: SupabaseClientInstance,
+  sppgId: string,
+  readerRole: "sppg_admin" | "super_spas1",
+) {
+  const { data, error } = await adminClient
+    .from("spas1_admin_internal_chat_reads")
+    .select("last_read_at")
+    .eq("sppg_id", sppgId)
+    .eq("reader_role", readerRole)
+    .order("last_read_at", { ascending: false })
+    .limit(1);
+  if (error) throw new Error("Status read receipt Super Chat tidak dapat dimuat.");
+  return data?.[0]?.last_read_at ? String(data[0].last_read_at) : "";
+}
+
+async function isRoleOnline(
+  adminClient: SupabaseClientInstance,
+  role: "sppg_admin" | "super_spas1",
+  sppgId?: string,
+) {
+  let query = adminClient
+    .from("spas1_admin_internal_chat_presence")
+    .select("user_id")
+    .eq("participant_role", role)
+    .gt("last_seen_at", new Date(Date.now() - 60_000).toISOString());
+  if (sppgId) query = query.eq("sppg_id", sppgId);
+  const { data, error } = await query.limit(1);
+  if (error) throw new Error("Status online Super Chat tidak dapat dimuat.");
+  return Boolean(data?.length);
 }
 
 Deno.serve(async (request) => {
@@ -235,6 +279,20 @@ Deno.serve(async (request) => {
     const actor = await getChatActor(adminClient, user, token);
     const action = text(input.action);
 
+    if (action === "heartbeat") {
+      const participantRole = actor.kind === "sppg_admin" ? "sppg_admin" : "super_spas1";
+      const { error } = await adminClient
+        .from("spas1_admin_internal_chat_presence")
+        .upsert({
+          user_id: user.id,
+          sppg_id: actor.kind === "sppg_admin" ? actor.sppgId : null,
+          participant_role: participantRole,
+          last_seen_at: new Date().toISOString(),
+        }, { onConflict: "user_id" });
+      if (error) throw new Error("Status online Super Chat tidak dapat disimpan.");
+      return jsonResponse({ status: "success" }, 200, origin);
+    }
+
     if (action === "listThreads") {
       if (actor.kind !== "super_spas1") {
         throw new RequestError("Inbox semua SPPG hanya tersedia untuk SUPER SPAS1.", 403);
@@ -265,6 +323,12 @@ Deno.serve(async (request) => {
 
     if (action === "list") {
       const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const otherRole = actor.kind === "super_spas1" ? "sppg_admin" : "super_spas1";
+      const counterpartOnline = await isRoleOnline(
+        adminClient,
+        otherRole,
+        actor.kind === "super_spas1" ? thread.sppgId : undefined,
+      );
       const { data, error } = await adminClient
         .from("spas1_admin_internal_chat_messages")
         .select("id,sppg_id,sender_id,sender_role,sender_name,content,created_at")
@@ -272,14 +336,22 @@ Deno.serve(async (request) => {
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw new Error("Riwayat Super Chat tidak dapat dimuat.");
-      await markChatRead(adminClient, user.id, thread.sppgId);
+      const threadAdmin: Record<string, unknown> = {
+        ...thread,
+        counterpartOnline,
+      };
+      await markChatRead(adminClient, user.id, thread.sppgId, actor.kind);
+      const otherRoleReadAt = await getOtherRoleReadAt(adminClient, thread.sppgId, otherRole);
       const messages = (data || []).reverse().map((message) => ({
         ...message,
         isMine: message.sender_id === user.id,
+        readByRecipient: message.sender_id === user.id &&
+          Boolean(otherRoleReadAt) &&
+          Date.parse(otherRoleReadAt) >= Date.parse(String(message.created_at)),
       }));
       return jsonResponse({
         status: "success",
-        thread,
+        thread: threadAdmin,
         messages,
       }, 200, origin);
     }

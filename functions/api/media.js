@@ -33,7 +33,8 @@ function parseObjectPath(value) {
   if (segments.length < 2 || segments.length > 16 ||
       segments.some(function(segment) { return !segment || segment === "." || segment === ".." || segment.length > 255; })) return null;
   const first = segments[0];
-  if (first !== "spas1" && !TENANT_ID_PATTERN.test(first)) return null;
+  const isGlobalLandingPath = first === "global" && segments[1] === "landing";
+  if (first !== "spas1" && !TENANT_ID_PATTERN.test(first) && !isGlobalLandingPath) return null;
   return segments;
 }
 

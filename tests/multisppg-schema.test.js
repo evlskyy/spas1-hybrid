@@ -164,7 +164,7 @@ test('SPPG onboarding approval is assigned to SUPER SPAS1 and requires its verif
   assert.match(html, /id="nav-tab-registrations"[^>]*switchAdminTab\('tab-registrations', this\)/);
   assert.match(html, /Permohonan Registrasi Relawan[\s\S]*?SUPER ADMIN dapat mengubah/);
   assert.match(html, /if \(tabId === 'tab-organization-requests' && !hasSuperSpas1Claim\(\)\)/);
-  assert.match(html, /contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'\]/);
+  assert.match(html, /contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-super-spas1-site', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'\]/);
   assert.match(html, /function loadOrganizationRequests\(btn\)[\s\S]*?fetchOrganizationRequests/);
   assert.match(html, /function reviewOrganizationRequest\(requestId, decision, approveButton, rejectButton\)[\s\S]*?reviewOrganizationRequest/);
   assert.match(volunteerFunction, /input\.action === "listOrganizationRequests" \|\| input\.action === "reviewOrganizationRequest"[\s\S]*?user\.app_metadata\?\.role !== "admin" \|\| user\.app_metadata\?\.super_spas1 !== true[\s\S]*?isSuperSpas1MfaSatisfied\(adminClient, user\.id, token\)/);

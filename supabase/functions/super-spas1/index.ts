@@ -4,6 +4,15 @@ import { isMfaSatisfied, isSuperSpas1MfaSatisfied } from "../_shared/mfa.ts";
 type SupabaseClientInstance = SupabaseClient<any, any, any, any, any>;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const pageSize = 500;
+const landingSections = {
+  main: ["brand", "modules", "testimonials"],
+  footer: ["adminLogin", "news", "projectActions", "about", "supportSponsor", "socialLinks", "copyright"],
+};
+const defaultLandingConfig = {
+  mainOrder: landingSections.main,
+  footerOrder: landingSections.footer,
+  visible: Object.fromEntries([...landingSections.main, ...landingSections.footer].map((key) => [key, true])),
+};
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -44,6 +53,58 @@ function isLocalDevelopmentOrigin(origin: string) {
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function validateLandingConfig(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new RequestError("Pengaturan landing page tidak valid.", 400);
+  }
+  const config = value as Record<string, unknown>;
+  const isExactOrder = (order: unknown, expected: string[]) =>
+    Array.isArray(order) &&
+    order.length === expected.length &&
+    order.every((key) => typeof key === "string" && expected.includes(key)) &&
+    new Set(order).size === expected.length;
+  const visible = config.visible;
+  const visibleKeys = [...landingSections.main, ...landingSections.footer];
+  if (!isExactOrder(config.mainOrder, landingSections.main) ||
+      !isExactOrder(config.footerOrder, landingSections.footer) ||
+      !visible || typeof visible !== "object" || Array.isArray(visible) ||
+      Object.keys(visible).length !== visibleKeys.length ||
+      visibleKeys.some((key) => typeof (visible as Record<string, unknown>)[key] !== "boolean")) {
+    throw new RequestError("Urutan atau status tampilan section landing page tidak lengkap.", 400);
+  }
+  return {
+    mainOrder: (config.mainOrder as string[]).slice(),
+    footerOrder: (config.footerOrder as string[]).slice(),
+    visible: Object.fromEntries(visibleKeys.map((key) => [key, (visible as Record<string, boolean>)[key]])),
+  };
+}
+
+function safeYoutubeUrl(value: unknown) {
+  const candidate = text(value);
+  if (!candidate) return null;
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    const host = url.hostname.toLowerCase();
+    const validHost = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(host);
+    const videoId = host.endsWith("youtu.be")
+      ? url.pathname.slice(1)
+      : url.pathname === "/watch"
+      ? url.searchParams.get("v") || ""
+      : url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})$/)?.[1] || "";
+    if (!validHost || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function landingImagePath(value: unknown) {
+  const path = text(value);
+  if (!path) return null;
+  return /^global\/landing\/[0-9a-f-]{36}\.(?:png|jpe?g|webp)$/i.test(path) ? path : null;
 }
 
 async function loadAllPages<T>(
@@ -219,7 +280,7 @@ Deno.serve(async (request) => {
   let input: Record<string, unknown>;
   try {
     const body = await request.text();
-    if (new TextEncoder().encode(body).length > 4000) {
+    if (new TextEncoder().encode(body).length > 20000) {
       return jsonResponse({ error: "Permintaan terlalu besar." }, 413, origin);
     }
     const parsed: unknown = JSON.parse(body);
@@ -246,6 +307,157 @@ Deno.serve(async (request) => {
     if (userError || !user) throw new RequestError("Sesi login tidak valid.", 401);
 
     const action = text(input.action);
+    if ([
+      "listPublicSiteUpdates",
+      "savePublicSiteUpdate",
+      "deletePublicSiteUpdate",
+      "getLandingConfig",
+      "saveLandingConfig",
+      "createLandingMediaUpload",
+      "deleteLandingMedia",
+    ].includes(action)) {
+      await requireSuperSpas1(adminClient, user, token);
+    }
+
+    if (action === "listPublicSiteUpdates") {
+      const { data, error } = await adminClient
+        .from("spas1_public_updates")
+        .select("id,title,category,summary,content,image_path,video_url,status,published_at,created_at,updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(100);
+      if (error) throw new Error("Daftar pembaruan publik tidak dapat dimuat.");
+      return jsonResponse({ status: "success", updates: data || [] }, 200, origin);
+    }
+
+    if (action === "savePublicSiteUpdate") {
+      const id = text(input.id);
+      if (id && !uuidPattern.test(id)) throw new RequestError("ID pembaruan tidak valid.", 400);
+      const title = text(input.title);
+      const category = text(input.category);
+      const summary = text(input.summary);
+      const content = text(input.content);
+      const status = text(input.status);
+      const imagePath = landingImagePath(input.imagePath);
+      const videoUrl = safeYoutubeUrl(input.videoUrl);
+      if (!title || title.length > 140 || !category || category.length > 60 ||
+          !summary || summary.length > 320 || !content || content.length > 8000) {
+        throw new RequestError("Judul, kategori, ringkasan, dan isi wajib diisi serta tidak boleh melebihi batas karakter.", 400);
+      }
+      if (!["draft", "published"].includes(status)) {
+        throw new RequestError("Status pembaruan harus Draft atau Published.", 400);
+      }
+      if (text(input.imagePath) && !imagePath) {
+        throw new RequestError("Lokasi foto pembaruan tidak valid.", 400);
+      }
+      if (text(input.videoUrl) && !videoUrl) {
+        throw new RequestError("Tautan video harus berupa URL video YouTube yang valid.", 400);
+      }
+      const record = {
+        title,
+        category,
+        summary,
+        content,
+        image_path: imagePath,
+        video_url: videoUrl,
+        status,
+        published_at: status === "published" ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      const query = id
+        ? adminClient.from("spas1_public_updates").update(record).eq("id", id)
+        : adminClient.from("spas1_public_updates").insert(record);
+      const { data, error } = await query
+        .select("id,title,category,summary,content,image_path,video_url,status,published_at,created_at,updated_at")
+        .maybeSingle();
+      if (error) throw new Error("Pembaruan publik tidak dapat disimpan.");
+      if (!data) throw new RequestError("Pembaruan tidak ditemukan.", 404);
+      return jsonResponse({ status: "success", update: data }, 200, origin);
+    }
+
+    if (action === "deletePublicSiteUpdate") {
+      const id = text(input.id);
+      if (!uuidPattern.test(id)) throw new RequestError("ID pembaruan tidak valid.", 400);
+      const { data: existing, error: loadError } = await adminClient
+        .from("spas1_public_updates")
+        .select("id,image_path")
+        .eq("id", id)
+        .maybeSingle();
+      if (loadError) throw new Error("Pembaruan yang akan dihapus tidak dapat dimuat.");
+      if (!existing) throw new RequestError("Pembaruan tidak ditemukan.", 404);
+      const { error: deleteError } = await adminClient.from("spas1_public_updates").delete().eq("id", id);
+      if (deleteError) throw new Error("Pembaruan publik tidak dapat dihapus.");
+      const imagePath = landingImagePath(existing.image_path);
+      if (imagePath) {
+        const { data: references, error: referenceError } = await adminClient
+          .from("spas1_public_updates")
+          .select("id")
+          .eq("image_path", imagePath)
+          .limit(1);
+        if (referenceError) throw new Error("Referensi foto pembaruan tidak dapat diperiksa.");
+        if (!references?.length) {
+          const { error: storageError } = await adminClient.storage.from("spas1-media").remove([imagePath]);
+          if (storageError) throw new Error("Pembaruan dihapus, tetapi foto di Storage gagal dihapus.");
+        }
+      }
+      return jsonResponse({ status: "success" }, 200, origin);
+    }
+
+    if (action === "getLandingConfig") {
+      const { data, error } = await adminClient
+        .from("spas1_public_site_config")
+        .select("config")
+        .eq("id", "landing")
+        .maybeSingle();
+      if (error) throw new Error("Pengaturan landing page tidak dapat dimuat.");
+      return jsonResponse({
+        status: "success",
+        config: data ? validateLandingConfig(data.config) : defaultLandingConfig,
+      }, 200, origin);
+    }
+
+    if (action === "saveLandingConfig") {
+      const config = validateLandingConfig(input.config);
+      const { error } = await adminClient.from("spas1_public_site_config").upsert({
+        id: "landing",
+        config,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+      if (error) throw new Error("Pengaturan landing page tidak dapat disimpan.");
+      return jsonResponse({ status: "success", config }, 200, origin);
+    }
+
+    if (action === "createLandingMediaUpload") {
+      const mimeType = text(input.mimeType).toLowerCase();
+      const extensionByMimeType: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+      };
+      const extension = extensionByMimeType[mimeType];
+      if (!extension) throw new RequestError("Foto harus berformat JPG, PNG, atau WebP.", 400);
+      const path = `global/landing/${crypto.randomUUID()}.${extension}`;
+      const { data, error } = await adminClient.storage.from("spas1-media").createSignedUploadUrl(path);
+      if (error || !data?.signedUrl || !data.token) {
+        throw new Error("URL unggah foto landing page tidak dapat dibuat.");
+      }
+      return jsonResponse({ status: "success", path, signedUrl: data.signedUrl, token: data.token }, 200, origin);
+    }
+
+    if (action === "deleteLandingMedia") {
+      const path = landingImagePath(input.path);
+      if (!path) throw new RequestError("Lokasi foto landing page tidak valid.", 400);
+      const { data: references, error: referenceError } = await adminClient
+        .from("spas1_public_updates")
+        .select("id")
+        .eq("image_path", path)
+        .limit(1);
+      if (referenceError) throw new Error("Referensi foto landing page tidak dapat diperiksa.");
+      if (references?.length) throw new RequestError("Foto masih dipakai oleh pembaruan publik.", 409);
+      const { error } = await adminClient.storage.from("spas1-media").remove([path]);
+      if (error) throw new Error("Foto landing page tidak dapat dihapus dari Storage.");
+      return jsonResponse({ status: "success" }, 200, origin);
+    }
+
     if (action === "dashboard") {
       await requireSuperSpas1(adminClient, user, token);
       return jsonResponse(await getDashboard(adminClient), 200, origin);

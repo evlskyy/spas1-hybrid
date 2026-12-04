@@ -1268,6 +1268,28 @@ body.app-light-mode .home-testimonials-cta { border-color: #D1D5DB; background: 
 body.app-light-mode .home-testimonials-cta:hover, body.app-light-mode .home-testimonials-cta:focus-visible { border-color: #10B981; background: #F0FDF4; }
 body.app-light-mode .home-testimonials-cta-icon { border-color: #A7F3D0; background: #D1FAE5; color: #047857; }
 body.app-light-mode .home-testimonials-cta-description { color: #4B5563; }
+#view-home .home-dashboard-main[data-landing-managed="true"] { display: flex; flex-direction: column; }
+#view-home .home-dashboard-main[data-landing-managed="true"] > [data-landing-section] { flex: 0 0 auto; }
+#view-home .home-footer-layout[data-landing-managed="true"] { grid-template-areas: none !important; grid-auto-flow: row; }
+#view-home .home-footer-layout[data-landing-managed="true"] [data-landing-section] { grid-area: auto !important; }
+@media (min-width: 641px) {
+  #view-home .home-footer-layout[data-landing-managed="true"] > #btnSuperAdminLogin,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-news-launcher { grid-column: span 3 !important; }
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-left-actions > #btnProjectInfo,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-left-actions > #btnDownloadApp,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-left-actions > .home-live-demo-button,
+  #view-home .home-footer-layout[data-landing-managed="true"] > #btnAboutUs,
+  #view-home .home-footer-layout[data-landing-managed="true"] .home-footer-trakteer > .trakteer-link,
+  #view-home .home-footer-layout[data-landing-managed="true"] .home-footer-trakteer > #btnSponsor { grid-column: span 2 !important; }
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-social,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-copyright { grid-column: span 6 !important; }
+}
+@media (max-width: 640px) {
+  #view-home .home-footer-layout[data-landing-managed="true"] > #btnSuperAdminLogin,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-news-launcher,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-social,
+  #view-home .home-footer-layout[data-landing-managed="true"] > .home-footer-copyright { grid-column: 1 / -1 !important; }
+}
 @media (min-width: 641px) {
   .home-footer-layout { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "admin admin admin news news news" "project project download download about about" "live live trakteer trakteer sponsor sponsor" "crafted crafted social social powered powered"; row-gap: 12px; column-gap: 12px; }
   .home-footer-admin,
@@ -1758,6 +1780,12 @@ body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-butt
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-button.is-selected { background: #312E81 !important; border-color: #6366F1 !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-thread-button :is(strong, span, time) { color: inherit !important; }
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-thread-button :is(strong, span, time) { color: inherit !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-presence.is-online { color: #86EFAC !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-presence.is-offline { color: #CBD5E1 !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-online { color: #15803D !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offline { color: #64748B !important; }
+body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-read-receipt { color: #A5B4FC !important; }
+body.app-light-mode #view-admin #tab-internal-chat .super-chat-read-receipt { color: #4338CA !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-refresh-button { background: #FFFFFF !important; border-color: #9CA3AF !important; color: #1F2937 !important; }
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-refresh-button { background: #1E293B !important; border-color: #475569 !important; color: #F8FAFC !important; }
 body:not(.app-light-mode) #view-admin #tab-internal-chat :is(.text-gray-500, .text-gray-600, .text-gray-700, .text-gray-900) { color: #CBD5E1 !important; }
@@ -4769,8 +4797,8 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 
 <div id="view-home" class="flex-grow flex flex-col justify-center items-center p-4">
 <div class="home-dashboard-layout">
-<div class="home-dashboard-main space-y-6">
-<div class="dark-card p-6 rounded-3xl shadow-2xl text-center space-y-3 relative overflow-hidden border border-[#3A506B]">
+<div class="home-dashboard-main space-y-6" data-landing-group="main">
+<div class="dark-card p-6 rounded-3xl shadow-2xl text-center space-y-3 relative overflow-hidden border border-[#3A506B]" data-landing-section="brand">
 <div class="absolute top-3 right-3">
 <button id="btnToggleTheme" onclick="toggleMainAppTheme()" class="px-2 py-1 rounded-lg border border-[#3A506B] bg-black/20 hover:bg-black/40 text-[10px] font-bold transition flex items-center gap-1 shadow-sm">
 <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-[10px]"></i>
@@ -4797,7 +4825,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 </div>
 </div>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-landing-section="modules">
 <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="bukaModul('modul-absensi')" class="dark-card p-5 rounded-2xl hover:border-indigo-500 cursor-pointer transition transform hover:-translate-y-1 shadow-lg group">
 <div class="flex items-center space-x-4">
 <div class="home-module-icon--attendance w-12 h-12 bg-indigo-600/20 text-indigo-400 rounded-xl flex items-center justify-center text-2xl group-hover:bg-indigo-600 group-hover:text-white transition"><i class="fa-solid fa-camera-rotate"></i></div>
@@ -4823,13 +4851,13 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 </div>
 </div>
 </div>
-<a id="btnPublicTestimonials" href="#testimoni" class="home-testimonials-cta" onclick="bukaTestimoni(); return false;">
+<a id="btnPublicTestimonials" href="#testimoni" class="home-testimonials-cta" data-landing-section="testimonials" onclick="bukaTestimoni(); return false;">
 <span class="home-testimonials-cta-icon" aria-hidden="true"><i class="fa-solid fa-quote-left"></i></span>
 <span class="home-testimonials-cta-copy"><span class="home-testimonials-cta-title">Testimoni</span><span class="home-testimonials-cta-description">Baca pengalaman dan cerita dari tim yang menggunakan SPAS1.</span></span>
 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
 </a>
-<div class="home-footer-layout">
-<button id="btnSuperAdminLogin" type="button" onclick="bukaAdminPortal()" class="home-news-panel home-news-launcher home-admin-card home-admin-login-launcher" aria-label="SUPER ADMIN">
+<div class="home-footer-layout" data-landing-group="footer">
+<button id="btnSuperAdminLogin" type="button" data-landing-section="adminLogin" onclick="bukaAdminPortal()" class="home-news-panel home-news-launcher home-admin-card home-admin-login-launcher" aria-label="SUPER ADMIN">
 <span class="home-utility-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
 <span class="home-utility-content">
   <span class="home-utility-title">SUPER ADMIN</span>
@@ -4838,7 +4866,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 </span>
 <i class="fa-solid fa-arrow-right home-admin-card-arrow" aria-hidden="true"></i>
 </button>
-<div class="home-footer-left-actions">
+<div class="home-footer-left-actions" data-landing-section="projectActions">
 <button id="btnProjectInfo" type="button" onclick="bukaInfoProyek()" class="home-project-info-button px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg whitespace-nowrap">
 <i class="fa-solid fa-book-open"></i><span>Read Info Project</span><i class="fa-solid fa-arrow-right text-xs"></i>
 </button>
@@ -4847,7 +4875,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 </button>
 <a href="/demo.html" target="_blank" rel="noopener noreferrer" class="home-live-demo-button"><i class="fa-solid fa-display" aria-hidden="true"></i><span>Live Demo Aplikasi</span></a>
 </div>
-<div class="home-footer-social social-media-container">
+<div class="home-footer-social social-media-container" data-landing-section="socialLinks">
 <a data-social-key="tiktok" href="https://www.tiktok.com/@sppg.sei.pasir.1" target="_blank" rel="noopener noreferrer" class="social-link" title="TikTok" aria-label="TikTok">
 <svg viewBox="0 0 24 24" fill="none"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z" fill="#000000"/></svg>
 </a>
@@ -4864,19 +4892,19 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.085 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.304.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.468-2.381 1.235-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.3 1.23a11.5 11.5 0 016.006 0c2.29-1.552 3.297-1.23 3.297-1.23.653 1.652.242 2.873.12 3.176.77.84 1.233 1.911 1.233 3.221 0 4.609-2.807 5.623-5.48 5.921.43.372.814 1.103.814 2.222 0 1.604-.015 2.896-.015 3.29 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
 </a>
 </div>
-<button id="btnAboutUs" type="button" onclick="bukaTentangKami()" class="home-about-button" aria-label="Tentang Kami"><span class="home-about-button-emoji" aria-hidden="true"><i class="fa-solid fa-people-group"></i></span><span>Tentang Kami</span></button>
-<div class="home-footer-trakteer home-footer-right-actions">
+<button id="btnAboutUs" type="button" data-landing-section="about" onclick="bukaTentangKami()" class="home-about-button" aria-label="Tentang Kami"><span class="home-about-button-emoji" aria-hidden="true"><i class="fa-solid fa-people-group"></i></span><span>Tentang Kami</span></button>
+<div class="home-footer-trakteer home-footer-right-actions" data-landing-section="supportSponsor">
 <a href="/support-sky/?from=app" class="trakteer-link" title="Support Sky" aria-label="Support Sky">
 <i class="fa-solid fa-heart trakteer-icon" aria-hidden="true"></i><span class="trakteer-label">Support Sky</span>
 </a>
 <button id="btnSponsor" type="button" onclick="bukaSponsor()" class="home-sponsor-button"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>Sponsor</span></button>
 </div>
- <button class="home-news-panel home-news-launcher" type="button" aria-label="Radar Info Terbaru" onclick="bukaInfoTerbaru()">
+ <button class="home-news-panel home-news-launcher" type="button" data-landing-section="news" aria-label="Radar Info Terbaru" onclick="bukaInfoTerbaru()">
  <span class="home-utility-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
  <span class="home-utility-content"><span class="home-utility-title">Radar Info Terbaru</span><span class="home-utility-description">Pengumuman, Poster AKG, dan informasi terbaru.</span></span>
  <i class="fa-solid fa-arrow-right home-news-launcher-arrow" aria-hidden="true"></i>
  </button>
- <div class="home-footer-copyright"><a href="mailto:hallosky@spas1.my.id" aria-label="Email CraftedSkyy">© 2026 SPAS1 · iamsky · made with ❤️</a><span class="home-footer-powered"><span class="home-footer-powered-label">Powered :</span><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visual Studio Code"><img src="/assets/powered/visualstudiocode.svg" alt="Visual Studio Code"></a><a href="https://supabase.com/" target="_blank" rel="noopener noreferrer" aria-label="Supabase"><img src="/assets/powered/supabase.svg" alt="Supabase"></a><a href="https://www.gatsbyjs.com/" target="_blank" rel="noopener noreferrer" aria-label="Gatsby"><img src="/assets/powered/gatsby.svg" alt="Gatsby"></a><a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="/assets/powered/github.svg" alt="GitHub"></a><a href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer" aria-label="GitHub Copilot"><img src="/assets/powered/copilot.svg" alt="GitHub Copilot"></a><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt="Cloudflare Pages"></a></span></div>
+ <div class="home-footer-copyright" data-landing-section="copyright"><a href="mailto:hallosky@spas1.my.id" aria-label="Email CraftedSkyy">© 2026 SPAS1 · iamsky · made with ❤️</a><span class="home-footer-powered"><span class="home-footer-powered-label">Powered :</span><a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" aria-label="Visual Studio Code"><img src="/assets/powered/visualstudiocode.svg" alt="Visual Studio Code"></a><a href="https://supabase.com/" target="_blank" rel="noopener noreferrer" aria-label="Supabase"><img src="/assets/powered/supabase.svg" alt="Supabase"></a><a href="https://www.gatsbyjs.com/" target="_blank" rel="noopener noreferrer" aria-label="Gatsby"><img src="/assets/powered/gatsby.svg" alt="Gatsby"></a><a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="/assets/powered/github.svg" alt="GitHub"></a><a href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer" aria-label="GitHub Copilot"><img src="/assets/powered/copilot.svg" alt="GitHub Copilot"></a><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener noreferrer" aria-label="Cloudflare Pages"><img src="/assets/cloudflare.svg" alt="Cloudflare Pages"></a></span></div>
  </div>
  </div>
   </div>
@@ -4899,6 +4927,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
   <section class="news-archive-card">
   <h2><i class="fa-solid fa-bullhorn text-emerald-300" aria-hidden="true"></i> Radar <span data-brand-field="sppg" hidden></span></h2>
   <p>Lihat poster yang sedang terbit.</p>
+  <div class="news-archive-section"><h3>Pembaruan Aplikasi SPAS1</h3><div id="publicSiteUpdatesList" class="home-news-list" aria-live="polite"><div class="home-news-empty">Memuat pembaruan aplikasi...</div></div></div>
   <div class="news-archive-section"><h3>Poster &amp; Info Visual <span class="poster-click-hint">( klik untuk detail )</span><span class="poster-down-pointer" aria-hidden="true">👇</span></h3><div id="mediaArchiveList" class="home-news-list" aria-live="polite"><div class="home-news-empty">Memuat poster...</div></div></div>
   </section>
   </main>
@@ -4910,6 +4939,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
   <div id="announcementDetailMeta" class="home-news-meta"></div>
   <h1 id="announcementDetailTitle" class="mt-2 text-xl sm:text-2xl font-black text-white"></h1>
   <img id="announcementDetailImage" class="announcement-detail-image hidden" alt="">
+  <a id="announcementDetailVideo" class="hidden mt-3 inline-flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Tonton video</a>
   <p id="announcementDetailImageError" class="home-news-error hidden mt-3">Poster tidak dapat ditampilkan. Silakan coba lagi nanti.</p>
   <p id="announcementDetailContent" class="announcement-detail-content hidden"></p>
   </article>
@@ -5833,6 +5863,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
 <button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
 <button id="nav-tab-super-spas1-organization-requests" onclick="switchAdminTab('tab-organization-requests', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
+<button id="nav-tab-super-spas1-site" onclick="switchAdminTab('tab-super-spas1-site', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-globe w-5"></i><span>Landing Page &amp; Info Publik</span></button>
 <button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 <button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
@@ -6564,6 +6595,47 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </table></div>
 </div>
 </section>
+<section id="tab-super-spas1-site" class="admin-tab space-y-4 hidden">
+<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Landing Page &amp; Info Publik</h2><p class="mt-1 text-xs text-gray-500">Kelola pembaruan aplikasi yang tampil untuk publik dan susunan section landing page. Perubahan landing page berlaku setelah disimpan; pembaruan dapat dipratinjau sebagai draft sebelum diterbitkan.</p></div>
+<button type="button" onclick="loadSuperSpas1SiteManager()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-rotate"></i> Muat Ulang</button>
+</div>
+<p id="superSpas1SiteStatus" class="text-xs leading-5 text-gray-600" role="status" aria-live="polite">Memuat pengaturan situs...</p>
+<section class="light-card rounded-xl border border-gray-200 p-4">
+<div><h3 class="text-sm font-bold text-gray-900">Tampilan section beranda</h3><p class="mt-1 text-xs text-gray-500">Atur tampil/sembunyi dan urutan dalam dua grup layout yang sudah responsif: konten utama dan area footer.</p></div>
+<div class="mt-4 grid gap-4 xl:grid-cols-2">
+<fieldset class="rounded-xl border border-gray-200 p-3"><legend class="px-1 text-xs font-bold text-gray-700">Konten utama</legend><div id="landingMainSectionsList" class="mt-2 space-y-2"></div></fieldset>
+<fieldset class="rounded-xl border border-gray-200 p-3"><legend class="px-1 text-xs font-bold text-gray-700">Area footer</legend><div id="landingFooterSectionsList" class="mt-2 space-y-2"></div></fieldset>
+</div>
+<div class="mt-3 flex justify-end"><button type="button" onclick="saveSuperSpas1LandingConfig()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-floppy-disk"></i> Simpan tampilan</button></div>
+</section>
+<section class="light-card space-y-3 rounded-xl border border-gray-200 p-4">
+<div><h3 class="text-sm font-bold text-gray-900">Buat pembaruan / pengumuman publik</h3><p class="mt-1 text-xs text-gray-500">Foto opsional (JPG, PNG, WebP maks. 10 MB sebelum kompresi). Video memakai tautan YouTube; file video tidak diunggah.</p></div>
+<input id="publicSiteUpdateId" type="hidden">
+<input id="publicSiteUpdateImagePath" type="hidden">
+<div class="grid gap-3 md:grid-cols-2">
+<label class="block text-xs font-semibold text-gray-700">Judul<input id="publicSiteUpdateTitle" maxlength="140" required class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" placeholder="Contoh: Pembaruan aplikasi SPAS1"></label>
+<label class="block text-xs font-semibold text-gray-700">Kategori<input id="publicSiteUpdateCategory" maxlength="60" required class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" value="Pembaruan Aplikasi" placeholder="Pembaruan Aplikasi"></label>
+</div>
+<label class="block text-xs font-semibold text-gray-700">Ringkasan<input id="publicSiteUpdateSummary" maxlength="320" required class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" placeholder="Ringkasan singkat yang terlihat di kartu publik"></label>
+<label class="block text-xs font-semibold text-gray-700">Isi lengkap<textarea id="publicSiteUpdateContent" maxlength="8000" rows="5" required class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" placeholder="Detail pembaruan atau pengumuman untuk publik"></textarea></label>
+<div class="grid gap-3 md:grid-cols-2">
+<label class="block text-xs font-semibold text-gray-700">Foto (opsional)<input id="publicSiteUpdateImage" type="file" accept="image/png,image/jpeg,image/webp" class="mt-1 block w-full rounded-lg border border-gray-300 p-2 text-xs"><span id="publicSiteUpdateImageStatus" class="mt-1 block text-[11px] font-normal text-gray-500">Belum ada foto dipilih.</span></label>
+<label class="block text-xs font-semibold text-gray-700">Tautan video YouTube (opsional)<input id="publicSiteUpdateVideo" type="url" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 p-2.5 text-sm" placeholder="https://youtu.be/..."></label>
+</div>
+<div class="flex flex-wrap gap-2">
+<button type="button" onclick="saveSuperSpas1PublicUpdate('draft')" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700">Simpan Draft</button>
+<button type="button" onclick="previewSuperSpas1PublicUpdate()" class="rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800"><i class="fa-solid fa-eye"></i> Pratinjau</button>
+<button type="button" onclick="saveSuperSpas1PublicUpdate('published')" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white"><i class="fa-solid fa-paper-plane"></i> Terbitkan</button>
+<button type="button" onclick="resetSuperSpas1PublicUpdateForm()" class="rounded-lg border border-gray-300 px-3 py-2 text-xs font-bold text-gray-600">Bersihkan form</button>
+</div>
+<article id="publicSiteUpdatePreview" class="hidden rounded-xl border border-indigo-200 bg-indigo-50 p-4" aria-live="polite"></article>
+</section>
+<section class="light-card rounded-xl border border-gray-200 p-4">
+<div class="flex items-center justify-between gap-3"><div><h3 class="text-sm font-bold text-gray-900">Daftar pembaruan</h3><p class="mt-1 text-xs text-gray-500">Draft tidak tampil di landing page publik. Hanya status Published yang dapat dibaca publik.</p></div></div>
+<div id="publicSiteUpdateList" class="mt-3 space-y-2" aria-live="polite"><p class="text-xs text-gray-500">Memuat data...</p></div>
+</section>
+</section>
 <section id="tab-support-report" class="admin-tab space-y-4 hidden">
 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 <div><h2 class="text-lg sm:text-xl font-bold text-gray-900">Laporan sukarela Support Sky</h2><p class="mt-1 text-xs text-gray-500">Admin SPPG melaporkan untuk SPPG sendiri. SUPER ADMIN platform dapat memilih SPPG.</p></div>
@@ -7090,14 +7162,14 @@ return Number.isNaN(date.getTime())
 ? 'Waktu tidak tersedia'
 : date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 }
-function renderAdminInternalChatMessages(messages) {
+function renderAdminInternalChatMessages(messages, emptyMessage) {
 const list = document.getElementById('adminInternalChatMessages');
 if (!list) return;
 list.replaceChildren();
 if (!messages.length) {
 const empty = document.createElement('li');
 empty.className = 'py-8 text-center text-xs text-gray-500';
-empty.textContent = 'Belum ada pesan di percakapan ini. Kirim pesan untuk memulai.';
+empty.textContent = emptyMessage || 'Belum ada pesan di percakapan ini. Kirim pesan untuk memulai.';
 list.appendChild(empty);
 return;
 }
@@ -7125,7 +7197,14 @@ header.append(sender, time);
 const content = document.createElement('p');
 content.className = 'whitespace-pre-wrap break-words text-sm leading-6';
 content.textContent = message.content || '';
+if (message.isMine) {
+const receipt = document.createElement('span');
+receipt.className = 'super-chat-read-receipt mt-1 block text-right text-[10px]';
+receipt.textContent = message.readByRecipient ? 'Dibaca' : 'Terkirim';
+bubble.append(header, content, receipt);
+} else {
 bubble.append(header, content);
+}
 item.appendChild(bubble);
 list.appendChild(item);
 });
@@ -7164,15 +7243,19 @@ unread.textContent = thread.unreadCount > 99 ? '99+' : String(thread.unreadCount
 unread.setAttribute('aria-label', thread.unreadCount + ' pesan baru');
 row.appendChild(unread);
 }
+const presence = document.createElement('span');
+presence.className = 'super-chat-presence mt-1 block text-[10px] ' +
+(thread.sppgAdminOnline ? 'is-online' : 'is-offline');
+presence.textContent = 'SUPER ADMIN SPPG · ' + (thread.sppgAdminOnline ? 'Online' : 'Offline');
 const preview = document.createElement('span');
 preview.className = 'mt-2 block text-[11px] leading-5';
-preview.textContent = thread.lastSenderRole === 'sppg_admin'
-? 'Message from ' + (thread.lastSenderName || 'Super Admin SPPG') + ': ' + (thread.lastContent || '')
-: 'Message from SUPER SPAS1: ' + (thread.lastContent || '');
+preview.textContent = thread.unreadCount > 0
+? 'Pesan baru · klik untuk membaca'
+: 'Klik untuk membuka percakapan';
 const time = document.createElement('time');
 time.className = 'mt-1 block text-[10px]';
 time.textContent = formatSuperChatDate(thread.lastMessageAt);
-button.append(row, preview, time);
+button.append(row, presence, preview, time);
 container.appendChild(button);
 });
 }
@@ -7183,8 +7266,11 @@ const form = document.getElementById('adminInternalChatForm');
 const inbox = document.getElementById('superChatThreadsPane');
 if (inbox) inbox.classList.toggle('hidden', !isSuperSpas1ChatSession());
 if (title) title.textContent = thread ? 'Super Chat — ' + thread.sppgName : 'Pilih percakapan';
+const counterpartRole = isSuperSpas1ChatSession() ? 'SUPER ADMIN SPPG' : 'SUPER SPAS1';
+const counterpartPresence = thread && thread.counterpartOnline ? 'Online' : 'Offline';
 if (subtitle) subtitle.textContent = thread
 ? 'Message from ' + (isSuperSpas1ChatSession() ? 'Super Admin SPPG ' + thread.sppgName : 'SUPER SPAS1') +
+  ' · ' + counterpartRole + ': ' + counterpartPresence +
   ' · Pesan hanya terlihat oleh SPPG ini dan SUPER SPAS1.'
 : 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
 if (form) form.classList.toggle('hidden', !thread);
@@ -7206,8 +7292,9 @@ let loadedSppgId = '';
 try {
 let threads = [];
 let targetSppgId = '';
+let inbox = null;
 if (isSuperSpas1) {
-const inbox = await callSupabaseFunction('admin-internal-chat', { action: 'listThreads' });
+inbox = await callSupabaseFunction('admin-internal-chat', { action: 'listThreads' });
 if (!inbox || inbox.status !== 'success' || !Array.isArray(inbox.threads)) {
 throw new Error('Respons inbox Super Chat tidak valid.');
 }
@@ -7215,7 +7302,7 @@ threads = inbox.threads;
 renderAdminInternalChatThreads(threads);
 targetSppgId = requestedSppgId || adminInternalChatSelectedSppgId;
 if (!threads.some(function(thread) { return thread.sppgId === targetSppgId; })) {
-targetSppgId = threads.length ? threads[0].sppgId : '';
+targetSppgId = '';
 }
 adminInternalChatSelectedSppgId = targetSppgId;
 loadedSppgId = targetSppgId;
@@ -7226,8 +7313,12 @@ adminInternalChatSelectedSppgId = '';
 
 if (isSuperSpas1 && !targetSppgId) {
 setAdminInternalChatThread(null);
-renderAdminInternalChatMessages([]);
-if (status) status.textContent = 'Inbox diperbarui. Menunggu pesan pertama dari admin SPPG aktif.';
+renderAdminInternalChatMessages([], threads.length
+? 'Pilih percakapan SPPG dari inbox untuk melihat pesan.'
+: 'Belum ada percakapan dari SPPG aktif.');
+if (status) status.textContent = threads.length
+? 'Pilih percakapan SPPG di inbox untuk membaca atau membalas.'
+: 'Inbox diperbarui. Menunggu pesan pertama dari admin SPPG aktif.';
 return;
 }
 
@@ -7286,8 +7377,23 @@ status.textContent = 'Notifikasi pesan baru gagal diperbarui: ' + error.message;
 }
 }
 }
+async function sendAdminInternalChatHeartbeat() {
+if (!hasAdminInternalChatAccess() || !window.SPAS1_SUPABASE_SESSION) return;
+try {
+const result = await callSupabaseFunction('admin-internal-chat', { action: 'heartbeat' });
+if (!result || result.status !== 'success') throw new Error('Heartbeat tidak terkonfirmasi.');
+} catch (error) {
+console.error('Super Chat presence heartbeat failed:', error);
+const tab = document.getElementById('tab-internal-chat');
+const status = document.getElementById('adminInternalChatStatus');
+if (status && tab && !tab.classList.contains('hidden')) {
+status.textContent = 'Status online belum dapat diperbarui: ' + error.message;
+}
+}
+}
 function pollAdminInternalChat() {
 if (!hasAdminInternalChatAccess() || adminInternalChatLoading || adminInternalChatSending) return;
+sendAdminInternalChatHeartbeat();
 const tab = document.getElementById('tab-internal-chat');
 if (tab && !tab.classList.contains('hidden')) loadAdminInternalChat(true, adminInternalChatSelectedSppgId);
 else refreshAdminInternalChatUnreadCount();
@@ -7295,6 +7401,7 @@ else refreshAdminInternalChatUnreadCount();
 function startAdminInternalChatPolling() {
 stopAdminInternalChatPolling();
 if (!hasAdminInternalChatAccess()) return;
+sendAdminInternalChatHeartbeat();
 refreshAdminInternalChatUnreadCount();
 adminInternalChatPollTimer = window.setInterval(pollAdminInternalChat, 15000);
 }
@@ -7430,6 +7537,456 @@ errorCell.textContent = needsMfa
 : 'Data belum dimuat: ' + message;
 errorRow.appendChild(errorCell);
 rows.appendChild(errorRow);
+}
+}
+
+const superSpas1LandingSections = {
+main: [
+{ key: 'brand', label: 'Identitas & versi aplikasi' },
+{ key: 'modules', label: 'Kartu modul' },
+{ key: 'testimonials', label: 'Testimoni' }
+],
+footer: [
+{ key: 'adminLogin', label: 'Akses SUPER ADMIN' },
+{ key: 'news', label: 'Radar Info Terbaru' },
+{ key: 'projectActions', label: 'Info proyek, instalasi & demo' },
+{ key: 'about', label: 'Tentang Kami' },
+{ key: 'supportSponsor', label: 'Support Sky & Sponsor' },
+{ key: 'socialLinks', label: 'Tautan media sosial' },
+{ key: 'copyright', label: 'Hak cipta & teknologi' }
+]
+};
+const defaultSuperSpas1LandingConfig = {
+mainOrder: ['brand', 'modules', 'testimonials'],
+footerOrder: ['adminLogin', 'news', 'projectActions', 'about', 'supportSponsor', 'socialLinks', 'copyright'],
+visible: {
+brand: true, modules: true, testimonials: true, adminLogin: true, news: true,
+projectActions: true, about: true, supportSponsor: true, socialLinks: true, copyright: true
+}
+};
+let superSpas1LandingConfig = null;
+let superSpas1PublicUpdates = [];
+function cloneSuperSpas1LandingConfig(value) {
+return JSON.parse(JSON.stringify(value));
+}
+function normalizeSuperSpas1LandingConfig(value) {
+if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Pengaturan section landing page tidak valid.');
+const keys = superSpas1LandingSections.main.concat(superSpas1LandingSections.footer).map(function(section) { return section.key; });
+const mainOrder = value.mainOrder;
+const footerOrder = value.footerOrder;
+const visible = value.visible;
+const isValidOrder = function(order, expected) {
+return Array.isArray(order) && order.length === expected.length &&
+new Set(order).size === expected.length &&
+order.every(function(key) { return expected.includes(key); });
+};
+if (!isValidOrder(mainOrder, superSpas1LandingSections.main.map(function(section) { return section.key; })) ||
+!isValidOrder(footerOrder, superSpas1LandingSections.footer.map(function(section) { return section.key; })) ||
+!visible || typeof visible !== 'object' || Array.isArray(visible) ||
+Object.keys(visible).length !== keys.length ||
+keys.some(function(key) { return typeof visible[key] !== 'boolean'; })) {
+throw new Error('Urutan atau status tampilan section landing page tidak lengkap.');
+}
+return {
+mainOrder: mainOrder.slice(),
+footerOrder: footerOrder.slice(),
+visible: keys.reduce(function(result, key) { result[key] = visible[key]; return result; }, {})
+};
+}
+function setSuperSpas1SiteStatus(message, isError) {
+const status = document.getElementById('superSpas1SiteStatus');
+if (!status) return;
+status.textContent = message;
+status.className = isError ? 'text-xs leading-5 text-rose-700' : 'text-xs leading-5 text-gray-600';
+}
+function renderSuperSpas1LandingSectionList(group) {
+if (!superSpas1LandingConfig || !superSpas1LandingSections[group]) return;
+const container = document.getElementById(group === 'main' ? 'landingMainSectionsList' : 'landingFooterSectionsList');
+if (!container) return;
+container.replaceChildren();
+const orderKey = group === 'main' ? 'mainOrder' : 'footerOrder';
+superSpas1LandingConfig[orderKey].forEach(function(key, index) {
+const definition = superSpas1LandingSections[group].find(function(item) { return item.key === key; });
+if (!definition) return;
+const row = document.createElement('div');
+row.className = 'flex items-center gap-2 rounded-lg border border-gray-100 bg-white p-2';
+const checkbox = document.createElement('input');
+checkbox.type = 'checkbox';
+checkbox.checked = superSpas1LandingConfig.visible[key];
+checkbox.className = 'h-4 w-4 accent-emerald-600';
+checkbox.setAttribute('aria-label', 'Tampilkan ' + definition.label);
+checkbox.addEventListener('change', function() { superSpas1LandingConfig.visible[key] = checkbox.checked; });
+const label = document.createElement('span');
+label.className = 'min-w-0 flex-1 text-xs font-semibold text-gray-700';
+label.textContent = definition.label;
+row.append(checkbox, label);
+[-1, 1].forEach(function(direction) {
+const button = document.createElement('button');
+button.type = 'button';
+button.className = 'rounded-md border border-gray-200 px-2 py-1 text-xs font-bold text-gray-600 disabled:opacity-40';
+button.textContent = direction < 0 ? '↑' : '↓';
+button.disabled = direction < 0 ? index === 0 : index === superSpas1LandingConfig[orderKey].length - 1;
+button.setAttribute('aria-label', (direction < 0 ? 'Naikkan ' : 'Turunkan ') + definition.label);
+button.addEventListener('click', function() {
+const nextIndex = index + direction;
+const order = superSpas1LandingConfig[orderKey];
+if (nextIndex < 0 || nextIndex >= order.length) return;
+[order[index], order[nextIndex]] = [order[nextIndex], order[index]];
+renderSuperSpas1LandingSectionList(group);
+});
+row.appendChild(button);
+});
+container.appendChild(row);
+});
+}
+function applySuperSpas1LandingConfig(value) {
+const config = normalizeSuperSpas1LandingConfig(value);
+const main = document.querySelector('#view-home [data-landing-group="main"]');
+const footer = document.querySelector('#view-home [data-landing-group="footer"]');
+if (!main || !footer) return;
+main.dataset.landingManaged = 'true';
+footer.dataset.landingManaged = 'true';
+config.mainOrder.forEach(function(key, index) {
+const section = main.querySelector('[data-landing-section="' + key + '"]');
+if (!section) return;
+section.style.order = String(index);
+section.style.display = config.visible[key] ? '' : 'none';
+});
+const footerElements = {
+adminLogin: footer.querySelector('[data-landing-section="adminLogin"]'),
+news: footer.querySelector('[data-landing-section="news"]'),
+projectActions: footer.querySelector('[data-landing-section="projectActions"]'),
+about: footer.querySelector('[data-landing-section="about"]'),
+supportSponsor: footer.querySelector('[data-landing-section="supportSponsor"]'),
+socialLinks: footer.querySelector('[data-landing-section="socialLinks"]'),
+copyright: footer.querySelector('[data-landing-section="copyright"]')
+};
+config.footerOrder.forEach(function(key, index) {
+const section = footerElements[key];
+if (!section) return;
+section.style.order = String(index * 10);
+section.style.gridArea = 'auto';
+section.style.display = config.visible[key] ? '' : 'none';
+const children = key === 'projectActions'
+? ['#btnProjectInfo', '#btnDownloadApp', '.home-live-demo-button']
+.map(function(selector) { return section.querySelector(selector); }).filter(Boolean)
+: key === 'supportSponsor'
+? ['.trakteer-link', '#btnSponsor']
+.map(function(selector) { return section.querySelector(selector); }).filter(Boolean)
+: key === 'copyright'
+? ['.home-footer-copyright > a', '.home-footer-powered']
+.map(function(selector) { return section.querySelector(selector); }).filter(Boolean)
+: [];
+children.forEach(function(child, childIndex) {
+child.style.order = String(index * 10 + childIndex + 1);
+child.style.gridArea = 'auto';
+});
+});
+superSpas1LandingConfig = config;
+}
+function renderSuperSpas1PublicUpdateList() {
+const list = document.getElementById('publicSiteUpdateList');
+if (!list) return;
+list.replaceChildren();
+if (!superSpas1PublicUpdates.length) {
+const empty = document.createElement('p');
+empty.className = 'text-xs text-gray-500';
+empty.textContent = 'Belum ada pembaruan. Buat draft atau terbitkan informasi pertama.';
+list.appendChild(empty);
+return;
+}
+superSpas1PublicUpdates.forEach(function(item) {
+const row = document.createElement('article');
+row.className = 'flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:flex-row sm:items-center';
+const copy = document.createElement('div');
+copy.className = 'min-w-0 flex-1';
+const title = document.createElement('h4');
+title.className = 'text-sm font-bold text-gray-900';
+title.textContent = item.title || 'Tanpa judul';
+const summary = document.createElement('p');
+summary.className = 'mt-1 text-xs leading-5 text-gray-600';
+summary.textContent = item.summary || '';
+const meta = document.createElement('p');
+meta.className = 'mt-1 text-[11px] font-semibold ' + (item.status === 'published' ? 'text-emerald-700' : 'text-amber-700');
+meta.textContent = (item.status === 'published' ? 'Published' : 'Draft') +
+(item.published_at ? ' · ' + new Date(item.published_at).toLocaleString('id-ID') : '');
+copy.append(title, summary, meta);
+row.appendChild(copy);
+const actions = document.createElement('div');
+actions.className = 'flex shrink-0 gap-2';
+const edit = document.createElement('button');
+edit.type = 'button';
+edit.className = 'rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800';
+edit.textContent = 'Edit / Pratinjau';
+edit.addEventListener('click', function() {
+populateSuperSpas1PublicUpdateForm(item);
+previewSuperSpas1PublicUpdate();
+document.getElementById('publicSiteUpdateTitle').focus();
+});
+const remove = document.createElement('button');
+remove.type = 'button';
+remove.className = 'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700';
+remove.textContent = 'Hapus';
+remove.addEventListener('click', function() { deleteSuperSpas1PublicUpdate(item.id, remove); });
+actions.append(edit, remove);
+row.appendChild(actions);
+list.appendChild(row);
+});
+}
+async function loadSuperSpas1SiteManager() {
+const list = document.getElementById('publicSiteUpdateList');
+if (!list) return;
+setSuperSpas1SiteStatus('Memuat pengaturan dan pembaruan publik...', false);
+list.replaceChildren();
+const loading = document.createElement('p');
+loading.className = 'text-xs text-gray-500';
+loading.textContent = 'Memuat data...';
+list.appendChild(loading);
+try {
+const results = await Promise.all([
+callSupabaseFunction('super-spas1', { action: 'listPublicSiteUpdates' }),
+callSupabaseFunction('super-spas1', { action: 'getLandingConfig' })
+]);
+if (!results[0] || results[0].status !== 'success' || !Array.isArray(results[0].updates) ||
+!results[1] || results[1].status !== 'success') {
+throw new Error('Respons pengaturan landing page tidak valid.');
+}
+superSpas1PublicUpdates = results[0].updates;
+superSpas1LandingConfig = normalizeSuperSpas1LandingConfig(results[1].config || defaultSuperSpas1LandingConfig);
+applySuperSpas1LandingConfig(superSpas1LandingConfig);
+renderSuperSpas1LandingSectionList('main');
+renderSuperSpas1LandingSectionList('footer');
+renderSuperSpas1PublicUpdateList();
+setSuperSpas1SiteStatus('Pengaturan dan ' + superSpas1PublicUpdates.length + ' pembaruan berhasil dimuat.', false);
+} catch (error) {
+setSuperSpas1SiteStatus('Pengaturan landing page gagal dimuat: ' + (error.message || 'kesalahan tidak diketahui.'), true);
+list.replaceChildren();
+const message = document.createElement('p');
+message.className = 'text-xs text-rose-700';
+message.textContent = 'Data belum dimuat: ' + (error.message || 'kesalahan tidak diketahui.');
+list.appendChild(message);
+}
+}
+async function saveSuperSpas1LandingConfig() {
+if (!superSpas1LandingConfig) {
+setSuperSpas1SiteStatus('Muat pengaturan landing page terlebih dahulu.', true);
+return;
+}
+setSuperSpas1SiteStatus('Menyimpan urutan dan visibilitas section...', false);
+try {
+const result = await callSupabaseFunction('super-spas1', {
+action: 'saveLandingConfig',
+config: superSpas1LandingConfig
+});
+if (!result || result.status !== 'success' || !result.config) throw new Error('Pengaturan landing page belum tersimpan.');
+applySuperSpas1LandingConfig(result.config);
+renderSuperSpas1LandingSectionList('main');
+renderSuperSpas1LandingSectionList('footer');
+setSuperSpas1SiteStatus('Tampilan landing page berhasil disimpan dan telah diterapkan.', false);
+} catch (error) {
+setSuperSpas1SiteStatus('Pengaturan landing page gagal disimpan: ' + (error.message || 'kesalahan tidak diketahui.'), true);
+}
+}
+function safePublicYoutubeUrl(value) {
+const candidate = String(value || '').trim();
+if (!candidate) return '';
+try {
+const url = new URL(candidate);
+if (url.protocol !== 'https:' || url.username || url.password) return '';
+const host = url.hostname.toLowerCase();
+if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) return '';
+const videoId = host.endsWith('youtu.be') ? url.pathname.slice(1) :
+url.pathname === '/watch' ? url.searchParams.get('v') || '' :
+(url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})$/) || [])[1] || '';
+return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? url.toString() : '';
+} catch (_) {
+return '';
+}
+}
+function populateSuperSpas1PublicUpdateForm(item) {
+document.getElementById('publicSiteUpdateId').value = item.id || '';
+document.getElementById('publicSiteUpdateImagePath').value = item.image_path || '';
+document.getElementById('publicSiteUpdateTitle').value = item.title || '';
+document.getElementById('publicSiteUpdateCategory').value = item.category || 'Pembaruan Aplikasi';
+document.getElementById('publicSiteUpdateSummary').value = item.summary || '';
+document.getElementById('publicSiteUpdateContent').value = item.content || '';
+document.getElementById('publicSiteUpdateVideo').value = item.video_url || '';
+document.getElementById('publicSiteUpdateImage').value = '';
+document.getElementById('publicSiteUpdateImageStatus').textContent = item.image_path ? 'Foto tersimpan: ' + item.image_path : 'Belum ada foto dipilih.';
+}
+function resetSuperSpas1PublicUpdateForm() {
+document.getElementById('publicSiteUpdateId').value = '';
+document.getElementById('publicSiteUpdateImagePath').value = '';
+document.getElementById('publicSiteUpdateTitle').value = '';
+document.getElementById('publicSiteUpdateCategory').value = 'Pembaruan Aplikasi';
+document.getElementById('publicSiteUpdateSummary').value = '';
+document.getElementById('publicSiteUpdateContent').value = '';
+document.getElementById('publicSiteUpdateVideo').value = '';
+document.getElementById('publicSiteUpdateImage').value = '';
+document.getElementById('publicSiteUpdateImageStatus').textContent = 'Belum ada foto dipilih.';
+document.getElementById('publicSiteUpdatePreview').replaceChildren();
+document.getElementById('publicSiteUpdatePreview').classList.add('hidden');
+}
+function currentSuperSpas1PublicUpdate() {
+return {
+id: document.getElementById('publicSiteUpdateId').value.trim(),
+imagePath: document.getElementById('publicSiteUpdateImagePath').value.trim(),
+title: document.getElementById('publicSiteUpdateTitle').value.trim(),
+category: document.getElementById('publicSiteUpdateCategory').value.trim(),
+summary: document.getElementById('publicSiteUpdateSummary').value.trim(),
+content: document.getElementById('publicSiteUpdateContent').value.trim(),
+videoUrl: document.getElementById('publicSiteUpdateVideo').value.trim()
+};
+}
+function previewSuperSpas1PublicUpdate() {
+const item = currentSuperSpas1PublicUpdate();
+const preview = document.getElementById('publicSiteUpdatePreview');
+const safeVideoUrl = safePublicYoutubeUrl(item.videoUrl);
+if (!item.title || !item.category || !item.summary || !item.content || item.videoUrl && !safeVideoUrl) {
+setSuperSpas1SiteStatus('Lengkapi judul, kategori, ringkasan, isi, dan pastikan tautan video berasal dari YouTube.', true);
+return;
+}
+preview.replaceChildren();
+const heading = document.createElement('h4');
+heading.className = 'font-bold text-gray-900';
+heading.textContent = item.title;
+const meta = document.createElement('p');
+meta.className = 'mt-1 text-[11px] font-semibold text-indigo-700';
+meta.textContent = item.category + ' · Pratinjau (belum diterbitkan)';
+const summary = document.createElement('p');
+summary.className = 'mt-2 text-sm font-semibold text-gray-800';
+summary.textContent = item.summary;
+const content = document.createElement('p');
+content.className = 'mt-2 whitespace-pre-wrap text-xs leading-5 text-gray-700';
+content.textContent = item.content;
+preview.append(heading, meta, summary, content);
+const imagePath = item.imagePath;
+if (imagePath) {
+const image = document.createElement('img');
+image.className = 'mt-3 max-h-72 rounded-lg border border-gray-200 object-contain';
+image.alt = 'Foto pembaruan: ' + item.title;
+image.loading = 'lazy';
+configurePublicImage(image, imagePath, supabasePublicMediaUrl(imagePath));
+preview.appendChild(image);
+}
+if (safeVideoUrl) {
+const videoLink = document.createElement('a');
+videoLink.href = safeVideoUrl;
+videoLink.target = '_blank';
+videoLink.rel = 'noopener noreferrer';
+videoLink.className = 'mt-3 inline-flex items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white';
+videoLink.textContent = 'Tonton video YouTube';
+preview.appendChild(videoLink);
+}
+preview.classList.remove('hidden');
+setSuperSpas1SiteStatus('Pratinjau draft ditampilkan di panel editor; belum ada perubahan di halaman publik.', false);
+}
+async function uploadSuperSpas1LandingImage(file) {
+const dataUrl = await prepareAdminImage(file);
+const blob = imageDataUrlToBlob(dataUrl);
+if (!['image/jpeg', 'image/png', 'image/webp'].includes(blob.type) || blob.size > 3 * 1024 * 1024) {
+throw new Error('Foto harus berupa JPG, PNG, atau WebP maksimal 3 MB setelah kompresi.');
+}
+const signed = await callSupabaseFunction('super-spas1', {
+action: 'createLandingMediaUpload',
+mimeType: blob.type
+});
+if (!signed || signed.status !== 'success' || !signed.path || !signed.signedUrl || !signed.token) {
+throw new Error('URL unggah foto tidak valid.');
+}
+const uploadUrl = new URL(signed.signedUrl, window.SPAS1_SUPABASE_URL);
+const supabaseOrigin = new URL(window.SPAS1_SUPABASE_URL).origin;
+if (uploadUrl.origin !== supabaseOrigin) throw new Error('URL unggah Storage tidak berasal dari project Supabase.');
+if (!uploadUrl.pathname.startsWith('/storage/v1/object/upload/sign/spas1-media/global/landing/')) {
+if (uploadUrl.pathname.startsWith('/object/upload/sign/spas1-media/global/landing/')) {
+uploadUrl.pathname = '/storage/v1' + uploadUrl.pathname;
+} else {
+throw new Error('Jalur unggah Storage tidak valid.');
+}
+}
+if (!uploadUrl.searchParams.has('token')) uploadUrl.searchParams.set('token', signed.token);
+const response = await fetch(uploadUrl.toString(), {
+method: 'PUT',
+headers: { 'Content-Type': blob.type, 'x-upsert': 'false' },
+body: blob,
+cache: 'no-store'
+});
+if (!response.ok) {
+const message = await response.text();
+throw new Error('Foto gagal diunggah ke Supabase Storage (HTTP ' + response.status + '): ' + message.slice(0, 300));
+}
+return signed.path;
+}
+async function saveSuperSpas1PublicUpdate(status) {
+const item = currentSuperSpas1PublicUpdate();
+const previousImagePath = item.imagePath;
+const fileInput = document.getElementById('publicSiteUpdateImage');
+const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+if (!item.title || !item.category || !item.summary || !item.content || !['draft', 'published'].includes(status)) {
+setSuperSpas1SiteStatus('Lengkapi judul, kategori, ringkasan, dan isi sebelum menyimpan.', true);
+return;
+}
+if (item.videoUrl && !safePublicYoutubeUrl(item.videoUrl)) {
+setSuperSpas1SiteStatus('Tautan video harus berupa URL video YouTube yang valid.', true);
+return;
+}
+let newUploadPath = '';
+setSuperSpas1SiteStatus(status === 'published' ? 'Mengunggah media dan menerbitkan pembaruan...' : 'Mengunggah media dan menyimpan draft...', false);
+try {
+if (file) {
+newUploadPath = await uploadSuperSpas1LandingImage(file);
+item.imagePath = newUploadPath;
+document.getElementById('publicSiteUpdateImagePath').value = newUploadPath;
+}
+const result = await callSupabaseFunction('super-spas1', {
+action: 'savePublicSiteUpdate',
+id: item.id || undefined,
+title: item.title,
+category: item.category,
+summary: item.summary,
+content: item.content,
+imagePath: item.imagePath || null,
+videoUrl: item.videoUrl || null,
+status: status
+});
+if (!result || result.status !== 'success' || !result.update) throw new Error('Pembaruan publik belum tersimpan.');
+let imageCleanupWarning = '';
+if (previousImagePath && item.imagePath && previousImagePath !== item.imagePath) {
+try {
+await callSupabaseFunction('super-spas1', { action: 'deleteLandingMedia', path: previousImagePath });
+} catch (cleanupError) {
+imageCleanupWarning = ' Foto lama belum dibersihkan: ' + cleanupError.message;
+}
+}
+resetSuperSpas1PublicUpdateForm();
+await loadSuperSpas1SiteManager();
+loadPublicLandingUpdates();
+setSuperSpas1SiteStatus((status === 'published' ? 'Pembaruan berhasil diterbitkan untuk publik.' : 'Draft pembaruan berhasil disimpan.') + imageCleanupWarning, Boolean(imageCleanupWarning));
+} catch (error) {
+let message = error.message || 'kesalahan tidak diketahui.';
+if (newUploadPath) {
+try {
+await callSupabaseFunction('super-spas1', { action: 'deleteLandingMedia', path: newUploadPath });
+} catch (cleanupError) {
+message += ' File sementara juga gagal dibersihkan: ' + cleanupError.message;
+}
+}
+setSuperSpas1SiteStatus('Pembaruan publik gagal disimpan: ' + message, true);
+}
+}
+async function deleteSuperSpas1PublicUpdate(id, button) {
+if (!id || !confirm('Hapus pembaruan ini beserta foto yang hanya dipakai oleh pembaruan tersebut?')) return;
+if (button) button.disabled = true;
+setSuperSpas1SiteStatus('Menghapus pembaruan publik...', false);
+try {
+const result = await callSupabaseFunction('super-spas1', { action: 'deletePublicSiteUpdate', id: id });
+if (!result || result.status !== 'success') throw new Error('Pembaruan belum terhapus.');
+await loadSuperSpas1SiteManager();
+loadPublicLandingUpdates();
+setSuperSpas1SiteStatus('Pembaruan publik berhasil dihapus.', false);
+} catch (error) {
+if (button) button.disabled = false;
+setSuperSpas1SiteStatus('Pembaruan publik gagal dihapus: ' + (error.message || 'kesalahan tidak diketahui.'), true);
 }
 }
 
@@ -8115,7 +8672,8 @@ const segments = path.split('/');
 const tenantFolder = segments[0];
 const isLegacyFolder = tenantFolder === 'spas1';
 const isTenantFolder = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tenantFolder);
-if ((!isLegacyFolder && !isTenantFolder) || segments.length < 2 ||
+const isGlobalLandingFolder = tenantFolder === 'global' && segments[1] === 'landing';
+if ((!isLegacyFolder && !isTenantFolder && !isGlobalLandingFolder) || segments.length < 2 ||
 segments.some(function(segment) { return !segment || segment === '.' || segment === '..' || /[\\\u0000-\u001f\u007f?#]/.test(segment); })) return '';
 const url = new URL('/api/media', window.location.origin);
 url.searchParams.set('bucket', 'spas1-media');
@@ -9848,6 +10406,21 @@ const rows = await supabaseRequest('SPAS1_SETTINGS', { query: { select: 'Nilai',
 const data = rows[0] ? parseStoredValue(rows[0].Nilai) : {};
 return { status: 'success', data: data && typeof data === 'object' && !Array.isArray(data) ? data : {} };
 }
+case 'fetchPublicLandingConfig': {
+const rows = await supabaseRequest('spas1_public_site_config', { query: { select: 'config', id: 'eq.landing', limit: '1' } });
+return { status: 'success', config: rows[0] && rows[0].config ? rows[0].config : null };
+}
+case 'fetchPublicLandingUpdates': {
+const rows = await supabaseRequest('spas1_public_updates', {
+query: {
+select: 'id,title,category,summary,content,image_path,video_url,published_at',
+status: 'eq.published',
+order: 'published_at.desc',
+limit: '100'
+}
+});
+return { status: 'success', data: rows };
+}
 case 'saveSiteContent':
 requireSupabaseSession();
 if (!hasPlatformAdminClaim()) throw new Error('Pengelolaan testimoni lama hanya tersedia untuk admin platform.');
@@ -11024,9 +11597,13 @@ if (tabId === 'tab-super-spas1' && !hasSuperSpas1Claim()) {
 alert('Dashboard hanya tersedia untuk akun SUPER SPAS1.');
 return;
 }
+if (tabId === 'tab-super-spas1-site' && !hasSuperSpas1Claim()) {
+alert('Pengaturan landing page hanya tersedia untuk akun SUPER SPAS1.');
+return;
+}
 if (document.body.classList.contains('super-spas1-session') &&
-['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'].indexOf(tabId) === -1) {
-alert('Akun SUPER SPAS1 hanya dapat membuka dashboard global, permohonan SPPG, chat internal, dan pengaturan keamanan.');
+['tab-super-spas1', 'tab-super-spas1-site', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'].indexOf(tabId) === -1) {
+alert('Akun SUPER SPAS1 hanya dapat membuka dashboard global, permohonan SPPG, landing page, chat, dan pengaturan keamanan.');
 return;
 }
 document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
@@ -11068,6 +11645,7 @@ if (tabId === 'tab-registrations') loadVolunteerRegistrationRequests();
 if (tabId === 'tab-organization-requests') loadOrganizationRequests();
 if (tabId === 'tab-internal-chat') loadAdminInternalChat();
 if (tabId === 'tab-super-spas1') loadSuperSpas1Dashboard();
+if (tabId === 'tab-super-spas1-site') loadSuperSpas1SiteManager();
 if (tabId === 'tab-support-report') loadSupportSkyReportStatus();
 if (tabId === 'tab-audit') { initializeStockAuditDate(); loadStockMovements(); }
 if (tabId === 'tab-stock-opname') { initializeStockOpnameDate(); loadStockOpnames(); }
@@ -18094,6 +18672,8 @@ if (['emerald', 'ocean', 'royal', 'light'].indexOf(savedTheme) !== -1) changeCus
 else if (legacyLightTheme && !savedTheme) changeCustomTheme('light');
 loadPublicSiteSettings();
 loadPublicSiteContent();
+loadPublicLandingConfig();
+loadPublicLandingUpdates();
 loadPublicAnnouncements();
 loadPublicMedia();
 renderDayTabs();
@@ -18132,6 +18712,15 @@ if (initialUrl || storageUrl) image.src = initialUrl || storageUrl;
 }
 let publicAnnouncementData = null;
 let publicMediaData = null;
+let publicSiteUpdatesData = null;
+const publicLandingDefaultConfig = {
+mainOrder: ['brand', 'modules', 'testimonials'],
+footerOrder: ['adminLogin', 'news', 'projectActions', 'about', 'supportSponsor', 'socialLinks', 'copyright'],
+visible: {
+brand: true, modules: true, testimonials: true, adminLogin: true, news: true,
+projectActions: true, about: true, supportSponsor: true, socialLinks: true, copyright: true
+}
+};
 function renderNewsArchiveList(list, data, makeCard, loadingText, emptyText, errorText) {
 if (!list) return;
 list.replaceChildren();
@@ -18161,6 +18750,8 @@ data.forEach(function(item) { list.appendChild(makeCard(item, false)); });
 function renderNewsArchive() {
 renderNewsArchiveList(document.getElementById('newsArchiveList'), publicAnnouncementData, makeAnnouncementCard,
 'Memuat informasi terbaru...', 'Belum ada informasi terbaru.', 'Informasi belum dapat dimuat. Silakan coba beberapa saat lagi.');
+renderNewsArchiveList(document.getElementById('publicSiteUpdatesList'), publicSiteUpdatesData, makePublicSiteUpdateCard,
+'Memuat pembaruan aplikasi...', 'Belum ada pembaruan aplikasi terbaru.', 'Pembaruan aplikasi belum dapat dimuat. Silakan coba beberapa saat lagi.');
 renderNewsArchiveList(document.getElementById('mediaArchiveList'), publicMediaData, makeMediaCard,
 'Memuat poster...', 'Belum ada poster terbaru.', 'Poster belum dapat dimuat. Silakan coba beberapa saat lagi.');
 }
@@ -18172,6 +18763,7 @@ if (view) view.classList.add('hidden');
 });
 document.getElementById('view-news-archive').classList.remove('hidden');
 renderNewsArchive();
+loadPublicLandingUpdates();
 window.scrollTo(0, 0);
 }
 function bukaTestimoni() {
@@ -18248,6 +18840,62 @@ remove.setAttribute('aria-label', 'Hapus info: ' + formatAnnouncementText(announ
 remove.addEventListener('click', function() { deleteAnnouncement(announcement.id, remove); });
 article.appendChild(remove);
 }
+return article;
+}
+function makePublicSiteUpdateCard(item) {
+const article = document.createElement('article');
+article.className = 'home-news-item';
+article.setAttribute('role', 'button');
+article.tabIndex = 0;
+article.setAttribute('aria-label', 'Buka pembaruan: ' + formatAnnouncementText(item.title));
+const openDetails = function(event) {
+if (event) event.stopPropagation();
+bukaDetailInfo({
+category: item.category,
+date: String(item.published_at || '').slice(0, 10),
+title: item.title,
+content: item.content,
+posterFileId: item.image_path,
+posterUrl: item.image_path ? supabasePublicMediaUrl(item.image_path) : '',
+videoUrl: item.video_url || ''
+});
+};
+article.addEventListener('click', openDetails);
+article.addEventListener('keydown', function(event) {
+if (event.key === 'Enter' || event.key === ' ') {
+event.preventDefault();
+openDetails(event);
+}
+});
+const details = document.createElement('div');
+details.className = 'min-w-0 flex-1';
+const meta = document.createElement('div');
+meta.className = 'home-news-meta';
+const category = document.createElement('span');
+category.textContent = formatAnnouncementText(item.category);
+const date = document.createElement('span');
+date.textContent = formatAnnouncementDate(String(item.published_at || '').slice(0, 10));
+meta.append(category, date);
+const title = document.createElement('h3');
+title.textContent = formatAnnouncementText(item.title);
+const summary = document.createElement('p');
+summary.textContent = formatAnnouncementText(item.summary);
+details.append(meta, title, summary);
+if (item.video_url) {
+const videoLabel = document.createElement('span');
+videoLabel.className = 'mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-rose-300';
+videoLabel.innerHTML = '<i class="fa-brands fa-youtube" aria-hidden="true"></i> Video tersedia';
+details.appendChild(videoLabel);
+}
+if (item.image_path) {
+const image = document.createElement('img');
+image.alt = 'Foto pembaruan: ' + formatAnnouncementText(item.title);
+image.loading = 'lazy';
+image.className = 'home-media-image';
+configurePublicImage(image, item.image_path, supabasePublicMediaUrl(item.image_path));
+article.appendChild(image);
+}
+article.appendChild(details);
 return article;
 }
 function makeMediaCard(item, isAdmin) {
@@ -18330,12 +18978,50 @@ image.alt = 'Poster: ' + formatAnnouncementText(item.title);
 if (imageUrl) {
 configurePublicImage(image, imageFileId, imageUrl, function() { imageError.classList.remove('hidden'); });
 }
+const video = document.getElementById('announcementDetailVideo');
+const safeVideoUrl = safePublicYoutubeUrl(item.videoUrl || '');
+if (video) {
+video.classList.toggle('hidden', !safeVideoUrl);
+if (safeVideoUrl) video.href = safeVideoUrl;
+else video.removeAttribute('href');
+}
 document.body.classList.remove('home-screen-active');
 ['view-home', 'view-project-info', 'view-tutorial', 'view-about-us', 'view-sponsor', 'view-news-archive', 'modul-absensi', 'modul-menu', 'modul-stok', 'modul-joblist', 'view-admin'].forEach(function(id) {
 const view = document.getElementById(id);
 if (view) view.classList.add('hidden');
 });
 detail.classList.remove('hidden');
+}
+function loadPublicLandingUpdates() {
+callSupabaseAction('fetchPublicLandingUpdates', {}, function(res) {
+if (!res || res.status !== 'success' || !Array.isArray(res.data)) {
+publicSiteUpdatesData = { error: true };
+renderNewsArchive();
+return;
+}
+publicSiteUpdatesData = res.data;
+renderNewsArchive();
+}, function(error) {
+console.error('Gagal memuat pembaruan publik SPAS1:', error);
+publicSiteUpdatesData = { error: true };
+renderNewsArchive();
+});
+}
+function loadPublicLandingConfig() {
+callSupabaseAction('fetchPublicLandingConfig', {}, function(res) {
+if (!res || res.status !== 'success') {
+console.error('Respons pengaturan landing page tidak valid:', res);
+return;
+}
+if (!res.config) return;
+try {
+applySuperSpas1LandingConfig(res.config);
+} catch (error) {
+console.error('Pengaturan section landing page tidak valid:', error);
+}
+}, function(error) {
+console.error('Gagal memuat pengaturan landing page:', error);
+});
 }
 function loadPublicAnnouncements() {
 callSupabaseAction('fetchAnnouncements', {}, function(res) {

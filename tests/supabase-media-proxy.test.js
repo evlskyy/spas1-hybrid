@@ -88,6 +88,21 @@ test('public media requests stream from the allowlisted public bucket without ex
   assert.doesNotMatch(JSON.stringify(Array.from(response.headers)), /supabase\.co/i);
 });
 
+test('public global landing-page images are served through the same safe media proxy', async function() {
+  const calls = [];
+  const context = createMediaContext(async function(url) {
+    calls.push(String(url));
+    return new Response('landing-image', { status: 200, headers: { 'Content-Type': 'image/webp' } });
+  });
+  const response = await context.onRequest({
+    request: new Request('https://spas1.my.id/api/media?bucket=spas1-media&path=' + encodeURIComponent('global/landing/123e4567-e89b-12d3-a456-426614174000.webp'))
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'landing-image');
+  assert.equal(calls[0], supabaseUrl + '/storage/v1/object/public/spas1-media/global/landing/123e4567-e89b-12d3-a456-426614174000.webp');
+});
+
 test('invalid buckets, traversal paths, and private requests without login are rejected before object fetch', async function() {
   const calls = [];
   const context = createMediaContext(async function(url) {

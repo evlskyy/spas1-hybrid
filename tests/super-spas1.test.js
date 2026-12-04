@@ -14,6 +14,11 @@ test('SUPER SPAS1 UI and deployed app stay synchronized and expose only its port
   assert.match(source, /if \(hasSuperSpas1Claim\(\)\) \{\s*enterSuperSpas1Portal\(\);/);
   assert.match(source, /id="superSpas1Group" class="sidebar-settings-group hidden/);
   assert.match(source, /id="tab-super-spas1"/);
+  assert.match(source, /id="tab-super-spas1-site"/);
+  assert.match(source, /Landing Page &amp; Info Publik/);
+  assert.match(source, /data-landing-section="brand"/);
+  assert.match(source, /data-landing-section="modules"/);
+  assert.match(source, /data-landing-section="copyright"/);
   assert.match(source, /id="tab-support-report"/);
   assert.match(source, /body\.super-spas1-session #view-admin #adminHomeButton/);
   assert.match(source, /id="loginModeTabSuperSpas1"[^>]*role="tab"[^>]*>Login SUPER SPAS1/);
@@ -44,9 +49,33 @@ test('public SUPER SPAS1 login uses admin authentication, enforces the claim, an
 
 test('SUPER SPAS1 session restricts tab navigation and wipes view when its session expires', function() {
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
-  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'\]\.indexOf\(tabId\) === -1\)/);
+  assert.match(html, /if \(document\.body\.classList\.contains\('super-spas1-session'\) &&\s*\['tab-super-spas1', 'tab-super-spas1-site', 'tab-account-recovery', 'tab-organization-requests', 'tab-internal-chat'\]\.indexOf\(tabId\) === -1\)/);
   assert.match(html, /const wasSuperSpas1Session = document\.body\.classList\.contains\('super-spas1-session'\);[\s\S]*?if \(wasSuperSpas1Session\) \{\s*document\.body\.classList\.remove\('super-spas1-session'\);[\s\S]*?document\.getElementById\('view-admin'\)\.classList\.add\('hidden'\);/);
   assert.match(html, /window\.SPAS1_SUPABASE_SESSION = '';\s*window\.SPAS1_SUPABASE_REFRESH_TOKEN = '';/);
+});
+
+test('public landing updates and grouped section controls require SUPER SPAS1 MFA for writes', function() {
+  const edge = fs.readFileSync(path.join(root, 'supabase/functions/super-spas1/index.ts'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'supabase/super_spas1_public_site_migration.sql'), 'utf8');
+  const mediaProxy = fs.readFileSync(path.join(root, 'functions/api/media.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const protectedActions = edge.slice(
+    edge.indexOf('if ([\n      "listPublicSiteUpdates"'),
+    edge.indexOf('if (action === "dashboard")')
+  );
+  assert.match(protectedActions, /await requireSuperSpas1\(adminClient, user, token\)/);
+  assert.match(edge, /safeYoutubeUrl/);
+  assert.match(edge, /createSignedUploadUrl\(path\)/);
+  assert.match(edge, /validateLandingConfig/);
+  assert.match(migration, /alter table public\.spas1_public_updates enable row level security;/i);
+  assert.match(migration, /using \(status = 'published'\)/i);
+  assert.match(migration, /revoke all on public\.spas1_public_updates from public, anon, authenticated;/i);
+  assert.match(migration, /revoke all on public\.spas1_public_site_config from public, anon, authenticated;/i);
+  assert.match(mediaProxy, /first === "global" && segments\[1\] === "landing"/);
+  assert.match(html, /case 'fetchPublicLandingUpdates':/);
+  assert.match(html, /action: 'savePublicSiteUpdate'/);
+  assert.match(html, /saveSuperSpas1LandingConfig/);
+  assert.match(html, /uploadSuperSpas1LandingImage/);
 });
 
 test('SUPER SPAS1 logout returns to its dedicated login route and dashboard errors are visible', function() {

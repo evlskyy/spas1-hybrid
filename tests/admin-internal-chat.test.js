@@ -8,6 +8,7 @@ const app = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
 const deployedApp = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_migration.sql'), 'utf8');
 const sppgMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_sppg_migration.sql'), 'utf8');
+const presenceMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_presence_receipts_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/admin-internal-chat/index.ts'), 'utf8');
 const supabaseConfig = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
 
@@ -32,6 +33,13 @@ test('chat tables are server-only and migrated to tenant-scoped threads', functi
   assert.equal((sppgMigration.match(/having count\(\*\) = 1/g) || []).length, 2);
   assert.match(sppgMigration, /create or replace function public\.spas1_admin_internal_chat_inbox/);
   assert.match(sppgMigration, /grant execute on function public\.spas1_admin_internal_chat_inbox\(uuid\) to service_role/);
+  assert.match(presenceMigration, /reader_role in \('sppg_admin', 'super_spas1'\)/);
+  assert.match(presenceMigration, /create table if not exists public\.spas1_admin_internal_chat_presence/);
+  assert.match(presenceMigration, /revoke all on public\.spas1_admin_internal_chat_presence from public, anon, authenticated/);
+  assert.match(presenceMigration, /interval '30 days'/);
+  assert.match(presenceMigration, /'0 \* \* \* \*'/);
+  assert.match(presenceMigration, /drop function if exists public\.spas1_admin_internal_chat_inbox\(uuid\)/);
+  assert.doesNotMatch(presenceMigration, /last_content/);
 });
 
 test('chat Edge Function verifies active SPPG membership, SUPER SPAS1 MFA, and bounded text messages', function() {
@@ -45,11 +53,15 @@ test('chat Edge Function verifies active SPPG membership, SUPER SPAS1 MFA, and b
   assert.match(edgeFunction, /isSuperSpas1MfaSatisfied\(adminClient, user\.id, token\)/);
   assert.match(edgeFunction, /isMfaSatisfied\(adminClient, user\.id, token\)/);
   assert.match(edgeFunction, /action === "listThreads"/);
+  assert.match(edgeFunction, /action === "heartbeat"/);
   assert.match(edgeFunction, /action === "unreadCount"/);
   assert.match(edgeFunction, /action === "list"/);
   assert.match(edgeFunction, /action === "send"/);
   assert.match(edgeFunction, /senderRole = actor\.kind === "sppg_admin" \? "sppg_admin" : "super_spas1"/);
   assert.match(edgeFunction, /`Super Admin SPPG \$\{thread\.sppgName\}`/);
+  assert.match(edgeFunction, /readByRecipient:/);
+  assert.match(edgeFunction, /Date\.now\(\) - 60_000/);
+  assert.doesNotMatch(edgeFunction, /lastContent: String\(thread\.last_content/);
   assert.match(edgeFunction, /content\.length > 2000/);
 });
 
@@ -63,10 +75,20 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/'tab-organization-requests', 'tab-internal-chat'/);
   appContains(/content\.textContent = message\.content \|\| ''/);
   appContains(/action: 'listThreads'/);
+  const loadChat = app.slice(
+    app.indexOf('async function loadAdminInternalChat'),
+    app.indexOf('function selectAdminInternalChatThread')
+  );
+  assert.match(loadChat, /let inbox = null;\s*if \(isSuperSpas1\) \{\s*inbox = await/);
+  assert.match(loadChat, /targetSppgId = '';/);
+  assert.ok(!app.includes('thread.lastContent'), 'Super SPAS1 inbox cards must hide message text');
   appContains(/Message from ' \+ \(message\.sender_name \|\| 'Super Admin SPPG'\)/);
   appContains(/Message from SUPER SPAS1/);
   appContains(/super-chat-message-bubble\.is-mine/);
   appContains(/super-chat-thread-button\.is-selected/);
+  appContains(/thread\.unreadCount > 0\s*\? 'Pesan baru · klik untuk membaca'/);
+  appContains(/message\.readByRecipient \? 'Dibaca' : 'Terkirim'/);
+  appContains(/action: 'heartbeat'/);
   appContains(/text-gray-500, \.text-gray-600, \.text-gray-700, \.text-gray-900/);
   appContains(/window\.setInterval\(pollAdminInternalChat, 15000\)/);
   appContains(/callSupabaseFunction\('admin-internal-chat', \{ action: 'unreadCount' \}\)/);
