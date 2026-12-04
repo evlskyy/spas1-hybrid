@@ -1730,6 +1730,7 @@ body.app-light-mode #view-admin .site-settings-heading p { color: #4B5563 !impor
 .admin-settings-subnav { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid #E5E7EB; margin-left: 15px; }
 .admin-settings-subnav .sidebar-link { padding-top: 9px; padding-bottom: 9px; font-size: 11px; }
 #superSpas1Group > .sidebar-link { font-size: 11px; }
+#view-admin :is(#nav-tab-support-report, #nav-tab-internal-chat) { font-size: 11px !important; }
 body.super-spas1-session #view-admin #adminThemeToggle,
 body.super-spas1-session #view-admin #adminHomeButton { display: none !important; }
 body.super-spas1-session #view-admin #adminPortalLogoFrame [data-brand-logo="true"] { display: none !important; }
@@ -5874,13 +5875,13 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 </div>
 <button id="nav-tab-support-report" onclick="switchAdminTab('tab-support-report', this)" class="sidebar-link order-6 md:order-5 p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-heart w-5"></i><span>Laporan Support Sky</span></button>
-<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link order-6 md:order-5 p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
+<button id="nav-tab-internal-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link order-6 md:order-5 p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatAdminBadge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 <div id="superSpas1Group" class="sidebar-settings-group hidden order-4">
 <div class="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">SUPER SPAS1</div>
 <button id="nav-tab-super-spas1" onclick="switchAdminTab('tab-super-spas1', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-chart-line w-5"></i><span>Dashboard Global</span></button>
 <button id="nav-tab-super-spas1-organization-requests" onclick="switchAdminTab('tab-organization-requests', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-building-circle-check w-5"></i><span>Permohonan SPPG</span></button>
 <button id="nav-tab-super-spas1-site" onclick="switchAdminTab('tab-super-spas1-site', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-globe w-5"></i><span>Landing Page &amp; Info Publik</span></button>
-<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
+<button id="nav-tab-super-spas1-chat" onclick="switchAdminTab('tab-internal-chat', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-comments w-5"></i><span>Super Chat</span><span id="internalChatSuperSpas1Badge" class="hidden min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white" aria-label="Pesan baru">0</span></button>
 <button id="nav-tab-super-spas1-security" onclick="switchAdminTab('tab-account-recovery', this)" class="sidebar-link p-2.5 md:px-3 md:py-2.5 rounded-xl transition text-center md:text-left text-gray-600 hover:bg-gray-50 flex items-center justify-center md:justify-start gap-2 whitespace-nowrap"><i class="fa-solid fa-shield-halved w-5"></i><span>Keamanan &amp; 2FA</span></button>
 </div>
 <div id="akuntanGroup" class="sidebar-settings-group order-6 md:order-5">
@@ -6572,6 +6573,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <div id="superChatThreadsPane" class="hidden light-card rounded-xl border border-gray-200 p-3 sm:p-4">
 <h3 class="text-sm font-bold text-gray-900">Inbox SPPG aktif</h3>
 <p class="mt-1 text-xs text-gray-500">Pilih percakapan; pesan tiap SPPG hanya terlihat oleh SPPG tersebut dan SUPER SPAS1.</p>
+<button id="superChatArchiveFilterButton" type="button" onclick="toggleAdminInternalChatArchiveFilter()" class="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Tampilkan arsip pribadi</button>
 <div id="superChatThreads" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"><p class="text-xs text-gray-500">Memuat inbox...</p></div>
 </div>
 <div id="adminInternalChatPanel" class="light-card overflow-hidden rounded-xl border border-gray-200">
@@ -6581,7 +6583,34 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <h3 id="superChatThreadTitle" class="text-sm font-bold text-gray-900">Percakapan dengan SUPER SPAS1</h3>
 <p id="superChatThreadSubtitle" class="mt-1 text-xs text-gray-500">Pesan hanya terlihat oleh admin SPPG ini dan SUPER SPAS1.</p>
 </div>
-<button id="adminInternalChatCloseButton" type="button" onclick="closeAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tutup Chat</button>
+<div class="flex flex-wrap gap-2">
+<button id="adminInternalChatArchiveButton" type="button" onclick="toggleAdminInternalChatArchive()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">Arsipkan chat</button>
+<button id="adminInternalChatExportButton" type="button" onclick="exportAdminInternalChat()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Ekspor ZIP</button>
+<button id="adminInternalChatDriveBackupButton" type="button" onclick="exportAdminInternalChatToDrive()" class="super-chat-refresh-button rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-100"><i class="fa-brands fa-google-drive" aria-hidden="true"></i> Backup ke Google Drive</button>
+<button id="adminInternalChatSettingsButton" type="button" onclick="toggleAdminInternalChatSettings()" aria-expanded="false" aria-controls="adminInternalChatSettings" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-gear" aria-hidden="true"></i> Pengaturan</button>
+<button id="adminInternalChatCloseButton" type="button" onclick="closeAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tutup Chat</button>
+</div>
+</div>
+<div id="adminInternalChatSettings" class="hidden border-b border-gray-200 bg-gray-50 px-4 py-3">
+<p class="mb-2 text-xs font-bold text-gray-800">Pengaturan pribadi di perangkat akun ini</p>
+<div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-700">
+<label class="inline-flex items-center gap-2"><input id="adminInternalChatSoundSetting" type="checkbox" checked onchange="saveAdminInternalChatSettings()"> Bunyi notifikasi pesan</label>
+<label class="inline-flex items-center gap-2"><input id="adminInternalChatAutoDownloadSetting" type="checkbox" checked onchange="saveAdminInternalChatSettings()"> Tampilkan otomatis foto dan suara</label>
+</div>
+<div class="mt-3 flex flex-wrap items-end gap-2">
+<label for="adminInternalChatNotificationSoundSelect" class="text-xs font-semibold text-gray-700">Nada notifikasi
+<select id="adminInternalChatNotificationSoundSelect" onchange="selectAdminInternalChatNotificationSound(this.value)" class="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs text-gray-800">
+<option value="classic">Klasik</option><option value="soft">Lembut</option><option value="bright">Ceria</option><option value="custom">File pilihan perangkat</option>
+</select>
+</label>
+<input id="adminInternalChatCustomSoundInput" type="file" accept="audio/*" class="hidden" onchange="saveAdminInternalChatCustomSound(this)">
+<button type="button" onclick="document.getElementById('adminInternalChatCustomSoundInput').click()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Pilih file suara</button>
+<button type="button" onclick="previewAdminInternalChatNotificationSound()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-play" aria-hidden="true"></i> Coba suara</button>
+<button type="button" onclick="clearAdminInternalChatCustomSound()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Hapus file pilihan</button>
+</div>
+<p id="adminInternalChatCustomSoundName" class="mt-1 text-[11px] text-gray-500">File suara kustom belum dipilih.</p>
+<p class="mt-1 text-[11px] text-gray-500">File audio hingga 5 MB dan 30 detik disimpan hanya di browser/perangkat ini, tidak diunggah.</p>
+<p id="adminInternalChatSettingsStatus" class="mt-2 text-[11px] text-gray-500" role="status"></p>
 </div>
 <ol id="adminInternalChatMessages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
@@ -6590,6 +6619,21 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan ke SUPER SPAS1..." class="min-h-12 flex-1 resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
 <button id="adminInternalChatSendButton" type="submit" class="rounded-lg bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
 </div>
+<div class="mt-2 flex flex-wrap items-center gap-2">
+<input id="adminInternalChatPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'image')">
+<input id="adminInternalChatFileInput" type="file" accept=".pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'file')">
+<button type="button" onclick="document.getElementById('adminInternalChatPhotoInput').click()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-regular fa-image" aria-hidden="true"></i> Foto</button>
+<button type="button" onclick="document.getElementById('adminInternalChatFileInput').click()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> File</button>
+<button type="button" onclick="sendAdminInternalChatLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lokasi</button>
+<button type="button" onclick="startAdminInternalChatLiveLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Bagikan lokasi live</button>
+<button id="adminInternalChatStopLiveLocationButton" type="button" onclick="stopAdminInternalChatLiveLocation()" class="hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Hentikan lokasi live</button>
+<button type="button" onclick="toggleAdminInternalChatEmojiPicker()" aria-expanded="false" aria-controls="adminInternalChatEmojiPicker" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-regular fa-face-smile" aria-hidden="true"></i> Emoji</button>
+<button id="adminInternalChatVoiceButton" type="button" onclick="toggleAdminInternalChatVoiceRecording()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice note</button>
+</div>
+<div id="adminInternalChatEmojiPicker" class="hidden mt-2 flex-wrap gap-1" role="group" aria-label="Pilih emoji">
+<button type="button" onclick="insertAdminInternalChatEmoji('😊')" aria-label="Senyum" class="rounded p-2 text-xl hover:bg-gray-100">😊</button><button type="button" onclick="insertAdminInternalChatEmoji('😂')" aria-label="Tertawa" class="rounded p-2 text-xl hover:bg-gray-100">😂</button><button type="button" onclick="insertAdminInternalChatEmoji('❤️')" aria-label="Hati" class="rounded p-2 text-xl hover:bg-gray-100">❤️</button><button type="button" onclick="insertAdminInternalChatEmoji('👍')" aria-label="Jempol" class="rounded p-2 text-xl hover:bg-gray-100">👍</button><button type="button" onclick="insertAdminInternalChatEmoji('🙏')" aria-label="Terima kasih" class="rounded p-2 text-xl hover:bg-gray-100">🙏</button><button type="button" onclick="insertAdminInternalChatEmoji('😍')" aria-label="Kagum" class="rounded p-2 text-xl hover:bg-gray-100">😍</button><button type="button" onclick="insertAdminInternalChatEmoji('🥰')" aria-label="Sayang" class="rounded p-2 text-xl hover:bg-gray-100">🥰</button><button type="button" onclick="insertAdminInternalChatEmoji('🔥')" aria-label="Api" class="rounded p-2 text-xl hover:bg-gray-100">🔥</button><button type="button" onclick="insertAdminInternalChatEmoji('🎉')" aria-label="Perayaan" class="rounded p-2 text-xl hover:bg-gray-100">🎉</button><button type="button" onclick="insertAdminInternalChatEmoji('✅')" aria-label="Selesai" class="rounded p-2 text-xl hover:bg-gray-100">✅</button><button type="button" onclick="insertAdminInternalChatEmoji('💯')" aria-label="Seratus" class="rounded p-2 text-xl hover:bg-gray-100">💯</button><button type="button" onclick="insertAdminInternalChatEmoji('😭')" aria-label="Menangis" class="rounded p-2 text-xl hover:bg-gray-100">😭</button>
+</div>
+<p id="adminInternalChatMediaStatus" class="mt-2 min-h-4 text-[11px] text-gray-500" role="status" aria-live="polite"></p>
 <p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
 </div>
@@ -7151,6 +7195,34 @@ let adminInternalChatSending = false;
 let adminInternalChatSelectedSppgId = '';
 let adminInternalChatPendingSppgId = '';
 let adminInternalChatPanelClosed = false;
+let adminInternalChatArchivedFilter = false;
+let adminInternalChatThreadsCache = [];
+let adminInternalChatLoadedThreadId = '';
+let adminInternalChatSettingsLoaded = false;
+let adminInternalChatSettings = { sound_notifications: true, auto_download_media: true };
+let adminInternalChatNotificationSound = 'classic';
+let adminInternalChatCustomSound = null;
+let adminInternalChatCustomSoundName = '';
+let adminInternalChatGoogleDriveClientId = '';
+let adminInternalChatGoogleDriveScriptPromise = null;
+let adminInternalChatMessageIds = new Set();
+let adminInternalChatHasMessageSnapshot = false;
+let adminInternalChatRenderedMessages = '';
+let adminInternalChatMediaUrlCache = new Map();
+let adminInternalChatLiveLocationMessageId = '';
+let adminInternalChatLiveLocationSppgId = '';
+let adminInternalChatCurrentThread = null;
+let adminInternalChatLiveLocationWatchId = null;
+let adminInternalChatLiveLocationTimer = null;
+let adminInternalChatLastPosition = null;
+let adminInternalChatLastLocationSentAt = 0;
+let adminInternalChatLiveLocationUpdating = false;
+let adminInternalChatMediaRecorder = null;
+let adminInternalChatMediaStream = null;
+let adminInternalChatRecordingTimer = null;
+let adminInternalChatRecordingStartedAt = 0;
+let adminInternalChatRecordingThreadId = '';
+let adminInternalChatDiscardRecording = false;
 function hasAdminInternalChatAccess() {
 if (hasSuperSpas1Claim()) return true;
 if (window.SPAS1_AUTH_ROLE !== 'admin') return false;
@@ -7188,9 +7260,495 @@ return Number.isNaN(date.getTime())
 ? 'Waktu tidak tersedia'
 : date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 }
+function adminInternalChatPayload(payload, sppgId) {
+const request = Object.assign({}, payload || {});
+if (isSuperSpas1ChatSession()) {
+const selectedSppgId = sppgId || adminInternalChatSelectedSppgId;
+if (!selectedSppgId) throw new Error('Pilih percakapan SPPG terlebih dahulu.');
+request.sppgId = selectedSppgId;
+}
+return request;
+}
+async function loadAdminInternalChatSettings() {
+const result = await callSupabaseFunction('admin-internal-chat', { action: 'getSettings' });
+if (!result || result.status !== 'success' || !result.settings ||
+typeof result.settings.sound_notifications !== 'boolean' ||
+typeof result.settings.auto_download_media !== 'boolean') {
+throw new Error('Respons pengaturan Super Chat tidak valid.');
+}
+adminInternalChatSettings = result.settings;
+adminInternalChatSettingsLoaded = true;
+const sound = document.getElementById('adminInternalChatSoundSetting');
+const autoDownload = document.getElementById('adminInternalChatAutoDownloadSetting');
+if (sound) sound.checked = adminInternalChatSettings.sound_notifications;
+if (autoDownload) autoDownload.checked = adminInternalChatSettings.auto_download_media;
+try {
+await loadAdminInternalChatNotificationSound();
+} catch (error) {
+const settingsStatus = document.getElementById('adminInternalChatSettingsStatus');
+if (settingsStatus) settingsStatus.textContent = 'Nada kustom lokal gagal dimuat: ' + error.message;
+console.error('Super Chat local notification sound load failed:', error);
+}
+try {
+await loadAdminInternalChatGoogleDriveConfig();
+} catch (error) {
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status) status.textContent = 'Konfigurasi Google Drive gagal dimuat: ' + error.message;
+console.error('Super Chat Google Drive configuration load failed:', error);
+}
+}
+async function loadAdminInternalChatGoogleDriveConfig() {
+const result = await callSupabaseFunction('admin-internal-chat', { action: 'getGoogleDriveConfig' });
+if (!result || result.status !== 'success' || typeof result.configured !== 'boolean' ||
+(result.configured && typeof result.clientId !== 'string')) {
+throw new Error('Respons konfigurasi Google Drive tidak valid.');
+}
+adminInternalChatGoogleDriveClientId = result.configured ? result.clientId : '';
+if (!adminInternalChatGoogleDriveClientId) return;
+await loadAdminInternalChatGoogleIdentityServices();
+}
+function loadAdminInternalChatGoogleIdentityServices() {
+if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+if (adminInternalChatGoogleDriveScriptPromise) return adminInternalChatGoogleDriveScriptPromise;
+adminInternalChatGoogleDriveScriptPromise = new Promise(function(resolve, reject) {
+const script = document.createElement('script');
+script.src = 'https://accounts.google.com/gsi/client';
+script.async = true;
+script.onload = function() {
+if (window.google && window.google.accounts && window.google.accounts.oauth2) resolve();
+else reject(new Error('Google Identity Services tidak tersedia.'));
+};
+script.onerror = function() { reject(new Error('Skrip Google Identity Services gagal dimuat.')); };
+document.head.appendChild(script);
+}).catch(function(error) {
+adminInternalChatGoogleDriveScriptPromise = null;
+throw error;
+});
+return adminInternalChatGoogleDriveScriptPromise;
+}
+function requestAdminInternalChatGoogleDriveToken() {
+return new Promise(function(resolve, reject) {
+if (!window.google || !window.google.accounts || !window.google.accounts.oauth2 ||
+!adminInternalChatGoogleDriveClientId) {
+reject(new Error('Google Drive belum siap. Muat ulang Super Chat lalu coba lagi.'));
+return;
+}
+let settled = false;
+const timeout = window.setTimeout(function() {
+finish(new Error('Izin Google belum selesai. Coba backup lagi.'));
+}, 180000);
+function finish(error, accessToken) {
+if (settled) return;
+settled = true;
+window.clearTimeout(timeout);
+if (error) reject(error);
+else resolve(accessToken);
+}
+const tokenClient = window.google.accounts.oauth2.initTokenClient({
+client_id: adminInternalChatGoogleDriveClientId,
+scope: 'https://www.googleapis.com/auth/drive.file',
+include_granted_scopes: true,
+callback: function(response) {
+if (!response || response.error || !response.access_token) {
+finish(new Error('Google tidak memberikan izin akses Drive.'));
+return;
+}
+finish(null, response.access_token);
+},
+error_callback: function(error) {
+finish(new Error(error && error.type === 'popup_closed'
+? 'Jendela izin Google ditutup sebelum selesai.'
+: 'Jendela izin Google gagal dibuka. Izinkan pop-up lalu coba lagi.'));
+}
+});
+try {
+tokenClient.requestAccessToken({ prompt: 'select_account' });
+} catch (error) {
+finish(new Error('Jendela izin Google gagal dibuka: ' + error.message));
+}
+});
+}
+async function uploadAdminInternalChatZipToGoogleDrive(zip, fileName, accessToken) {
+const startResponse = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink', {
+method: 'POST',
+headers: {
+'Authorization': 'Bearer ' + accessToken,
+'Content-Type': 'application/json; charset=UTF-8',
+'X-Upload-Content-Type': 'application/zip',
+'X-Upload-Content-Length': String(zip.size)
+},
+body: JSON.stringify({ name: fileName, mimeType: 'application/zip' })
+});
+if (!startResponse.ok) {
+throw new Error('Google Drive menolak permintaan unggah awal (HTTP ' + startResponse.status + ').');
+}
+const uploadUrl = startResponse.headers.get('Location');
+if (!uploadUrl || new URL(uploadUrl).origin !== 'https://www.googleapis.com') {
+throw new Error('Google Drive tidak mengembalikan alamat unggah yang valid.');
+}
+const uploadResponse = await fetch(uploadUrl, {
+method: 'PUT',
+headers: {
+'Authorization': 'Bearer ' + accessToken,
+'Content-Type': 'application/zip'
+},
+body: zip
+});
+if (!uploadResponse.ok) {
+throw new Error('Unggah arsip ke Google Drive gagal (HTTP ' + uploadResponse.status + ').');
+}
+const uploadedFile = await uploadResponse.json();
+if (!uploadedFile || typeof uploadedFile.id !== 'string') {
+throw new Error('Google Drive tidak mengonfirmasi file yang diunggah.');
+}
+return {
+id: uploadedFile.id,
+name: uploadedFile.name || fileName,
+url: uploadedFile.webViewLink || 'https://drive.google.com/open?id=' + encodeURIComponent(uploadedFile.id)
+};
+}
+function adminInternalChatLocalSoundKey() {
+const tokenParts = String(window.SPAS1_SUPABASE_SESSION || '').split('.');
+if (!tokenParts[1]) throw new Error('Sesi akun tidak tersedia untuk menyimpan nada lokal.');
+try {
+const base64 = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+const binary = atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
+const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, function(character) {
+return character.charCodeAt(0);
+})));
+if (typeof claims.sub !== 'string' || !claims.sub) throw new Error('ID akun tidak tersedia.');
+return claims.sub;
+} catch (error) {
+throw new Error('ID akun untuk pengaturan nada lokal tidak dapat dibaca: ' + error.message);
+}
+}
+function openAdminInternalChatLocalSettingsDatabase() {
+return new Promise(function(resolve, reject) {
+if (!window.indexedDB) {
+reject(new Error('Penyimpanan lokal browser tidak tersedia.'));
+return;
+}
+const request = window.indexedDB.open('spas1-super-chat-local-settings', 1);
+request.onupgradeneeded = function() {
+const database = request.result;
+if (!database.objectStoreNames.contains('notification-sounds')) {
+database.createObjectStore('notification-sounds');
+}
+};
+request.onsuccess = function() { resolve(request.result); };
+request.onerror = function() { reject(new Error('Penyimpanan lokal browser gagal dibuka.')); };
+request.onblocked = function() { reject(new Error('Tutup tab SPAS1 lain agar penyimpanan lokal dapat diperbarui.')); };
+});
+}
+async function getAdminInternalChatLocalSound() {
+const database = await openAdminInternalChatLocalSettingsDatabase();
+return await new Promise(function(resolve, reject) {
+const transaction = database.transaction('notification-sounds', 'readonly');
+const request = transaction.objectStore('notification-sounds').get(adminInternalChatLocalSoundKey());
+request.onsuccess = function() { resolve(request.result || null); };
+request.onerror = function() { reject(new Error('Nada lokal tidak dapat dibaca.')); };
+transaction.oncomplete = function() { database.close(); };
+transaction.onerror = function() { database.close(); reject(new Error('Pembacaan nada lokal gagal.')); };
+});
+}
+async function putAdminInternalChatLocalSound(record) {
+const database = await openAdminInternalChatLocalSettingsDatabase();
+return await new Promise(function(resolve, reject) {
+const transaction = database.transaction('notification-sounds', 'readwrite');
+transaction.objectStore('notification-sounds').put(record, adminInternalChatLocalSoundKey());
+transaction.oncomplete = function() { database.close(); resolve(); };
+transaction.onerror = function() { database.close(); reject(new Error('Pilihan nada lokal gagal disimpan.')); };
+transaction.onabort = function() { database.close(); reject(new Error('Penyimpanan nada lokal dibatalkan.')); };
+});
+}
+async function deleteAdminInternalChatLocalSound() {
+const database = await openAdminInternalChatLocalSettingsDatabase();
+return await new Promise(function(resolve, reject) {
+const transaction = database.transaction('notification-sounds', 'readwrite');
+transaction.objectStore('notification-sounds').delete(adminInternalChatLocalSoundKey());
+transaction.oncomplete = function() { database.close(); resolve(); };
+transaction.onerror = function() { database.close(); reject(new Error('File suara lokal gagal dihapus.')); };
+transaction.onabort = function() { database.close(); reject(new Error('Penghapusan file suara lokal dibatalkan.')); };
+});
+}
+async function loadAdminInternalChatNotificationSound() {
+const record = await getAdminInternalChatLocalSound();
+const selector = document.getElementById('adminInternalChatNotificationSoundSelect');
+const name = document.getElementById('adminInternalChatCustomSoundName');
+if (record && ['classic', 'soft', 'bright'].includes(record.soundType)) {
+adminInternalChatNotificationSound = record.soundType;
+adminInternalChatCustomSound = record.blob instanceof Blob ? record.blob : null;
+adminInternalChatCustomSoundName = adminInternalChatCustomSound ? String(record.name || 'File audio') : '';
+} else if (record && record.soundType === 'custom' && record.blob instanceof Blob) {
+adminInternalChatNotificationSound = 'custom';
+adminInternalChatCustomSound = record.blob;
+adminInternalChatCustomSoundName = String(record.name || 'File audio');
+} else {
+adminInternalChatNotificationSound = 'classic';
+adminInternalChatCustomSound = null;
+adminInternalChatCustomSoundName = '';
+}
+if (selector) selector.value = adminInternalChatNotificationSound;
+if (name) name.textContent = adminInternalChatCustomSound
+? 'Nada perangkat: ' + adminInternalChatCustomSoundName
+: 'File suara kustom belum dipilih.';
+}
+async function selectAdminInternalChatNotificationSound(soundType) {
+const selector = document.getElementById('adminInternalChatNotificationSoundSelect');
+const settingsStatus = document.getElementById('adminInternalChatSettingsStatus');
+if (!['classic', 'soft', 'bright', 'custom'].includes(soundType)) {
+if (settingsStatus) settingsStatus.textContent = 'Pilihan nada tidak dikenal.';
+return;
+}
+if (soundType === 'custom') {
+if (adminInternalChatCustomSound) {
+adminInternalChatNotificationSound = 'custom';
+return;
+}
+if (selector) selector.value = adminInternalChatNotificationSound;
+document.getElementById('adminInternalChatCustomSoundInput').click();
+return;
+}
+try {
+await putAdminInternalChatLocalSound({
+soundType: soundType,
+name: adminInternalChatCustomSoundName,
+blob: adminInternalChatCustomSound
+});
+adminInternalChatNotificationSound = soundType;
+const name = document.getElementById('adminInternalChatCustomSoundName');
+if (name) name.textContent = adminInternalChatCustomSound
+? 'Nada perangkat: ' + adminInternalChatCustomSoundName
+: 'File suara kustom belum dipilih.';
+if (settingsStatus) settingsStatus.textContent = 'Nada notifikasi disimpan hanya di perangkat ini.';
+} catch (error) {
+if (selector) selector.value = adminInternalChatNotificationSound;
+if (settingsStatus) settingsStatus.textContent = 'Nada notifikasi gagal disimpan: ' + error.message;
+console.error('Super Chat notification sound selection failed:', error);
+}
+}
+function inspectAdminInternalChatSoundFile(file) {
+return new Promise(function(resolve, reject) {
+const objectUrl = URL.createObjectURL(file);
+const audio = new Audio();
+let finished = false;
+const timeout = window.setTimeout(function() {
+finish(new Error('Durasi file audio tidak dapat diperiksa.'));
+}, 15000);
+function finish(error, duration) {
+if (finished) return;
+finished = true;
+window.clearTimeout(timeout);
+audio.removeAttribute('src');
+audio.load();
+URL.revokeObjectURL(objectUrl);
+if (error) reject(error);
+else resolve(duration);
+}
+audio.preload = 'metadata';
+audio.addEventListener('loadedmetadata', function() {
+const duration = Number(audio.duration);
+if (!Number.isFinite(duration) || duration <= 0) {
+finish(new Error('Durasi file audio tidak valid.'));
+} else if (duration > 30) {
+finish(new Error('Durasi file suara maksimal 30 detik.'));
+} else {
+finish(null, duration);
+}
+}, { once: true });
+audio.addEventListener('error', function() {
+finish(new Error('Format audio tidak dapat dipratinjau oleh browser ini.'));
+}, { once: true });
+audio.src = objectUrl;
+});
+}
+async function saveAdminInternalChatCustomSound(input) {
+const file = input && input.files && input.files[0];
+const settingsStatus = document.getElementById('adminInternalChatSettingsStatus');
+if (!file) return;
+try {
+if (!file.type || !file.type.toLowerCase().startsWith('audio/')) {
+throw new Error('Pilih file audio yang didukung oleh browser.');
+}
+if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+throw new Error('Ukuran file suara maksimal 5 MB.');
+}
+await inspectAdminInternalChatSoundFile(file);
+await putAdminInternalChatLocalSound({
+soundType: 'custom',
+name: String(file.name || 'Nada kustom').slice(0, 120),
+mimeType: file.type,
+blob: file
+});
+adminInternalChatNotificationSound = 'custom';
+adminInternalChatCustomSound = file;
+adminInternalChatCustomSoundName = String(file.name || 'Nada kustom').slice(0, 120);
+const selector = document.getElementById('adminInternalChatNotificationSoundSelect');
+if (selector) selector.value = 'custom';
+const name = document.getElementById('adminInternalChatCustomSoundName');
+if (name) name.textContent = 'Nada perangkat: ' + adminInternalChatCustomSoundName;
+if (settingsStatus) settingsStatus.textContent = 'Nada kustom tersimpan di perangkat ini saja.';
+} catch (error) {
+if (settingsStatus) settingsStatus.textContent = 'File suara gagal disimpan: ' + error.message;
+console.error('Super Chat custom sound save failed:', error);
+} finally {
+input.value = '';
+}
+}
+async function clearAdminInternalChatCustomSound() {
+const settingsStatus = document.getElementById('adminInternalChatSettingsStatus');
+try {
+await deleteAdminInternalChatLocalSound();
+adminInternalChatCustomSound = null;
+adminInternalChatNotificationSound = 'classic';
+adminInternalChatCustomSoundName = '';
+const selector = document.getElementById('adminInternalChatNotificationSoundSelect');
+const name = document.getElementById('adminInternalChatCustomSoundName');
+if (selector) selector.value = 'classic';
+if (name) name.textContent = 'File suara kustom belum dipilih.';
+if (settingsStatus) settingsStatus.textContent = 'File suara lokal dihapus; nada klasik dipilih.';
+} catch (error) {
+if (settingsStatus) settingsStatus.textContent = 'File suara gagal dihapus: ' + error.message;
+console.error('Super Chat custom sound delete failed:', error);
+}
+}
+function previewAdminInternalChatNotificationSound() {
+playAdminInternalChatNotification(true);
+}
+function playAdminInternalChatNotification(preview) {
+if (adminInternalChatNotificationSound === 'custom' && adminInternalChatCustomSound) {
+const objectUrl = URL.createObjectURL(adminInternalChatCustomSound);
+const audio = new Audio(objectUrl);
+audio.volume = 0.65;
+const stopAfter = preview ? 30000 : 5000;
+const timer = window.setTimeout(function() {
+audio.pause();
+URL.revokeObjectURL(objectUrl);
+}, stopAfter);
+audio.addEventListener('ended', function() {
+window.clearTimeout(timer);
+URL.revokeObjectURL(objectUrl);
+}, { once: true });
+audio.play().catch(function(error) {
+window.clearTimeout(timer);
+URL.revokeObjectURL(objectUrl);
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'Browser tidak dapat memutar nada kustom: ' + error.message;
+console.warn('Super Chat custom notification sound could not play:', error);
+});
+return;
+}
+if (!window.AudioContext && !window.webkitAudioContext) return;
+try {
+const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+const context = new AudioContextConstructor();
+const patterns = {
+classic: [880, 660],
+soft: [659],
+bright: [1046, 784, 1046]
+};
+const frequencies = patterns[adminInternalChatNotificationSound] || patterns.classic;
+frequencies.forEach(function(frequency, index) {
+const startAt = context.currentTime + index * 0.14;
+const oscillator = context.createOscillator();
+const gain = context.createGain();
+oscillator.type = 'sine';
+oscillator.frequency.value = frequency;
+gain.gain.setValueAtTime(0.0001, startAt);
+gain.gain.exponentialRampToValueAtTime(0.07, startAt + 0.025);
+gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.13);
+oscillator.connect(gain);
+gain.connect(context.destination);
+oscillator.start(startAt);
+oscillator.stop(startAt + 0.14);
+if (index === frequencies.length - 1) oscillator.onended = function() { context.close(); };
+});
+} catch (error) {
+console.warn('Bunyi notifikasi Super Chat tidak dapat diputar:', error);
+}
+}
+async function getAdminInternalChatAttachmentUrl(message) {
+const cached = adminInternalChatMediaUrlCache.get(message.id);
+if (cached && cached.expiresAt > Date.now()) return cached.url;
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'getAttachmentUrl',
+messageId: message.id
+}, message.sppg_id));
+if (!result || result.status !== 'success' || typeof result.signedUrl !== 'string') {
+throw new Error('Tautan lampiran privat tidak valid.');
+}
+const url = new URL(result.signedUrl, window.SPAS1_SUPABASE_URL);
+const supabaseOrigin = new URL(window.SPAS1_SUPABASE_URL).origin;
+if (url.origin !== supabaseOrigin ||
+!url.pathname.includes('/storage/v1/object/sign/spas1-admin-internal-chat/')) {
+throw new Error('Tautan lampiran tidak berasal dari penyimpanan privat Super Chat.');
+}
+adminInternalChatMediaUrlCache.set(message.id, { url: url.toString(), expiresAt: Date.now() + 240000 });
+return url.toString();
+}
+async function openAdminInternalChatAttachment(message, container, messageType, automatic) {
+if (container.dataset.loading === 'true' || container.dataset.loaded === 'true') return;
+container.dataset.loading = 'true';
+const button = container.querySelector('button');
+if (button && !automatic) button.disabled = true;
+try {
+const signedUrl = await getAdminInternalChatAttachmentUrl(message);
+container.dataset.loaded = 'true';
+if (messageType === 'image') {
+const image = document.createElement('img');
+image.className = 'mt-2 max-h-80 max-w-full rounded-lg object-contain';
+image.alt = message.metadata && message.metadata.file_name ? message.metadata.file_name : 'Foto Super Chat';
+image.loading = 'lazy';
+image.src = signedUrl;
+image.onerror = function() {
+const download = document.createElement('a');
+download.className = 'text-xs font-semibold text-indigo-600 underline';
+download.href = signedUrl;
+download.download = String(message.metadata && message.metadata.file_name || 'Foto');
+download.textContent = 'Pratinjau foto gagal dimuat · unduh foto';
+image.replaceWith(download);
+};
+if (button) button.replaceWith(image);
+else container.appendChild(image);
+} else if (messageType === 'voice') {
+const audio = document.createElement('audio');
+audio.className = 'mt-2 w-full max-w-sm';
+audio.controls = true;
+audio.preload = 'none';
+audio.src = signedUrl;
+if (button) button.replaceWith(audio);
+else container.appendChild(audio);
+} else {
+const link = document.createElement('a');
+link.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 underline';
+link.href = signedUrl;
+link.download = String(message.metadata && message.metadata.file_name || 'Lampiran');
+link.textContent = 'Unduh ' + String(message.metadata && message.metadata.file_name || 'lampiran');
+link.target = '_blank';
+link.rel = 'noopener noreferrer';
+if (button) button.replaceWith(link);
+else container.appendChild(link);
+}
+} catch (error) {
+container.dataset.loading = 'false';
+if (button) {
+button.disabled = false;
+button.textContent = 'Lampiran gagal dimuat · coba lagi';
+}
+console.error('Super Chat attachment failed:', error);
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status) status.textContent = 'Lampiran gagal dimuat: ' + error.message;
+}
+}
 function renderAdminInternalChatMessages(messages, emptyMessage) {
 const list = document.getElementById('adminInternalChatMessages');
 if (!list) return;
+const incomingMessageArrived = adminInternalChatHasMessageSnapshot && messages.some(function(message) {
+return !message.isMine && !adminInternalChatMessageIds.has(message.id);
+});
+if (incomingMessageArrived && adminInternalChatSettings.sound_notifications) playAdminInternalChatNotification();
+adminInternalChatMessageIds = new Set(messages.map(function(message) { return message.id; }).filter(Boolean));
+adminInternalChatHasMessageSnapshot = true;
 list.replaceChildren();
 if (!messages.length) {
 const empty = document.createElement('li');
@@ -7212,8 +7770,10 @@ sender.className = 'text-xs font-bold';
 sender.textContent = message.isMine
 ? 'Anda · ' + (message.sender_name || 'Admin')
 : message.sender_role === 'sppg_admin'
-? 'Message from ' + (message.sender_name || 'Super Admin SPPG')
-: 'Message from SUPER SPAS1';
+? 'Message from Super Admin'
+: message.sender_role === 'super_spas1'
+? 'Message from SUPER SPAS1'
+: 'Message from ' + (message.sender_name || 'Admin');
 const time = document.createElement('time');
 time.className = 'super-chat-message-time text-[10px]';
 const timestamp = new Date(message.created_at);
@@ -7223,13 +7783,64 @@ header.append(sender, time);
 const content = document.createElement('p');
 content.className = 'whitespace-pre-wrap break-words text-sm leading-6';
 content.textContent = message.content || '';
+const messageType = message.message_type || 'text';
+if (messageType === 'location' || messageType === 'live_location') {
+const metadata = message.metadata && typeof message.metadata === 'object' ? message.metadata : {};
+const latitude = Number(metadata.latitude);
+const longitude = Number(metadata.longitude);
+if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
+latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180) {
+const mapLink = document.createElement('a');
+mapLink.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 underline';
+mapLink.href = 'https://maps.google.com/?q=' + encodeURIComponent(latitude + ',' + longitude);
+mapLink.target = '_blank';
+mapLink.rel = 'noopener noreferrer';
+const locationExpired = typeof metadata.expires_at === 'string' &&
+Date.parse(metadata.expires_at) <= Date.now();
+const locationIsLive = messageType === 'live_location' && metadata.is_live === true && !locationExpired;
+mapLink.textContent = messageType === 'live_location'
+? (locationIsLive ? 'Lihat lokasi live' : 'Lihat lokasi terakhir')
+: 'Lihat lokasi di peta';
+bubble.append(header, content, mapLink);
+if (messageType === 'live_location') {
+const liveStatus = document.createElement('span');
+liveStatus.className = 'mt-1 block text-[10px] text-gray-500';
+liveStatus.textContent = locationIsLive
+? 'Lokasi live aktif · terakhir diperbarui ' + formatSuperChatDate(metadata.updated_at || message.created_at)
+: locationExpired ? 'Lokasi live kedaluwarsa otomatis' : 'Berbagi lokasi live dihentikan';
+bubble.appendChild(liveStatus);
+}
+} else {
+bubble.append(header, content);
+}
+} else if (messageType === 'image' || messageType === 'file' || messageType === 'voice') {
+const metadata = message.metadata && typeof message.metadata === 'object' ? message.metadata : {};
+const media = document.createElement('div');
+media.className = 'mt-2';
+const mediaButton = document.createElement('button');
+mediaButton.type = 'button';
+mediaButton.className = 'rounded-lg border border-gray-300 bg-white/70 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-white';
+mediaButton.textContent = messageType === 'image'
+? 'Lihat foto · ' + (metadata.file_name || 'Foto')
+: messageType === 'voice'
+? 'Putar pesan suara · ' + (metadata.duration_seconds ? Math.ceil(metadata.duration_seconds) + ' dtk' : '')
+: 'Unduh file · ' + (metadata.file_name || 'Lampiran');
+mediaButton.addEventListener('click', function() {
+openAdminInternalChatAttachment(message, media, messageType);
+});
+media.appendChild(mediaButton);
+bubble.append(header, content, media);
+if (messageType !== 'file' && adminInternalChatSettings.auto_download_media) {
+openAdminInternalChatAttachment(message, media, messageType, true);
+}
+} else {
+bubble.append(header, content);
+}
 if (message.isMine) {
 const receipt = document.createElement('span');
 receipt.className = 'super-chat-read-receipt mt-1 block text-right text-[10px]';
 receipt.textContent = message.readByRecipient ? 'Dibaca' : 'Terkirim';
-bubble.append(header, content, receipt);
-} else {
-bubble.append(header, content);
+bubble.appendChild(receipt);
 }
 item.appendChild(bubble);
 list.appendChild(item);
@@ -7239,14 +7850,21 @@ list.scrollTop = list.scrollHeight;
 function renderAdminInternalChatThreads(threads) {
 const container = document.getElementById('superChatThreads');
 if (!container) return;
+adminInternalChatThreadsCache = threads;
 container.replaceChildren();
-if (!threads.length) {
+const visibleThreads = threads.filter(function(thread) {
+return Boolean(thread.isArchived) === adminInternalChatArchivedFilter;
+});
+if (!visibleThreads.length) {
 const empty = document.createElement('p');
 empty.className = 'text-xs text-gray-500';
-empty.textContent = 'Belum ada pesan dari SPPG aktif.';
+empty.textContent = adminInternalChatArchivedFilter
+? 'Belum ada percakapan di arsip pribadi.'
+: 'Belum ada pesan dari SPPG aktif.';
 container.appendChild(empty);
 return;
 }
+threads = visibleThreads;
 threads.forEach(function(thread) {
 const button = document.createElement('button');
 button.type = 'button';
@@ -7264,7 +7882,7 @@ title.textContent = thread.sppgName || 'SPPG';
 row.appendChild(title);
 if (thread.unreadCount > 0) {
 const unread = document.createElement('span');
-unread.className = 'min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-center text-[10px] font-black text-white';
+unread.className = 'min-w-5 rounded-full bg-pink-600 px-1.5 py-0.5 text-center text-[10px] font-black text-white';
 unread.textContent = thread.unreadCount > 99 ? '99+' : String(thread.unreadCount);
 unread.setAttribute('aria-label', thread.unreadCount + ' pesan baru');
 row.appendChild(unread);
@@ -7272,7 +7890,7 @@ row.appendChild(unread);
 const presence = document.createElement('span');
 presence.className = 'super-chat-presence mt-1 block text-[10px] ' +
 (thread.sppgAdminOnline ? 'is-online' : 'is-offline');
-presence.textContent = 'SUPER ADMIN SPPG · ' + (thread.sppgAdminOnline ? 'Online' : 'Offline');
+presence.textContent = 'SUPER ADMIN · ' + (thread.sppgAdminOnline ? 'Online' : 'Offline');
 const preview = document.createElement('span');
 preview.className = 'mt-2 block text-[11px] leading-5';
 preview.textContent = thread.unreadCount > 0
@@ -7281,25 +7899,42 @@ preview.textContent = thread.unreadCount > 0
 const time = document.createElement('time');
 time.className = 'mt-1 block text-[10px]';
 time.textContent = formatSuperChatDate(thread.lastMessageAt);
+const archived = document.createElement('span');
+archived.className = 'mt-2 inline-block rounded bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-700';
+archived.textContent = 'Arsip pribadi';
 button.append(row, presence, preview, time);
+if (thread.isArchived) button.appendChild(archived);
 container.appendChild(button);
 });
+const filterButton = document.getElementById('superChatArchiveFilterButton');
+if (filterButton) filterButton.textContent = adminInternalChatArchivedFilter ? 'Tampilkan inbox aktif' : 'Tampilkan arsip pribadi';
 }
 function setAdminInternalChatThread(thread) {
+adminInternalChatCurrentThread = thread || null;
 const title = document.getElementById('superChatThreadTitle');
 const subtitle = document.getElementById('superChatThreadSubtitle');
 const form = document.getElementById('adminInternalChatForm');
 const inbox = document.getElementById('superChatThreadsPane');
+const archiveButton = document.getElementById('adminInternalChatArchiveButton');
+const exportButton = document.getElementById('adminInternalChatExportButton');
 if (inbox) inbox.classList.toggle('hidden', !isSuperSpas1ChatSession());
 if (title) title.textContent = thread ? 'Super Chat — ' + thread.sppgName : 'Pilih percakapan';
-const counterpartRole = isSuperSpas1ChatSession() ? 'SUPER ADMIN SPPG' : 'SUPER SPAS1';
+const counterpartRole = isSuperSpas1ChatSession() ? 'SUPER ADMIN' : 'SUPER SPAS1';
 const counterpartPresence = thread && thread.counterpartOnline ? 'Online' : 'Offline';
 if (subtitle) subtitle.textContent = thread
-? 'Message from ' + (isSuperSpas1ChatSession() ? 'Super Admin SPPG ' + thread.sppgName : 'SUPER SPAS1') +
+? 'Message from ' + (isSuperSpas1ChatSession() ? 'Super Admin' : 'SUPER SPAS1') +
   ' · ' + counterpartRole + ': ' + counterpartPresence +
   ' · Pesan hanya terlihat oleh SPPG ini dan SUPER SPAS1.'
 : 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
 if (form) form.classList.toggle('hidden', !thread);
+if (archiveButton) {
+archiveButton.disabled = !thread;
+archiveButton.textContent = thread && thread.isArchived ? 'Kembalikan dari arsip' : 'Arsipkan chat';
+}
+if (exportButton) exportButton.disabled = !thread;
+if (thread && thread.isArchived && subtitle) {
+subtitle.textContent += ' · Arsip pribadi Anda';
+}
 }
 function closeAdminInternalChatPanel() {
 adminInternalChatPanelClosed = true;
@@ -7335,6 +7970,7 @@ adminInternalChatLoading = true;
 if (status && !quiet) status.textContent = 'Memuat Super Chat...';
 let loadedSppgId = '';
 try {
+if (!adminInternalChatSettingsLoaded) await loadAdminInternalChatSettings();
 let threads = [];
 let targetSppgId = '';
 let inbox = null;
@@ -7373,8 +8009,18 @@ const result = await callSupabaseFunction('admin-internal-chat', payload);
 if (!result || result.status !== 'success' || !Array.isArray(result.messages) || !result.thread) {
 throw new Error('Respons riwayat Super Chat tidak valid.');
 }
+if (adminInternalChatLoadedThreadId !== result.thread.sppgId) {
+adminInternalChatMessageIds = new Set();
+adminInternalChatHasMessageSnapshot = false;
+adminInternalChatRenderedMessages = '';
+adminInternalChatLoadedThreadId = result.thread.sppgId;
+}
 setAdminInternalChatThread(result.thread);
+const renderedMessages = JSON.stringify(result.messages);
+if (renderedMessages !== adminInternalChatRenderedMessages) {
 renderAdminInternalChatMessages(result.messages);
+adminInternalChatRenderedMessages = renderedMessages;
+}
 if (isSuperSpas1) {
 const selectedThread = threads.find(function(thread) { return thread.sppgId === targetSppgId; });
 const totalUnread = Number(inbox.unreadCount || 0) - Number(selectedThread ? selectedThread.unreadCount : 0);
@@ -7409,6 +8055,599 @@ openAdminInternalChatPanel();
 return;
 }
 loadAdminInternalChat(false, sppgId);
+}
+function toggleAdminInternalChatArchiveFilter() {
+adminInternalChatArchivedFilter = !adminInternalChatArchivedFilter;
+renderAdminInternalChatThreads(adminInternalChatThreadsCache);
+}
+async function toggleAdminInternalChatArchive() {
+const thread = adminInternalChatCurrentThread;
+const button = document.getElementById('adminInternalChatArchiveButton');
+const status = document.getElementById('adminInternalChatStatus');
+if (!thread || !button || button.disabled) return;
+button.disabled = true;
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'setArchived',
+archived: !thread.isArchived
+}, thread.sppgId));
+if (!result || result.status !== 'success' || result.isArchived !== !thread.isArchived) {
+throw new Error('Status arsip chat tidak terkonfirmasi.');
+}
+if (status) status.textContent = result.isArchived
+? 'Percakapan diarsipkan hanya untuk akun Anda.'
+: 'Percakapan dikembalikan ke inbox aktif akun Anda.';
+await loadAdminInternalChat(true, thread.sppgId);
+} catch (error) {
+if (status) status.textContent = 'Status arsip chat gagal diubah: ' + error.message;
+console.error('Super Chat archive failed:', error);
+} finally {
+button.disabled = false;
+}
+}
+function toggleAdminInternalChatSettings() {
+const panel = document.getElementById('adminInternalChatSettings');
+const button = document.getElementById('adminInternalChatSettingsButton');
+if (!panel || !button) return;
+const opening = panel.classList.contains('hidden');
+panel.classList.toggle('hidden', !opening);
+button.setAttribute('aria-expanded', opening ? 'true' : 'false');
+}
+async function saveAdminInternalChatSettings() {
+const sound = document.getElementById('adminInternalChatSoundSetting');
+const autoDownload = document.getElementById('adminInternalChatAutoDownloadSetting');
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (!sound || !autoDownload) return;
+const settings = {
+sound_notifications: sound.checked,
+auto_download_media: autoDownload.checked
+};
+if (status) status.textContent = 'Menyimpan pengaturan...';
+try {
+const result = await callSupabaseFunction('admin-internal-chat', {
+action: 'saveSettings',
+settings: settings
+});
+if (!result || result.status !== 'success') throw new Error('Pengaturan belum terkonfirmasi.');
+adminInternalChatSettings = result.settings;
+adminInternalChatSettingsLoaded = true;
+if (status) status.textContent = 'Pengaturan pribadi berhasil disimpan.';
+if (settings.auto_download_media && adminInternalChatCurrentThread) {
+loadAdminInternalChat(true, adminInternalChatCurrentThread.sppgId);
+}
+} catch (error) {
+if (status) status.textContent = 'Pengaturan gagal disimpan: ' + error.message;
+console.error('Super Chat settings save failed:', error);
+}
+}
+function toggleAdminInternalChatEmojiPicker() {
+const picker = document.getElementById('adminInternalChatEmojiPicker');
+const button = document.querySelector('[aria-controls="adminInternalChatEmojiPicker"]');
+if (!picker || !button) return;
+const opening = picker.classList.contains('hidden');
+picker.classList.toggle('hidden', !opening);
+button.setAttribute('aria-expanded', opening ? 'true' : 'false');
+}
+function insertAdminInternalChatEmoji(emoji) {
+const input = document.getElementById('adminInternalChatInput');
+if (!input) return;
+const start = input.selectionStart;
+const end = input.selectionEnd;
+input.setRangeText(emoji, start, end, 'end');
+input.focus();
+}
+function setAdminInternalChatMediaStatus(message) {
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status) status.textContent = message || '';
+}
+async function sendAdminInternalChatLocation() {
+if (!navigator.geolocation) {
+setAdminInternalChatMediaStatus('Perangkat ini tidak menyediakan layanan lokasi.');
+return;
+}
+const threadId = adminInternalChatSelectedSppgId;
+if (isSuperSpas1ChatSession() && !threadId) {
+setAdminInternalChatMediaStatus('Pilih percakapan SPPG terlebih dahulu.');
+return;
+}
+setAdminInternalChatMediaStatus('Meminta izin lokasi perangkat...');
+navigator.geolocation.getCurrentPosition(async function(position) {
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'send',
+messageType: 'location',
+latitude: position.coords.latitude,
+longitude: position.coords.longitude,
+accuracy: position.coords.accuracy
+}, threadId));
+if (!result || result.status !== 'success') throw new Error('Lokasi belum berhasil dikirim.');
+setAdminInternalChatMediaStatus('Lokasi berhasil dibagikan.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Lokasi gagal dikirim: ' + error.message);
+console.error('Super Chat location send failed:', error);
+}
+}, function(error) {
+setAdminInternalChatMediaStatus('Lokasi tidak dapat diakses: ' + error.message);
+}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+async function startAdminInternalChatLiveLocation() {
+if (!navigator.geolocation) {
+setAdminInternalChatMediaStatus('Perangkat ini tidak menyediakan layanan lokasi.');
+return;
+}
+if (adminInternalChatLiveLocationMessageId) {
+setAdminInternalChatMediaStatus('Berbagi lokasi live sudah aktif. Hentikan sesi itu sebelum memulai yang baru.');
+return;
+}
+const threadId = adminInternalChatSelectedSppgId;
+if (isSuperSpas1ChatSession() && !threadId) {
+setAdminInternalChatMediaStatus('Pilih percakapan SPPG terlebih dahulu.');
+return;
+}
+setAdminInternalChatMediaStatus('Meminta izin lokasi untuk mulai berbagi live...');
+navigator.geolocation.getCurrentPosition(async function(position) {
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'send',
+messageType: 'live_location',
+latitude: position.coords.latitude,
+longitude: position.coords.longitude,
+accuracy: position.coords.accuracy
+}, threadId));
+if (!result || result.status !== 'success' || !result.message || !result.message.id) {
+throw new Error('Sesi lokasi live belum berhasil dibuat.');
+}
+adminInternalChatLiveLocationMessageId = result.message.id;
+adminInternalChatLiveLocationSppgId = threadId;
+adminInternalChatLastPosition = position.coords;
+adminInternalChatLastLocationSentAt = Date.now();
+const stopButton = document.getElementById('adminInternalChatStopLiveLocationButton');
+if (stopButton) stopButton.classList.remove('hidden');
+adminInternalChatLiveLocationWatchId = navigator.geolocation.watchPosition(function(nextPosition) {
+adminInternalChatLastPosition = nextPosition.coords;
+}, function(error) {
+setAdminInternalChatMediaStatus('Pembaruan lokasi live terhenti: ' + error.message + '. Hentikan lalu mulai ulang jika diperlukan.');
+}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+adminInternalChatLiveLocationTimer = window.setInterval(async function() {
+if (!adminInternalChatLiveLocationMessageId || !adminInternalChatLastPosition ||
+Date.now() - adminInternalChatLastLocationSentAt < 29000 || adminInternalChatLiveLocationUpdating) return;
+const messageId = adminInternalChatLiveLocationMessageId;
+adminInternalChatLiveLocationUpdating = true;
+try {
+const update = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'updateLiveLocation',
+messageId: messageId,
+latitude: adminInternalChatLastPosition.latitude,
+longitude: adminInternalChatLastPosition.longitude,
+accuracy: adminInternalChatLastPosition.accuracy
+}, adminInternalChatLiveLocationSppgId));
+if (!update || update.status !== 'success') throw new Error('Pembaruan lokasi tidak terkonfirmasi.');
+adminInternalChatLastLocationSentAt = Date.now();
+} catch (error) {
+setAdminInternalChatMediaStatus('Pembaruan lokasi live gagal: ' + error.message);
+console.error('Super Chat live location update failed:', error);
+if (/kedaluwarsa|sudah dihentikan/i.test(error.message)) clearAdminInternalChatLiveLocationTracking();
+} finally {
+adminInternalChatLiveLocationUpdating = false;
+}
+}, 5000);
+setAdminInternalChatMediaStatus('Lokasi live aktif. Hentikan berbagi setelah selesai.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Lokasi live gagal dimulai: ' + error.message);
+console.error('Super Chat live location start failed:', error);
+}
+}, function(error) {
+setAdminInternalChatMediaStatus('Izin lokasi ditolak atau lokasi tidak tersedia: ' + error.message);
+}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+function clearAdminInternalChatLiveLocationTracking() {
+if (adminInternalChatLiveLocationWatchId !== null) {
+navigator.geolocation.clearWatch(adminInternalChatLiveLocationWatchId);
+adminInternalChatLiveLocationWatchId = null;
+}
+if (adminInternalChatLiveLocationTimer !== null) {
+window.clearInterval(adminInternalChatLiveLocationTimer);
+adminInternalChatLiveLocationTimer = null;
+}
+adminInternalChatLiveLocationMessageId = '';
+adminInternalChatLiveLocationSppgId = '';
+adminInternalChatLastPosition = null;
+adminInternalChatLastLocationSentAt = 0;
+adminInternalChatLiveLocationUpdating = false;
+const stopButton = document.getElementById('adminInternalChatStopLiveLocationButton');
+if (stopButton) stopButton.classList.add('hidden');
+}
+async function stopAdminInternalChatLiveLocation() {
+const messageId = adminInternalChatLiveLocationMessageId;
+const threadId = adminInternalChatLiveLocationSppgId;
+if (!messageId) return;
+if (adminInternalChatLiveLocationWatchId !== null) {
+navigator.geolocation.clearWatch(adminInternalChatLiveLocationWatchId);
+adminInternalChatLiveLocationWatchId = null;
+}
+if (adminInternalChatLiveLocationTimer !== null) {
+window.clearInterval(adminInternalChatLiveLocationTimer);
+adminInternalChatLiveLocationTimer = null;
+}
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'stopLiveLocation',
+messageId: messageId
+}, threadId));
+if (!result || result.status !== 'success') throw new Error('Penghentian lokasi belum terkonfirmasi.');
+clearAdminInternalChatLiveLocationTracking();
+setAdminInternalChatMediaStatus('Berbagi lokasi live dihentikan.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Lokasi live berhenti di perangkat ini, tetapi status server gagal diperbarui: ' + error.message);
+console.error('Super Chat live location stop failed:', error);
+if (!window.SPAS1_SUPABASE_SESSION || /kedaluwarsa|sudah dihentikan/i.test(error.message)) {
+clearAdminInternalChatLiveLocationTracking();
+}
+}
+}
+async function uploadAdminInternalChatFile(file, messageType, durationSeconds, threadId) {
+const mimeType = String(file.type || '').toLowerCase().split(';')[0];
+const maxBytes = messageType === 'voice' ? 50 * 1024 * 1024 : 25 * 1024 * 1024;
+if (!file.size || file.size > maxBytes) {
+throw new Error(messageType === 'voice' ? 'Ukuran voice note maksimal 50 MB.' : 'Ukuran setiap foto atau dokumen maksimal 25 MB.');
+}
+const upload = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'createUpload',
+messageType: messageType,
+mimeType: mimeType,
+size: file.size
+}, threadId));
+if (!upload || upload.status !== 'success' || !upload.path || !upload.signedUrl || !upload.token) {
+throw new Error('URL unggah file privat tidak valid.');
+}
+const url = new URL(upload.signedUrl, window.SPAS1_SUPABASE_URL);
+const supabaseOrigin = new URL(window.SPAS1_SUPABASE_URL).origin;
+if (url.origin !== supabaseOrigin ||
+!url.pathname.startsWith('/storage/v1/object/upload/sign/spas1-admin-internal-chat/')) {
+throw new Error('URL unggah tidak berasal dari bucket privat Super Chat.');
+}
+if (!url.searchParams.has('token')) url.searchParams.set('token', upload.token);
+const response = await fetch(url.toString(), {
+method: 'PUT',
+headers: { 'Content-Type': mimeType, 'x-upsert': 'false' },
+body: file,
+cache: 'no-store'
+});
+if (!response.ok) {
+const details = await response.text();
+throw new Error('Unggah file gagal (HTTP ' + response.status + '): ' + details.slice(0, 250));
+}
+const metadata = {
+attachment_path: upload.path,
+file_name: String(file.name || (messageType === 'image' ? 'Foto' : messageType === 'voice' ? 'Voice note' : 'Lampiran')),
+mime_type: mimeType,
+file_size: file.size
+};
+if (messageType === 'voice') metadata.duration_seconds = durationSeconds;
+const sent = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'send',
+messageType: messageType,
+content: '',
+metadata: metadata
+}, threadId));
+if (!sent || sent.status !== 'success' || !sent.message) throw new Error('File berhasil diunggah tetapi pesan gagal disimpan.');
+}
+async function sendAdminInternalChatFiles(input, messageType) {
+const files = Array.from(input && input.files || []);
+const status = document.getElementById('adminInternalChatStatus');
+if (!files.length) return;
+if (!hasAdminInternalChatAccess() || adminInternalChatSending) return;
+const threadId = adminInternalChatSelectedSppgId;
+adminInternalChatSending = true;
+const sendButton = document.getElementById('adminInternalChatSendButton');
+if (sendButton) sendButton.disabled = true;
+try {
+for (let index = 0; index < files.length; index += 1) {
+setAdminInternalChatMediaStatus('Mengunggah ' + (index + 1) + ' dari ' + files.length + '...');
+await uploadAdminInternalChatFile(files[index], messageType, 0, threadId);
+}
+setAdminInternalChatMediaStatus(files.length + ' file berhasil dikirim.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+if (status) status.textContent = 'Lampiran gagal dikirim: ' + error.message;
+setAdminInternalChatMediaStatus('Lampiran gagal dikirim.');
+console.error('Super Chat file upload failed:', error);
+} finally {
+input.value = '';
+adminInternalChatSending = false;
+if (sendButton) sendButton.disabled = false;
+}
+}
+async function toggleAdminInternalChatVoiceRecording() {
+const button = document.getElementById('adminInternalChatVoiceButton');
+if (adminInternalChatMediaRecorder && adminInternalChatMediaRecorder.state === 'recording') {
+adminInternalChatMediaRecorder.stop();
+if (button) button.disabled = true;
+return;
+}
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+setAdminInternalChatMediaStatus('Perekaman voice note tidak didukung di browser ini.');
+return;
+}
+try {
+adminInternalChatMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+const preferredTypes = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+const mimeType = preferredTypes.find(function(type) {
+return MediaRecorder.isTypeSupported(type);
+});
+adminInternalChatMediaRecorder = mimeType
+? new MediaRecorder(adminInternalChatMediaStream, { mimeType: mimeType })
+: new MediaRecorder(adminInternalChatMediaStream);
+const chunks = [];
+adminInternalChatRecordingStartedAt = Date.now();
+adminInternalChatRecordingThreadId = adminInternalChatSelectedSppgId;
+adminInternalChatMediaRecorder.addEventListener('dataavailable', function(event) {
+if (event.data && event.data.size) chunks.push(event.data);
+});
+adminInternalChatMediaRecorder.addEventListener('stop', async function() {
+if (adminInternalChatRecordingTimer !== null) window.clearInterval(adminInternalChatRecordingTimer);
+adminInternalChatRecordingTimer = null;
+const duration = Math.min(1800, Math.ceil((Date.now() - adminInternalChatRecordingStartedAt) / 1000));
+const recorderMime = String(adminInternalChatMediaRecorder && adminInternalChatMediaRecorder.mimeType || mimeType || 'audio/webm').split(';')[0];
+const extension = recorderMime === 'audio/mp4' ? 'm4a' : recorderMime === 'audio/ogg' ? 'ogg' : 'webm';
+if (adminInternalChatMediaStream) adminInternalChatMediaStream.getTracks().forEach(function(track) { track.stop(); });
+adminInternalChatMediaStream = null;
+adminInternalChatMediaRecorder = null;
+if (button) {
+button.disabled = false;
+button.innerHTML = '<i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice note';
+}
+if (adminInternalChatDiscardRecording) {
+adminInternalChatDiscardRecording = false;
+return;
+}
+if (!chunks.length || duration <= 0) {
+setAdminInternalChatMediaStatus('Rekaman kosong tidak dikirim.');
+return;
+}
+const threadId = adminInternalChatRecordingThreadId;
+const file = new File(chunks, 'voice-note-' + Date.now() + '.' + extension, { type: recorderMime });
+adminInternalChatSending = true;
+if (button) button.disabled = true;
+try {
+setAdminInternalChatMediaStatus('Mengunggah voice note...');
+await uploadAdminInternalChatFile(file, 'voice', duration, threadId);
+setAdminInternalChatMediaStatus('Voice note berhasil dikirim.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Voice note gagal dikirim: ' + error.message);
+console.error('Super Chat voice note failed:', error);
+} finally {
+adminInternalChatSending = false;
+if (button) button.disabled = false;
+}
+});
+adminInternalChatMediaRecorder.start(1000);
+if (button) button.textContent = 'Hentikan rekaman · 00:00 / 30:00';
+setAdminInternalChatMediaStatus('Merekam voice note. Maksimal 30 menit.');
+adminInternalChatRecordingTimer = window.setInterval(function() {
+const elapsed = Math.floor((Date.now() - adminInternalChatRecordingStartedAt) / 1000);
+if (button) button.textContent = 'Hentikan rekaman · ' +
+String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' +
+String(elapsed % 60).padStart(2, '0') + ' / 30:00';
+if (elapsed >= 1799 && adminInternalChatMediaRecorder &&
+adminInternalChatMediaRecorder.state === 'recording') adminInternalChatMediaRecorder.stop();
+}, 1000);
+} catch (error) {
+if (adminInternalChatMediaStream) adminInternalChatMediaStream.getTracks().forEach(function(track) { track.stop(); });
+adminInternalChatMediaStream = null;
+adminInternalChatMediaRecorder = null;
+setAdminInternalChatMediaStatus('Mikrofon tidak dapat digunakan: ' + error.message);
+}
+}
+function chatZipCrc32(bytes) {
+let crc = 0xffffffff;
+for (let index = 0; index < bytes.length; index += 1) {
+crc = (crc >>> 8) ^ chatZipCrc32.table[(crc ^ bytes[index]) & 0xff];
+}
+return (crc ^ 0xffffffff) >>> 0;
+}
+chatZipCrc32.table = (function() {
+const table = new Uint32Array(256);
+for (let index = 0; index < 256; index += 1) {
+let value = index;
+for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+table[index] = value >>> 0;
+}
+return table;
+})();
+function chatZipHeader(size, filenameLength, crc, offset, centralDirectory) {
+const header = new Uint8Array(centralDirectory ? 46 : 30);
+const view = new DataView(header.buffer);
+if (centralDirectory) {
+view.setUint32(0, 0x02014b50, true);
+view.setUint16(4, 20, true);
+view.setUint16(6, 20, true);
+view.setUint16(8, 0x0800, true);
+view.setUint16(10, 0, true);
+view.setUint16(12, 0, true);
+view.setUint16(14, 33, true);
+view.setUint32(16, crc, true);
+view.setUint32(20, size, true);
+view.setUint32(24, size, true);
+view.setUint16(28, filenameLength, true);
+view.setUint16(30, 0, true);
+view.setUint16(32, 0, true);
+view.setUint16(34, 0, true);
+view.setUint16(36, 0, true);
+view.setUint32(38, 0, true);
+view.setUint32(42, offset, true);
+} else {
+view.setUint32(0, 0x04034b50, true);
+view.setUint16(4, 20, true);
+view.setUint16(6, 0x0800, true);
+view.setUint16(8, 0, true);
+view.setUint16(10, 0, true);
+view.setUint16(12, 33, true);
+view.setUint32(14, crc, true);
+view.setUint32(18, size, true);
+view.setUint32(22, size, true);
+view.setUint16(26, filenameLength, true);
+view.setUint16(28, 0, true);
+}
+return header;
+}
+async function createAdminInternalChatZip(entries) {
+if (entries.length > 65535) throw new Error('Jumlah file terlalu besar untuk satu arsip ZIP.');
+const encoder = new TextEncoder();
+const localParts = [];
+const centralParts = [];
+let localOffset = 0;
+for (const entry of entries) {
+const nameBytes = encoder.encode(entry.name);
+const dataBytes = entry.data instanceof Blob
+? new Uint8Array(await entry.data.arrayBuffer())
+: typeof entry.data === 'string'
+? encoder.encode(entry.data)
+: entry.data;
+if (dataBytes.length > 0xffffffff || localOffset > 0xffffffff) throw new Error('File terlalu besar untuk format ZIP standar.');
+const crc = chatZipCrc32(dataBytes);
+const localHeader = chatZipHeader(dataBytes.length, nameBytes.length, crc, 0, false);
+localParts.push(localHeader, nameBytes, dataBytes);
+centralParts.push(chatZipHeader(dataBytes.length, nameBytes.length, crc, localOffset, true), nameBytes);
+localOffset += localHeader.length + nameBytes.length + dataBytes.length;
+}
+const centralOffset = localOffset;
+const centralSize = centralParts.reduce(function(total, part) { return total + part.length; }, 0);
+const end = new Uint8Array(22);
+const endView = new DataView(end.buffer);
+endView.setUint32(0, 0x06054b50, true);
+endView.setUint16(4, 0, true);
+endView.setUint16(6, 0, true);
+endView.setUint16(8, entries.length, true);
+endView.setUint16(10, entries.length, true);
+endView.setUint32(12, centralSize, true);
+endView.setUint32(16, centralOffset, true);
+endView.setUint16(20, 0, true);
+return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+}
+async function exportAdminInternalChat(destination) {
+const thread = adminInternalChatCurrentThread;
+const isDriveBackup = destination === 'drive';
+const button = document.getElementById(isDriveBackup ? 'adminInternalChatDriveBackupButton' : 'adminInternalChatExportButton');
+if (!thread || !button || button.disabled) return;
+const threadId = thread.sppgId;
+const maxExportBytes = 100 * 1024 * 1024;
+const entries = [];
+const transcript = [];
+let totalBytes = 0;
+let page = 0;
+button.disabled = true;
+let accessToken = '';
+try {
+if (isDriveBackup) {
+if (!adminInternalChatGoogleDriveClientId) {
+await loadAdminInternalChatGoogleDriveConfig();
+}
+if (!adminInternalChatGoogleDriveClientId) {
+throw new Error('Backup Google Drive belum dikonfigurasi. Admin perlu memasang OAuth Client ID terlebih dahulu.');
+}
+if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+throw new Error('Google Identity Services belum siap. Muat ulang Super Chat, lalu coba lagi.');
+}
+setAdminInternalChatMediaStatus('Membuka izin Google Drive...');
+accessToken = await requestAdminInternalChatGoogleDriveToken();
+}
+setAdminInternalChatMediaStatus('Menyiapkan arsip ZIP percakapan...');
+for (;;) {
+if (page >= 20) throw new Error('Ekspor melebihi 10.000 pesan. Hubungi admin untuk mengekspor percakapan yang lebih lama.');
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'exportPage',
+page: page
+}, threadId));
+if (!result || result.status !== 'success' || !Array.isArray(result.messages)) {
+throw new Error('Halaman riwayat ekspor tidak valid.');
+}
+for (const message of result.messages) {
+const metadata = message.metadata && typeof message.metadata === 'object' ? message.metadata : {};
+const transcriptMessage = {
+sender: message.sender_name || message.sender_role || 'Peserta',
+sent_at: message.created_at,
+type: message.message_type || 'text',
+text: message.content || ''
+};
+if (metadata.file_name) transcriptMessage.attachment = metadata.file_name;
+if (message.message_type === 'location' || message.message_type === 'live_location') {
+transcriptMessage.location = {
+latitude: metadata.latitude,
+longitude: metadata.longitude,
+is_live: metadata.is_live,
+updated_at: metadata.updated_at,
+stopped_at: metadata.stopped_at
+};
+}
+transcript.push(transcriptMessage);
+if (['image', 'file', 'voice'].includes(message.message_type)) {
+const signedUrl = await getAdminInternalChatAttachmentUrl(message);
+const response = await fetch(signedUrl, { cache: 'no-store' });
+if (!response.ok) throw new Error('Lampiran "' + (metadata.file_name || 'file') + '" gagal diunduh (HTTP ' + response.status + ').');
+const blob = await response.blob();
+totalBytes += blob.size;
+if (totalBytes > maxExportBytes) throw new Error('Ukuran arsip melebihi batas aman 100 MB. Ekspor percakapan yang lebih kecil.');
+const safeName = String(metadata.file_name || 'lampiran')
+.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 150) || 'lampiran';
+entries.push({ name: 'attachments/' + String(message.id).slice(0, 8) + '-' + safeName, data: blob });
+}
+}
+if (!result.hasMore) break;
+page += 1;
+}
+entries.unshift({
+name: 'transcript.json',
+data: JSON.stringify({
+conversation: thread.sppgName,
+exported_at: new Date().toISOString(),
+messages: transcript
+}, null, 2)
+});
+const zip = await createAdminInternalChatZip(entries);
+const safeConversationName = String(thread.sppgName || 'conversation')
+.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 80) || 'conversation';
+const fileName = 'super-chat-' + safeConversationName + '-' +
+new Date().toISOString().slice(0, 10) + '.zip';
+if (isDriveBackup) {
+setAdminInternalChatMediaStatus('Mengunggah arsip ZIP ke Google Drive...');
+const uploadedFile = await uploadAdminInternalChatZipToGoogleDrive(zip, fileName, accessToken);
+setAdminInternalChatMediaStatus('Backup selesai: ' + transcript.length + ' pesan dan ' +
+(entries.length - 1) + ' lampiran tersimpan di Google Drive.');
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status) {
+const link = document.createElement('a');
+link.href = uploadedFile.url;
+link.target = '_blank';
+link.rel = 'noopener noreferrer';
+link.className = 'ml-1 font-semibold text-blue-700 underline';
+link.textContent = 'Buka arsip';
+status.appendChild(link);
+}
+return;
+}
+const downloadUrl = URL.createObjectURL(zip);
+const link = document.createElement('a');
+link.href = downloadUrl;
+link.download = fileName;
+document.body.appendChild(link);
+link.click();
+link.remove();
+window.setTimeout(function() { URL.revokeObjectURL(downloadUrl); }, 30000);
+setAdminInternalChatMediaStatus('Ekspor ZIP selesai: ' + transcript.length + ' pesan dan ' + (entries.length - 1) + ' lampiran.');
+} catch (error) {
+setAdminInternalChatMediaStatus('Ekspor ZIP gagal: ' + error.message);
+console.error('Super Chat export failed:', error);
+} finally {
+button.disabled = false;
+}
+}
+function exportAdminInternalChatToDrive() {
+return exportAdminInternalChat('drive');
 }
 async function refreshAdminInternalChatUnreadCount() {
 if (!hasAdminInternalChatAccess() || !window.SPAS1_SUPABASE_SESSION) return;
@@ -7455,6 +8694,19 @@ refreshAdminInternalChatUnreadCount();
 adminInternalChatPollTimer = window.setInterval(pollAdminInternalChat, 15000);
 }
 function stopAdminInternalChatPolling() {
+if (adminInternalChatLiveLocationMessageId) stopAdminInternalChatLiveLocation();
+if (adminInternalChatMediaRecorder && adminInternalChatMediaRecorder.state === 'recording') {
+adminInternalChatDiscardRecording = true;
+adminInternalChatMediaRecorder.stop();
+}
+if (adminInternalChatRecordingTimer !== null) {
+window.clearInterval(adminInternalChatRecordingTimer);
+adminInternalChatRecordingTimer = null;
+}
+if (adminInternalChatMediaStream) {
+adminInternalChatMediaStream.getTracks().forEach(function(track) { track.stop(); });
+adminInternalChatMediaStream = null;
+}
 if (adminInternalChatPollTimer !== null) {
 window.clearInterval(adminInternalChatPollTimer);
 adminInternalChatPollTimer = null;
@@ -7462,6 +8714,14 @@ adminInternalChatPollTimer = null;
 adminInternalChatSelectedSppgId = '';
 adminInternalChatPendingSppgId = '';
 adminInternalChatPanelClosed = false;
+adminInternalChatLoadedThreadId = '';
+adminInternalChatRenderedMessages = '';
+adminInternalChatMessageIds = new Set();
+adminInternalChatHasMessageSnapshot = false;
+adminInternalChatThreadsCache = [];
+adminInternalChatMediaUrlCache.clear();
+adminInternalChatSettingsLoaded = false;
+adminInternalChatSettings = { sound_notifications: true, auto_download_media: true };
 const panel = document.getElementById('adminInternalChatPanel');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
 if (panel) panel.classList.remove('hidden');

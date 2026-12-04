@@ -9,6 +9,7 @@ const deployedApp = fs.readFileSync(path.join(root, 'dist/app/index.html'), 'utf
 const migration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_migration.sql'), 'utf8');
 const sppgMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_sppg_migration.sql'), 'utf8');
 const presenceMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_presence_receipts_migration.sql'), 'utf8');
+const mediaMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_media_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/admin-internal-chat/index.ts'), 'utf8');
 const supabaseConfig = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
 
@@ -79,6 +80,7 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   const superAksesSubnav = app.slice(superAksesSubnavStart, superAksesSubnavEnd);
   assert.doesNotMatch(superAksesSubnav, /id="nav-tab-(?:internal-chat|support-report)"/);
   appContains(/body\.super-spas1-session #view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ display: none !important; \}/);
+  appContains(/#view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ font-size: 11px !important; \}/);
   appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
   appContains(/id="adminInternalChatClosedPanel"/);
   appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
@@ -96,7 +98,10 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   assert.match(loadChat, /let inbox = null;\s*if \(isSuperSpas1\) \{\s*inbox = await/);
   assert.match(loadChat, /targetSppgId = '';/);
   assert.ok(!app.includes('thread.lastContent'), 'Super SPAS1 inbox cards must hide message text');
-  appContains(/Message from ' \+ \(message\.sender_name \|\| 'Super Admin SPPG'\)/);
+  appContains(/'Message from Super Admin'/);
+  appContains(/presence\.textContent = 'SUPER ADMIN · '/);
+  appContains(/const counterpartRole = isSuperSpas1ChatSession\(\) \? 'SUPER ADMIN' : 'SUPER SPAS1'/);
+  appContains(/isSuperSpas1ChatSession\(\) \? 'Super Admin' : 'SUPER SPAS1'/);
   appContains(/Message from SUPER SPAS1/);
   appContains(/super-chat-message-bubble\.is-mine/);
   appContains(/super-chat-thread-button\.is-selected/);
@@ -112,4 +117,71 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
     app.indexOf('async function refreshAdminInternalChatUnreadCount')
   );
   assert.match(selectThread, /if \(adminInternalChatPanelClosed\) \{\s*openAdminInternalChatPanel\(\);\s*return;\s*\}/);
+});
+
+test('chat media migration keeps attachments private and expires chat data through the service Edge Function', function() {
+  assert.match(mediaMigration, /message_type text not null default 'text'/);
+  assert.match(mediaMigration, /metadata jsonb not null default '\{\}'::jsonb/);
+  assert.match(mediaMigration, /is_archived boolean not null default false/);
+  assert.match(mediaMigration, /spas1_admin_internal_chat_settings/);
+  assert.match(mediaMigration, /spas1_admin_internal_chat_cleanup_secrets/);
+  assert.match(mediaMigration, /'spas1-admin-internal-chat'[\s\S]*?false,[\s\S]*?52428800/);
+  assert.match(mediaMigration, /net\.http_post/);
+  assert.match(mediaMigration, /'0 \* \* \* \*'/);
+  assert.match(mediaMigration, /functions\/v1\/admin-internal-chat/);
+  assert.doesNotMatch(mediaMigration, /create policy[\s\S]*?storage\.objects/i);
+});
+
+test('chat Edge Function bounds and authorizes private media, archives, settings, locations, and export pages', function() {
+  assert.match(edgeFunction, /action === "createUpload"/);
+  assert.match(edgeFunction, /maxChatAttachmentBytes = 25 \* 1024 \* 1024/);
+  assert.match(edgeFunction, /maxChatVoiceBytes = 50 \* 1024 \* 1024/);
+  assert.match(edgeFunction, /storedSize !== size \|\| storedSize > maxBytes \|\| storedMimeType !== mimeType/);
+  assert.match(edgeFunction, /action === "getAttachmentUrl"/);
+  assert.match(edgeFunction, /message\.message_type === "file" \? \{ download: filename \} : undefined/);
+  assert.match(edgeFunction, /action === "getGoogleDriveConfig"/);
+  assert.match(edgeFunction, /GOOGLE_DRIVE_OAUTH_CLIENT_ID/);
+  assert.doesNotMatch(edgeFunction, /\.createSignedUrl\(path as string, 300, \{ download: filename \}\)/);
+  assert.match(edgeFunction, /action === "setArchived"/);
+  assert.match(edgeFunction, /action === "saveSettings"/);
+  assert.match(edgeFunction, /action === "exportPage"/);
+  assert.match(edgeFunction, /\.range\(page \* pageSize, page \* pageSize \+ pageSize\)/);
+  assert.match(edgeFunction, /const hasMore = rows\.length > pageSize/);
+  assert.match(edgeFunction, /duration > 1800/);
+  assert.match(edgeFunction, /sender_id !== user\.id/);
+  assert.match(edgeFunction, /expires_at/);
+  assert.match(edgeFunction, /token cleanup tidak valid/i);
+});
+
+test('Super Chat includes accessible media, live location, personal settings, archive, and ZIP export controls', function() {
+  assert.ok(deployedApp === app, 'Published app HTML must match the source copy');
+  appContains(/id="adminInternalChatPhotoInput"[^>]*multiple/);
+  appContains(/id="adminInternalChatFileInput"[^>]*multiple/);
+  appContains(/id="internalChatAdminBadge" class="[^"]*bg-pink-600/);
+  appContains(/id="internalChatSuperSpas1Badge" class="[^"]*bg-pink-600/);
+  appContains(/unread\.className = 'min-w-5 rounded-full bg-pink-600/);
+  appContains(/id="adminInternalChatNotificationSoundSelect"/);
+  appContains(/id="adminInternalChatCustomSoundInput" type="file" accept="audio\/\*"/);
+  appContains(/spas1-super-chat-local-settings/);
+  appContains(/soundType: 'custom'/);
+  appContains(/File audio hingga 5 MB dan 30 detik disimpan hanya di browser\/perangkat ini/);
+  appContains(/function playAdminInternalChatNotification\(preview\)/);
+  appContains(/Durasi file suara maksimal 30 detik/);
+  appContains(/Ukuran file suara maksimal 5 MB/);
+  appContains(/sendAdminInternalChatLocation\(\)/);
+  appContains(/startAdminInternalChatLiveLocation\(\)/);
+  appContains(/Hentikan lokasi live/);
+  appContains(/toggleAdminInternalChatVoiceRecording\(\)/);
+  appContains(/30:00/);
+  appContains(/toggleAdminInternalChatEmojiPicker\(\)/);
+  appContains(/toggleAdminInternalChatSettings\(\)/);
+  appContains(/toggleAdminInternalChatArchive\(\)/);
+  appContains(/exportAdminInternalChat\(\)/);
+  appContains(/id="adminInternalChatDriveBackupButton"/);
+  appContains(/https:\/\/www\.googleapis\.com\/auth\/drive\.file/);
+  appContains(/uploadType=resumable/);
+  appContains(/function exportAdminInternalChatToDrive\(\)/);
+  appContains(/accessToken = await requestAdminInternalChatGoogleDriveToken\(\)/);
+  appContains(/createAdminInternalChatZip/);
+  appContains(/adminInternalChatArchivedFilter/);
 });

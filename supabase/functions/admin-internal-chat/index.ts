@@ -7,6 +7,33 @@ type ChatActor =
   | { kind: "sppg_admin"; sppgId: string; sppgName: string };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const chatMediaBucket = "spas1-admin-internal-chat";
+const maxChatAttachmentBytes = 25 * 1024 * 1024;
+const maxChatVoiceBytes = 50 * 1024 * 1024;
+const chatAttachmentExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "application/pdf": "pdf",
+  "text/plain": "txt",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-powerpoint": "ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+  "audio/webm": "webm",
+  "audio/ogg": "ogg",
+  "audio/mp4": "m4a",
+  "audio/mpeg": "mp3",
+  "audio/wav": "wav",
+  "audio/aac": "aac",
+};
+const defaultChatSettings = { sound_notifications: true, auto_download_media: true };
 
 const corsHeaders = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
@@ -47,6 +74,37 @@ function isLocalDevelopmentOrigin(origin: string) {
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function validChatMediaPath(path: unknown, sppgId: string, ownerId?: string) {
+  if (typeof path !== "string") return false;
+  const parts = path.split("/");
+  return parts.length === 3 &&
+    parts[0] === sppgId &&
+    uuidPattern.test(parts[1]) &&
+    (!ownerId || parts[1] === ownerId) &&
+    new RegExp(`^${uuidPattern.source.slice(1, -1)}\\.(?:${Object.values(chatAttachmentExtensions).join("|")})$`, "i")
+      .test(parts[2]);
+}
+
+function safeChatFilename(value: unknown) {
+  const name = text(value).replace(/[\\/\u0000-\u001f\u007f]/g, "_").slice(0, 180);
+  return name || "Lampiran";
+}
+
+function chatCoordinates(input: Record<string, unknown>) {
+  const latitude = typeof input.latitude === "number" ? input.latitude : Number.NaN;
+  const longitude = typeof input.longitude === "number" ? input.longitude : Number.NaN;
+  const accuracy = typeof input.accuracy === "number" ? input.accuracy : Number.NaN;
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    throw new RequestError("Koordinat lokasi tidak valid.", 400);
+  }
+  return {
+    latitude,
+    longitude,
+    accuracy: Number.isFinite(accuracy) && accuracy >= 0 ? Math.min(accuracy, 100000) : null,
+  };
 }
 
 async function getChatActor(
@@ -155,6 +213,14 @@ async function getSuperSpas1Inbox(adminClient: SupabaseClientInstance, userId: s
   });
   if (error) throw new Error("Inbox Super Chat tidak dapat dimuat.");
   const rows = data || [];
+  const { data: readRows, error: readError } = await adminClient
+    .from("spas1_admin_internal_chat_reads")
+    .select("sppg_id,is_archived")
+    .eq("user_id", userId);
+  if (readError) throw new Error("Status arsip Super Chat tidak dapat dimuat.");
+  const archivedSppgIds = new Set((readRows || [])
+    .filter((state: Record<string, unknown>) => state.is_archived === true)
+    .map((state: Record<string, unknown>) => String(state.sppg_id || "")));
   const sppgIds = rows.map((thread: Record<string, unknown>) => String(thread.sppg_id || ""));
   let onlineSppgIds = new Set<string>();
   if (sppgIds.length) {
@@ -175,7 +241,58 @@ async function getSuperSpas1Inbox(adminClient: SupabaseClientInstance, userId: s
     lastMessageAt: String(thread.last_message_at || ""),
     unreadCount: Number(thread.unread_count || 0),
     sppgAdminOnline: onlineSppgIds.has(String(thread.sppg_id || "")),
+    isArchived: archivedSppgIds.has(String(thread.sppg_id || "")),
   }));
+}
+
+async function purgeExpiredChatMessages(adminClient: SupabaseClientInstance) {
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  let purgedMessages = 0;
+  for (;;) {
+    const { data, error } = await adminClient
+      .from("spas1_admin_internal_chat_messages")
+      .select("id,sppg_id,metadata")
+      .lt("created_at", cutoff)
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (error) throw new Error("Pesan chat kedaluwarsa tidak dapat dimuat untuk dihapus.");
+    const rows = data || [];
+    if (!rows.length) break;
+    const objectPaths = rows.flatMap((message: Record<string, unknown>) => {
+      const metadata = message.metadata && typeof message.metadata === "object"
+        ? message.metadata as Record<string, unknown>
+        : {};
+      const path = metadata.attachment_path;
+      if (!path) return [];
+      if (!validChatMediaPath(path, String(message.sppg_id || ""))) {
+        throw new Error("Lampiran kedaluwarsa memiliki path yang tidak valid; pesan dipertahankan.");
+      }
+      return [path as string];
+    });
+    if (objectPaths.length) {
+      const { error: storageError } = await adminClient.storage.from(chatMediaBucket).remove(objectPaths);
+      if (storageError) throw new Error("Lampiran kedaluwarsa gagal dihapus dari Storage.");
+    }
+    const ids = rows.map((message: Record<string, unknown>) => String(message.id || ""));
+    const { error: deleteError } = await adminClient
+      .from("spas1_admin_internal_chat_messages")
+      .delete()
+      .in("id", ids);
+    if (deleteError) throw new Error("Pesan kedaluwarsa gagal dihapus dari database.");
+    purgedMessages += rows.length;
+  }
+
+  const { error: readError } = await adminClient
+    .from("spas1_admin_internal_chat_reads")
+    .delete()
+    .lt("last_read_at", cutoff);
+  if (readError) throw new Error("Status baca chat kedaluwarsa gagal dihapus.");
+  const { error: presenceError } = await adminClient
+    .from("spas1_admin_internal_chat_presence")
+    .delete()
+    .lt("last_seen_at", cutoff);
+  if (presenceError) throw new Error("Status kehadiran chat kedaluwarsa gagal dihapus.");
+  return { purgedMessages };
 }
 
 async function markChatRead(
@@ -238,7 +355,7 @@ Deno.serve(async (request) => {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
   }
   if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405, origin);
-  if (!originHeader || !originAllowed) return jsonResponse({ error: "Origin is not allowed." }, 403, origin);
+  if (originHeader && !originAllowed) return jsonResponse({ error: "Origin is not allowed." }, 403, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -262,6 +379,10 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Format JSON tidak valid." }, 400, origin);
   }
 
+  const action = text(input.action);
+  if (!originHeader && action !== "purgeExpired") {
+    return jsonResponse({ error: "Origin is not allowed." }, 403, origin);
+  }
   const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || "";
   if (!token) return jsonResponse({ error: "Login diperlukan." }, 401, origin);
 
@@ -274,10 +395,22 @@ Deno.serve(async (request) => {
   });
 
   try {
+    if (action === "purgeExpired") {
+      const { data: cleanupSecret, error: secretError } = await adminClient
+        .from("spas1_admin_internal_chat_cleanup_secrets")
+        .select("secret")
+        .eq("id", "media-purge")
+        .maybeSingle();
+      if (secretError) throw new Error("Token cleanup terjadwal tidak dapat diperiksa.");
+      if (!cleanupSecret || cleanupSecret.secret !== token) {
+        throw new RequestError("Token cleanup tidak valid.", 401);
+      }
+      return jsonResponse({ status: "success", ...await purgeExpiredChatMessages(adminClient) }, 200, origin);
+    }
+
     const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user) throw new RequestError("Sesi login tidak valid.", 401);
     const actor = await getChatActor(adminClient, user, token);
-    const action = text(input.action);
 
     if (action === "heartbeat") {
       const participantRole = actor.kind === "sppg_admin" ? "sppg_admin" : "super_spas1";
@@ -291,6 +424,18 @@ Deno.serve(async (request) => {
         }, { onConflict: "user_id" });
       if (error) throw new Error("Status online Super Chat tidak dapat disimpan.");
       return jsonResponse({ status: "success" }, 200, origin);
+    }
+
+    if (action === "getGoogleDriveConfig") {
+      const clientId = Deno.env.get("GOOGLE_DRIVE_OAUTH_CLIENT_ID") || "";
+      if (clientId && !/^[0-9]+-[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(clientId)) {
+        throw new Error("ID klien OAuth Google Drive tidak valid.");
+      }
+      return jsonResponse({
+        status: "success",
+        configured: Boolean(clientId),
+        clientId: clientId || null,
+      }, 200, origin);
     }
 
     if (action === "listThreads") {
@@ -321,6 +466,177 @@ Deno.serve(async (request) => {
       }, 200, origin);
     }
 
+    if (action === "setArchived") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      if (typeof input.archived !== "boolean") {
+        throw new RequestError("Status arsip chat tidak valid.", 400);
+      }
+      const { error } = await adminClient
+        .from("spas1_admin_internal_chat_reads")
+        .upsert({
+          user_id: user.id,
+          sppg_id: thread.sppgId,
+          reader_role: actor.kind,
+          is_archived: input.archived,
+          archived_at: input.archived ? new Date().toISOString() : null,
+        }, { onConflict: "user_id,sppg_id" });
+      if (error) throw new Error("Status arsip chat tidak dapat disimpan.");
+      return jsonResponse({ status: "success", isArchived: input.archived }, 200, origin);
+    }
+
+    if (action === "getSettings") {
+      const { data, error } = await adminClient
+        .from("spas1_admin_internal_chat_settings")
+        .select("settings")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (error) throw new Error("Pengaturan chat tidak dapat dimuat.");
+      return jsonResponse({
+        status: "success",
+        settings: data?.settings || defaultChatSettings,
+      }, 200, origin);
+    }
+
+    if (action === "saveSettings") {
+      const settings = input.settings;
+      if (!settings || typeof settings !== "object" || Array.isArray(settings) ||
+          typeof (settings as Record<string, unknown>).sound_notifications !== "boolean" ||
+          typeof (settings as Record<string, unknown>).auto_download_media !== "boolean") {
+        throw new RequestError("Pengaturan chat tidak valid.", 400);
+      }
+      const normalizedSettings = {
+        sound_notifications: (settings as Record<string, boolean>).sound_notifications,
+        auto_download_media: (settings as Record<string, boolean>).auto_download_media,
+      };
+      const { error } = await adminClient
+        .from("spas1_admin_internal_chat_settings")
+        .upsert({ user_id: user.id, settings: normalizedSettings, updated_at: new Date().toISOString() }, {
+          onConflict: "user_id",
+        });
+      if (error) throw new Error("Pengaturan chat tidak dapat disimpan.");
+      return jsonResponse({ status: "success", settings: normalizedSettings }, 200, origin);
+    }
+
+    if (action === "createUpload") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const mimeType = text(input.mimeType).toLowerCase().split(";")[0];
+      const extension = chatAttachmentExtensions[mimeType];
+      const size = input.size;
+      const messageType = text(input.messageType);
+      const maxBytes = messageType === "voice" ? maxChatVoiceBytes : maxChatAttachmentBytes;
+      if (!extension || typeof size !== "number" || !Number.isInteger(size) ||
+          size < 1 || size > maxBytes) {
+        throw new RequestError(messageType === "voice"
+          ? "Format voice note tidak didukung atau ukurannya melebihi 50 MB."
+          : "Format file tidak didukung atau ukurannya melebihi 25 MB.", 400);
+      }
+      if (!["image", "file", "voice"].includes(messageType) ||
+          (messageType === "image" && !mimeType.startsWith("image/")) ||
+          (messageType === "voice" && !mimeType.startsWith("audio/")) ||
+          (messageType === "file" && (mimeType.startsWith("image/") || mimeType.startsWith("audio/")))) {
+        throw new RequestError("Jenis lampiran tidak cocok dengan format file.", 400);
+      }
+      const path = `${thread.sppgId}/${user.id}/${crypto.randomUUID()}.${extension}`;
+      const { data, error } = await adminClient.storage
+        .from(chatMediaBucket)
+        .createSignedUploadUrl(path, { upsert: false });
+      if (error || !data?.signedUrl || !data.token) {
+        throw new Error("URL unggah lampiran Super Chat tidak dapat dibuat.");
+      }
+      return jsonResponse({ status: "success", path, signedUrl: data.signedUrl, token: data.token }, 200, origin);
+    }
+
+    if (action === "getAttachmentUrl") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const messageId = text(input.messageId);
+      if (!uuidPattern.test(messageId)) throw new RequestError("ID pesan lampiran tidak valid.", 400);
+      const { data: message, error } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .select("sppg_id,message_type,metadata")
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .maybeSingle();
+      if (error) throw new Error("Lampiran chat tidak dapat dimuat.");
+      if (!message || !["image", "file", "voice"].includes(String(message.message_type))) {
+        throw new RequestError("Lampiran chat tidak ditemukan.", 404);
+      }
+      const metadata = message.metadata && typeof message.metadata === "object"
+        ? message.metadata as Record<string, unknown>
+        : {};
+      const path = metadata.attachment_path;
+      if (!validChatMediaPath(path, thread.sppgId)) {
+        throw new Error("Path lampiran chat tidak valid.");
+      }
+      const filename = safeChatFilename(metadata.file_name);
+      const downloadOptions = message.message_type === "file" ? { download: filename } : undefined;
+      const { data: signed, error: signedError } = await adminClient.storage
+        .from(chatMediaBucket)
+        .createSignedUrl(path as string, 300, downloadOptions);
+      if (signedError || !signed?.signedUrl) throw new Error("Tautan lampiran privat tidak dapat dibuat.");
+      return jsonResponse({ status: "success", signedUrl: signed.signedUrl }, 200, origin);
+    }
+
+    if (action === "exportPage") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const page = typeof input.page === "number" && Number.isInteger(input.page) ? input.page : 0;
+      if (page < 0 || page > 1000) throw new RequestError("Halaman ekspor tidak valid.", 400);
+      const pageSize = 500;
+      const { data, error } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .select("id,sppg_id,sender_role,sender_name,content,message_type,metadata,created_at")
+        .eq("sppg_id", thread.sppgId)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(page * pageSize, page * pageSize + pageSize);
+      if (error) throw new Error("Riwayat untuk ekspor chat tidak dapat dimuat.");
+      const rows = data || [];
+      const hasMore = rows.length > pageSize;
+      const messages = rows.slice(0, pageSize);
+      return jsonResponse({
+        status: "success",
+        sppgName: thread.sppgName,
+        messages,
+        hasMore,
+      }, 200, origin);
+    }
+
+    if (action === "updateLiveLocation" || action === "stopLiveLocation") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const messageId = text(input.messageId);
+      if (!uuidPattern.test(messageId)) throw new RequestError("ID lokasi live tidak valid.", 400);
+      const { data: message, error: loadError } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .select("id,sender_id,message_type,metadata")
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .maybeSingle();
+      if (loadError) throw new Error("Sesi lokasi live tidak dapat dimuat.");
+      if (!message || message.message_type !== "live_location") {
+        throw new RequestError("Sesi lokasi live tidak ditemukan.", 404);
+      }
+      if (message.sender_id !== user.id) {
+        throw new RequestError("Hanya pengirim yang dapat mengubah atau menghentikan lokasi live.", 403);
+      }
+      const metadata = message.metadata && typeof message.metadata === "object"
+        ? message.metadata as Record<string, unknown>
+        : {};
+      if (metadata.is_live !== true || (typeof metadata.expires_at === "string" &&
+          Date.parse(metadata.expires_at) <= Date.now())) {
+        throw new RequestError("Berbagi lokasi ini sudah dihentikan atau kedaluwarsa.", 409);
+      }
+      const nextMetadata = action === "stopLiveLocation"
+        ? { ...metadata, is_live: false, stopped_at: new Date().toISOString() }
+        : { ...metadata, ...chatCoordinates(input), updated_at: new Date().toISOString() };
+      const { error: updateError } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .update({ metadata: nextMetadata })
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .eq("sender_id", user.id);
+      if (updateError) throw new Error("Lokasi live tidak dapat diperbarui.");
+      return jsonResponse({ status: "success", metadata: nextMetadata }, 200, origin);
+    }
+
     if (action === "list") {
       const thread = await resolveThread(adminClient, actor, input.sppgId);
       const otherRole = actor.kind === "super_spas1" ? "sppg_admin" : "super_spas1";
@@ -331,14 +647,22 @@ Deno.serve(async (request) => {
       );
       const { data, error } = await adminClient
         .from("spas1_admin_internal_chat_messages")
-        .select("id,sppg_id,sender_id,sender_role,sender_name,content,created_at")
+        .select("id,sppg_id,sender_id,sender_role,sender_name,content,message_type,metadata,created_at")
         .eq("sppg_id", thread.sppgId)
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw new Error("Riwayat Super Chat tidak dapat dimuat.");
+      const { data: readState, error: readError } = await adminClient
+        .from("spas1_admin_internal_chat_reads")
+        .select("is_archived")
+        .eq("user_id", user.id)
+        .eq("sppg_id", thread.sppgId)
+        .maybeSingle();
+      if (readError) throw new Error("Status arsip chat tidak dapat dimuat.");
       const threadAdmin: Record<string, unknown> = {
         ...thread,
         counterpartOnline,
+        isArchived: readState?.is_archived === true,
       };
       await markChatRead(adminClient, user.id, thread.sppgId, actor.kind);
       const otherRoleReadAt = await getOtherRoleReadAt(adminClient, thread.sppgId, otherRole);
@@ -357,11 +681,74 @@ Deno.serve(async (request) => {
     }
 
     if (action === "send") {
-      const content = typeof input.content === "string" ? input.content.trim() : "";
-      if (!content || content.length > 2000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(content)) {
-        throw new RequestError("Pesan harus berisi 1 sampai 2.000 karakter teks.", 400);
-      }
       const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const messageType = text(input.messageType) || "text";
+      if (!["text", "image", "file", "voice", "location", "live_location"].includes(messageType)) {
+        throw new RequestError("Jenis pesan Super Chat tidak didukung.", 400);
+      }
+      let content = typeof input.content === "string" ? input.content.trim() : "";
+      let metadata: Record<string, unknown> = {};
+      if (messageType === "text") {
+        if (!content || content.length > 2000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(content)) {
+          throw new RequestError("Pesan harus berisi 1 sampai 2.000 karakter teks.", 400);
+        }
+      } else if (messageType === "location" || messageType === "live_location") {
+        metadata = {
+          ...chatCoordinates(input),
+          is_live: messageType === "live_location",
+          updated_at: new Date().toISOString(),
+        };
+        if (messageType === "live_location") {
+          metadata.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+        }
+        content = messageType === "live_location" ? "Lokasi live dibagikan" : "Lokasi dibagikan";
+      } else {
+        const rawMetadata = input.metadata;
+        if (!rawMetadata || typeof rawMetadata !== "object" || Array.isArray(rawMetadata)) {
+          throw new RequestError("Informasi lampiran tidak valid.", 400);
+        }
+        const attachment = rawMetadata as Record<string, unknown>;
+        const path = attachment.attachment_path;
+        const mimeType = text(attachment.mime_type).toLowerCase().split(";")[0];
+        const size = attachment.file_size;
+        const duration = attachment.duration_seconds;
+        const maxBytes = messageType === "voice" ? maxChatVoiceBytes : maxChatAttachmentBytes;
+        if (!chatAttachmentExtensions[mimeType] || !validChatMediaPath(path, thread.sppgId, user.id) ||
+            typeof size !== "number" || !Number.isInteger(size) || size < 1 || size > maxBytes) {
+          throw new RequestError(messageType === "voice"
+            ? "Informasi voice note tidak valid atau ukurannya melebihi 50 MB."
+            : "Informasi file tidak valid atau ukuran melebihi 25 MB.", 400);
+        }
+        if ((messageType === "image" && !mimeType.startsWith("image/")) ||
+            (messageType === "voice" && (!mimeType.startsWith("audio/") ||
+              typeof duration !== "number" || duration <= 0 || duration > 1800)) ||
+            (messageType === "file" && (mimeType.startsWith("image/") || mimeType.startsWith("audio/")))) {
+          throw new RequestError("Jenis lampiran tidak cocok atau durasi voice note melebihi 30 menit.", 400);
+        }
+        const pathParts = (path as string).split("/");
+        const { data: storedFiles, error: storageListError } = await adminClient.storage
+          .from(chatMediaBucket)
+          .list(`${thread.sppgId}/${user.id}`, { search: pathParts[2], limit: 5 });
+        if (storageListError) throw new Error("File yang diunggah tidak dapat diverifikasi.");
+        const storedFile = storedFiles?.find((file) => file.name === pathParts[2]);
+        const storedMetadata = storedFile?.metadata && typeof storedFile.metadata === "object"
+          ? storedFile.metadata as Record<string, unknown>
+          : {};
+        const storedSize = Number(storedMetadata.size);
+        const storedMimeType = text(storedMetadata.mimetype).toLowerCase().split(";")[0];
+        if (!storedFile || storedSize !== size || storedSize > maxBytes || storedMimeType !== mimeType) {
+          throw new RequestError("File belum selesai diunggah ke penyimpanan privat.", 400);
+        }
+        metadata = {
+          attachment_path: path,
+          file_name: safeChatFilename(attachment.file_name),
+          mime_type: mimeType,
+          file_size: size,
+        };
+        if (messageType === "voice") metadata.duration_seconds = duration;
+        if (!content) content = messageType === "image" ? "Foto" : messageType === "voice" ? "Pesan suara" : "Lampiran";
+      }
+      if (!content || content.length > 2000) throw new RequestError("Keterangan pesan terlalu panjang.", 400);
       const senderRole = actor.kind === "sppg_admin" ? "sppg_admin" : "super_spas1";
       const senderName = actor.kind === "sppg_admin"
         ? `Super Admin SPPG ${thread.sppgName}`
@@ -374,8 +761,10 @@ Deno.serve(async (request) => {
           sender_role: senderRole,
           sender_name: senderName,
           content,
+          message_type: messageType,
+          metadata,
         })
-        .select("id,sppg_id,sender_id,sender_role,sender_name,content,created_at")
+        .select("id,sppg_id,sender_id,sender_role,sender_name,content,message_type,metadata,created_at")
         .single();
       if (error || !data) throw new Error("Pesan Super Chat tidak dapat dikirim.");
       return jsonResponse({
