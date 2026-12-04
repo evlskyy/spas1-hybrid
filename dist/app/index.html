@@ -1801,6 +1801,9 @@ body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-presence.is
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-presence.is-offline { color: #CBD5E1 !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-online { color: #15803D !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offline { color: #64748B !important; }
+.super-chat-presence.is-online::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 9999px; background: #22C55E; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); animation: super-chat-online-pulse 1.6s ease-out infinite; vertical-align: 1px; }
+@keyframes super-chat-online-pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 75%, 100% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } }
+@media (prefers-reduced-motion: reduce) { .super-chat-presence.is-online::before { animation: none; } }
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-read-receipt { color: #A5B4FC !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-read-receipt { color: #4338CA !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-refresh-button { background: #FFFFFF !important; border-color: #9CA3AF !important; color: #1F2937 !important; }
@@ -6627,14 +6630,17 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button type="button" onclick="sendAdminInternalChatLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lokasi</button>
 <button type="button" onclick="startAdminInternalChatLiveLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Bagikan lokasi live</button>
 <button id="adminInternalChatStopLiveLocationButton" type="button" onclick="stopAdminInternalChatLiveLocation()" class="hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Hentikan lokasi live</button>
-<button type="button" onclick="toggleAdminInternalChatEmojiPicker()" aria-expanded="false" aria-controls="adminInternalChatEmojiPicker" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-regular fa-face-smile" aria-hidden="true"></i> Emoji</button>
+<button type="button" onclick="pasteAdminInternalChatClipboardText()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paste" aria-hidden="true"></i> Tempel teks</button>
 <button id="adminInternalChatVoiceButton" type="button" onclick="toggleAdminInternalChatVoiceRecording()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice note</button>
 </div>
-<div id="adminInternalChatEmojiPicker" class="hidden mt-2 flex-wrap gap-1" role="group" aria-label="Pilih emoji">
-<button type="button" onclick="insertAdminInternalChatEmoji('😊')" aria-label="Senyum" class="rounded p-2 text-xl hover:bg-gray-100">😊</button><button type="button" onclick="insertAdminInternalChatEmoji('😂')" aria-label="Tertawa" class="rounded p-2 text-xl hover:bg-gray-100">😂</button><button type="button" onclick="insertAdminInternalChatEmoji('❤️')" aria-label="Hati" class="rounded p-2 text-xl hover:bg-gray-100">❤️</button><button type="button" onclick="insertAdminInternalChatEmoji('👍')" aria-label="Jempol" class="rounded p-2 text-xl hover:bg-gray-100">👍</button><button type="button" onclick="insertAdminInternalChatEmoji('🙏')" aria-label="Terima kasih" class="rounded p-2 text-xl hover:bg-gray-100">🙏</button><button type="button" onclick="insertAdminInternalChatEmoji('😍')" aria-label="Kagum" class="rounded p-2 text-xl hover:bg-gray-100">😍</button><button type="button" onclick="insertAdminInternalChatEmoji('🥰')" aria-label="Sayang" class="rounded p-2 text-xl hover:bg-gray-100">🥰</button><button type="button" onclick="insertAdminInternalChatEmoji('🔥')" aria-label="Api" class="rounded p-2 text-xl hover:bg-gray-100">🔥</button><button type="button" onclick="insertAdminInternalChatEmoji('🎉')" aria-label="Perayaan" class="rounded p-2 text-xl hover:bg-gray-100">🎉</button><button type="button" onclick="insertAdminInternalChatEmoji('✅')" aria-label="Selesai" class="rounded p-2 text-xl hover:bg-gray-100">✅</button><button type="button" onclick="insertAdminInternalChatEmoji('💯')" aria-label="Seratus" class="rounded p-2 text-xl hover:bg-gray-100">💯</button><button type="button" onclick="insertAdminInternalChatEmoji('😭')" aria-label="Menangis" class="rounded p-2 text-xl hover:bg-gray-100">😭</button>
+<div id="adminInternalChatPastePreview" class="hidden mt-2 items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-2">
+<img id="adminInternalChatPastePreviewImage" class="hidden h-16 w-16 rounded object-cover" alt="Pratinjau gambar yang ditempel">
+<span id="adminInternalChatPastePreviewName" class="min-w-0 flex-1 truncate text-xs text-gray-700"></span>
+<button id="adminInternalChatPasteSendButton" type="button" onclick="sendAdminInternalChatPastedImage()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Kirim foto</button>
+<button type="button" onclick="clearAdminInternalChatPastedImage()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Batal</button>
 </div>
 <p id="adminInternalChatMediaStatus" class="mt-2 min-h-4 text-[11px] text-gray-500" role="status" aria-live="polite"></p>
-<p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Pesan baru dan badge diperbarui setiap 15 detik.</p>
+<p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Tempel teks dengan Ctrl+V atau tombol Tempel; gambar yang ditempel dapat diperiksa sebelum dikirim. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
 </div>
 <div id="adminInternalChatClosedPanel" class="hidden light-card rounded-xl border border-gray-200 p-4">
@@ -7209,6 +7215,8 @@ let adminInternalChatMessageIds = new Set();
 let adminInternalChatHasMessageSnapshot = false;
 let adminInternalChatRenderedMessages = '';
 let adminInternalChatMediaUrlCache = new Map();
+let adminInternalChatPastedImageFile = null;
+let adminInternalChatPastedImageUrl = '';
 let adminInternalChatLiveLocationMessageId = '';
 let adminInternalChatLiveLocationSppgId = '';
 let adminInternalChatCurrentThread = null;
@@ -7784,7 +7792,13 @@ const content = document.createElement('p');
 content.className = 'whitespace-pre-wrap break-words text-sm leading-6';
 content.textContent = message.content || '';
 const messageType = message.message_type || 'text';
-if (messageType === 'location' || messageType === 'live_location') {
+if (message.retracted_at) {
+content.classList.add('italic', 'text-gray-500');
+content.textContent = messageType === 'image' ? 'Foto ini ditarik'
+: ['file', 'voice'].includes(messageType) ? 'File ini ditarik'
+: 'Pesan ini ditarik';
+bubble.append(header, content);
+} else if (messageType === 'location' || messageType === 'live_location') {
 const metadata = message.metadata && typeof message.metadata === 'object' ? message.metadata : {};
 const latitude = Number(metadata.latitude);
 const longitude = Number(metadata.longitude);
@@ -7836,6 +7850,36 @@ openAdminInternalChatAttachment(message, media, messageType, true);
 } else {
 bubble.append(header, content);
 }
+const actionMenu = document.createElement('details');
+actionMenu.className = 'super-chat-message-actions mt-1 text-right';
+const actionSummary = document.createElement('summary');
+actionSummary.className = 'inline-block cursor-pointer list-none rounded px-2 py-1 text-[10px] font-semibold text-gray-500 hover:bg-black/5';
+actionSummary.textContent = 'Tindakan';
+actionMenu.appendChild(actionSummary);
+const actionList = document.createElement('div');
+actionList.className = 'mt-1 flex flex-wrap justify-end gap-2';
+const deleteForMeButton = document.createElement('button');
+deleteForMeButton.type = 'button';
+deleteForMeButton.className = 'rounded border border-gray-300 bg-white/80 px-2 py-1 text-[10px] font-semibold text-gray-700 hover:bg-white';
+deleteForMeButton.textContent = 'Hapus untuk saya';
+deleteForMeButton.addEventListener('click', function() {
+deleteAdminInternalChatMessageForMe(message);
+});
+actionList.appendChild(deleteForMeButton);
+const sentAt = Date.parse(String(message.created_at || ''));
+if (message.isMine && !message.retracted_at && Number.isFinite(sentAt) &&
+Date.now() - sentAt <= 2 * 24 * 60 * 60 * 1000) {
+const retractButton = document.createElement('button');
+retractButton.type = 'button';
+retractButton.className = 'rounded border border-rose-300 bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100';
+retractButton.textContent = 'Tarik untuk semua';
+retractButton.addEventListener('click', function() {
+retractAdminInternalChatMessageForEveryone(message);
+});
+actionList.appendChild(retractButton);
+}
+actionMenu.appendChild(actionList);
+bubble.appendChild(actionMenu);
 if (message.isMine) {
 const receipt = document.createElement('span');
 receipt.className = 'super-chat-read-receipt mt-1 block text-right text-[10px]';
@@ -7846,6 +7890,42 @@ item.appendChild(bubble);
 list.appendChild(item);
 });
 list.scrollTop = list.scrollHeight;
+}
+async function deleteAdminInternalChatMessageForMe(message) {
+if (!message || !message.id || adminInternalChatSending) return;
+if (!window.confirm('Hapus pesan ini dari tampilan Anda saja? Pesan tetap terlihat oleh peserta lain.')) return;
+const threadId = message.sppg_id || adminInternalChatSelectedSppgId;
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'deleteForMe',
+messageId: message.id
+}, threadId));
+if (!result || result.status !== 'success') throw new Error('Pesan belum terhapus dari akun ini.');
+adminInternalChatMediaUrlCache.delete(message.id);
+setAdminInternalChatMediaStatus('Pesan dihapus dari tampilan akun Anda.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Pesan gagal dihapus: ' + error.message);
+console.error('Super Chat delete-for-me failed:', error);
+}
+}
+async function retractAdminInternalChatMessageForEveryone(message) {
+if (!message || !message.id || !message.isMine || adminInternalChatSending) return;
+if (!window.confirm('Tarik pesan ini untuk semua peserta? Lampiran yang dikirim akan dihapus dari penyimpanan.')) return;
+const threadId = message.sppg_id || adminInternalChatSelectedSppgId;
+try {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'retractForEveryone',
+messageId: message.id
+}, threadId));
+if (!result || result.status !== 'success') throw new Error('Pesan belum berhasil ditarik.');
+adminInternalChatMediaUrlCache.delete(message.id);
+setAdminInternalChatMediaStatus('Pesan ditarik untuk semua peserta.');
+await loadAdminInternalChat(true, threadId);
+} catch (error) {
+setAdminInternalChatMediaStatus('Pesan gagal ditarik: ' + error.message);
+console.error('Super Chat retract-for-everyone failed:', error);
+}
 }
 function renderAdminInternalChatThreads(threads) {
 const container = document.getElementById('superChatThreads');
@@ -7910,6 +7990,11 @@ const filterButton = document.getElementById('superChatArchiveFilterButton');
 if (filterButton) filterButton.textContent = adminInternalChatArchivedFilter ? 'Tampilkan inbox aktif' : 'Tampilkan arsip pribadi';
 }
 function setAdminInternalChatThread(thread) {
+const previousThread = adminInternalChatCurrentThread;
+if (adminInternalChatPastedImageFile &&
+(!thread || !previousThread || previousThread.sppgId !== thread.sppgId)) {
+clearAdminInternalChatPastedImage();
+}
 adminInternalChatCurrentThread = thread || null;
 const title = document.getElementById('superChatThreadTitle');
 const subtitle = document.getElementById('superChatThreadSubtitle');
@@ -7921,20 +8006,27 @@ if (inbox) inbox.classList.toggle('hidden', !isSuperSpas1ChatSession());
 if (title) title.textContent = thread ? 'Super Chat — ' + thread.sppgName : 'Pilih percakapan';
 const counterpartRole = isSuperSpas1ChatSession() ? 'SUPER ADMIN' : 'SUPER SPAS1';
 const counterpartPresence = thread && thread.counterpartOnline ? 'Online' : 'Offline';
-if (subtitle) subtitle.textContent = thread
-? 'Message from ' + (isSuperSpas1ChatSession() ? 'Super Admin' : 'SUPER SPAS1') +
-  ' · ' + counterpartRole + ': ' + counterpartPresence +
-  ' · Pesan hanya terlihat oleh SPPG ini dan SUPER SPAS1.'
-: 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
+if (subtitle) {
+subtitle.replaceChildren();
+if (thread) {
+subtitle.append(document.createTextNode('Message from ' +
+(isSuperSpas1ChatSession() ? 'Super Admin' : 'SUPER SPAS1') + ' · '));
+const presence = document.createElement('span');
+presence.className = 'super-chat-presence inline-flex items-center ' +
+(thread.counterpartOnline ? 'is-online' : 'is-offline');
+presence.textContent = counterpartRole + ' · ' + counterpartPresence;
+subtitle.append(presence, document.createTextNode(' · Pesan hanya terlihat oleh SPPG ini dan SUPER SPAS1.'));
+if (thread.isArchived) subtitle.append(document.createTextNode(' · Arsip pribadi Anda'));
+} else {
+subtitle.textContent = 'Pilih percakapan SPPG aktif di inbox untuk membaca atau membalas.';
+}
+}
 if (form) form.classList.toggle('hidden', !thread);
 if (archiveButton) {
 archiveButton.disabled = !thread;
 archiveButton.textContent = thread && thread.isArchived ? 'Kembalikan dari arsip' : 'Arsipkan chat';
 }
 if (exportButton) exportButton.disabled = !thread;
-if (thread && thread.isArchived && subtitle) {
-subtitle.textContent += ' · Arsip pribadi Anda';
-}
 }
 function closeAdminInternalChatPanel() {
 adminInternalChatPanelClosed = true;
@@ -8120,26 +8212,118 @@ if (status) status.textContent = 'Pengaturan gagal disimpan: ' + error.message;
 console.error('Super Chat settings save failed:', error);
 }
 }
-function toggleAdminInternalChatEmojiPicker() {
-const picker = document.getElementById('adminInternalChatEmojiPicker');
-const button = document.querySelector('[aria-controls="adminInternalChatEmojiPicker"]');
-if (!picker || !button) return;
-const opening = picker.classList.contains('hidden');
-picker.classList.toggle('hidden', !opening);
-button.setAttribute('aria-expanded', opening ? 'true' : 'false');
-}
-function insertAdminInternalChatEmoji(emoji) {
-const input = document.getElementById('adminInternalChatInput');
-if (!input) return;
-const start = input.selectionStart;
-const end = input.selectionEnd;
-input.setRangeText(emoji, start, end, 'end');
-input.focus();
-}
 function setAdminInternalChatMediaStatus(message) {
 const status = document.getElementById('adminInternalChatMediaStatus');
 if (status) status.textContent = message || '';
 }
+function insertAdminInternalChatPastedText(input, text) {
+if (!input || !text) return;
+const start = input.selectionStart;
+const end = input.selectionEnd;
+const remaining = 2000 - (input.value.length - (end - start));
+if (remaining <= 0) {
+setAdminInternalChatMediaStatus('Pesan sudah mencapai batas 2.000 karakter.');
+return;
+}
+input.setRangeText(text.slice(0, remaining), start, end, 'end');
+input.focus();
+}
+async function pasteAdminInternalChatClipboardText() {
+const input = document.getElementById('adminInternalChatInput');
+if (!input) return;
+input.focus();
+if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+setAdminInternalChatMediaStatus('Tekan Ctrl+V atau Tempel dari menu perangkat di kotak pesan.');
+return;
+}
+try {
+const text = await navigator.clipboard.readText();
+if (!text) {
+setAdminInternalChatMediaStatus('Clipboard tidak berisi teks untuk ditempel.');
+return;
+}
+insertAdminInternalChatPastedText(input, text);
+setAdminInternalChatMediaStatus('Teks ditempel. Periksa pesan sebelum menekan Kirim.');
+} catch (error) {
+setAdminInternalChatMediaStatus('Clipboard tidak dapat dibaca. Tempel langsung di kotak pesan: ' + error.message);
+console.error('Super Chat clipboard read failed:', error);
+}
+}
+function clearAdminInternalChatPastedImage() {
+if (adminInternalChatPastedImageUrl) URL.revokeObjectURL(adminInternalChatPastedImageUrl);
+adminInternalChatPastedImageFile = null;
+adminInternalChatPastedImageUrl = '';
+const preview = document.getElementById('adminInternalChatPastePreview');
+const image = document.getElementById('adminInternalChatPastePreviewImage');
+const name = document.getElementById('adminInternalChatPastePreviewName');
+if (preview) {
+preview.classList.add('hidden');
+preview.classList.remove('flex');
+}
+if (image) {
+image.classList.add('hidden');
+image.removeAttribute('src');
+}
+if (name) name.textContent = '';
+}
+function stageAdminInternalChatPastedImage(file) {
+if (!file || !/^image\/(?:jpeg|png|webp|gif|avif|heic|heif)$/i.test(file.type)) {
+setAdminInternalChatMediaStatus('Jenis gambar clipboard tidak didukung. Pilih JPEG, PNG, WebP, GIF, atau AVIF.');
+return;
+}
+if (!file.size || file.size > 25 * 1024 * 1024) {
+setAdminInternalChatMediaStatus('Gambar clipboard melebihi batas 25 MB.');
+return;
+}
+clearAdminInternalChatPastedImage();
+const extensionByType = {
+'image/jpeg': 'jpg',
+'image/png': 'png',
+'image/webp': 'webp',
+'image/gif': 'gif',
+'image/avif': 'avif',
+'image/heic': 'heic',
+'image/heif': 'heif'
+};
+adminInternalChatPastedImageFile = new File(
+[file],
+String(file.name || 'tempelan-' + Date.now() + '.' + (extensionByType[file.type.toLowerCase()] || 'png')),
+{ type: file.type, lastModified: Date.now() }
+);
+adminInternalChatPastedImageUrl = URL.createObjectURL(adminInternalChatPastedImageFile);
+const preview = document.getElementById('adminInternalChatPastePreview');
+const image = document.getElementById('adminInternalChatPastePreviewImage');
+const name = document.getElementById('adminInternalChatPastePreviewName');
+if (preview) preview.classList.remove('hidden');
+if (preview) preview.classList.add('flex');
+if (image) {
+image.src = adminInternalChatPastedImageUrl;
+image.classList.remove('hidden');
+}
+if (name) name.textContent = adminInternalChatPastedImageFile.name + ' · ' +
+Math.ceil(adminInternalChatPastedImageFile.size / 1024) + ' KB';
+setAdminInternalChatMediaStatus('Gambar tempelan siap ditinjau sebelum dikirim.');
+}
+async function sendAdminInternalChatPastedImage() {
+if (!adminInternalChatPastedImageFile) return;
+const file = adminInternalChatPastedImageFile;
+await sendAdminInternalChatFileList([file], 'image', function(success) {
+if (success) clearAdminInternalChatPastedImage();
+});
+}
+document.addEventListener('paste', function(event) {
+const input = event.target;
+if (!input || input.id !== 'adminInternalChatInput' || !event.clipboardData) return;
+const imageItem = Array.from(event.clipboardData.items || []).find(function(item) {
+return item.kind === 'file' && item.type.toLowerCase().startsWith('image/');
+});
+if (!imageItem) return;
+event.preventDefault();
+const pastedText = event.clipboardData.getData('text/plain');
+if (pastedText) insertAdminInternalChatPastedText(input, pastedText);
+const file = imageItem.getAsFile();
+if (file) stageAdminInternalChatPastedImage(file);
+});
 async function sendAdminInternalChatLocation() {
 if (!navigator.geolocation) {
 setAdminInternalChatMediaStatus('Perangkat ini tidak menyediakan layanan lokasi.');
@@ -8337,13 +8521,18 @@ if (!sent || sent.status !== 'success' || !sent.message) throw new Error('File b
 }
 async function sendAdminInternalChatFiles(input, messageType) {
 const files = Array.from(input && input.files || []);
+return sendAdminInternalChatFileList(files, messageType, function() {
+if (input) input.value = '';
+});
+}
+async function sendAdminInternalChatFileList(files, messageType, onComplete) {
 const status = document.getElementById('adminInternalChatStatus');
-if (!files.length) return;
-if (!hasAdminInternalChatAccess() || adminInternalChatSending) return;
+if (!files.length || !hasAdminInternalChatAccess() || adminInternalChatSending) return false;
 const threadId = adminInternalChatSelectedSppgId;
 adminInternalChatSending = true;
 const sendButton = document.getElementById('adminInternalChatSendButton');
 if (sendButton) sendButton.disabled = true;
+let success = false;
 try {
 for (let index = 0; index < files.length; index += 1) {
 setAdminInternalChatMediaStatus('Mengunggah ' + (index + 1) + ' dari ' + files.length + '...');
@@ -8351,14 +8540,17 @@ await uploadAdminInternalChatFile(files[index], messageType, 0, threadId);
 }
 setAdminInternalChatMediaStatus(files.length + ' file berhasil dikirim.');
 await loadAdminInternalChat(true, threadId);
+success = true;
+return true;
 } catch (error) {
 if (status) status.textContent = 'Lampiran gagal dikirim: ' + error.message;
 setAdminInternalChatMediaStatus('Lampiran gagal dikirim.');
 console.error('Super Chat file upload failed:', error);
+return false;
 } finally {
-input.value = '';
 adminInternalChatSending = false;
 if (sendButton) sendButton.disabled = false;
+if (typeof onComplete === 'function') onComplete(success);
 }
 }
 async function toggleAdminInternalChatVoiceRecording() {
@@ -8572,10 +8764,11 @@ const transcriptMessage = {
 sender: message.sender_name || message.sender_role || 'Peserta',
 sent_at: message.created_at,
 type: message.message_type || 'text',
-text: message.content || ''
+text: message.retracted_at ? 'Pesan ini ditarik' : message.content || ''
 };
-if (metadata.file_name) transcriptMessage.attachment = metadata.file_name;
-if (message.message_type === 'location' || message.message_type === 'live_location') {
+if (message.retracted_at) transcriptMessage.retracted = true;
+if (!message.retracted_at && metadata.file_name) transcriptMessage.attachment = metadata.file_name;
+if (!message.retracted_at && (message.message_type === 'location' || message.message_type === 'live_location')) {
 transcriptMessage.location = {
 latitude: metadata.latitude,
 longitude: metadata.longitude,
@@ -8585,7 +8778,7 @@ stopped_at: metadata.stopped_at
 };
 }
 transcript.push(transcriptMessage);
-if (['image', 'file', 'voice'].includes(message.message_type)) {
+if (!message.retracted_at && ['image', 'file', 'voice'].includes(message.message_type)) {
 const signedUrl = await getAdminInternalChatAttachmentUrl(message);
 const response = await fetch(signedUrl, { cache: 'no-store' });
 if (!response.ok) throw new Error('Lampiran "' + (metadata.file_name || 'file') + '" gagal diunduh (HTTP ' + response.status + ').');

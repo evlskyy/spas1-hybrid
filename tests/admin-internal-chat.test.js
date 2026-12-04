@@ -10,6 +10,7 @@ const migration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_
 const sppgMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_sppg_migration.sql'), 'utf8');
 const presenceMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_presence_receipts_migration.sql'), 'utf8');
 const mediaMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_media_migration.sql'), 'utf8');
+const messageActionsMigration = fs.readFileSync(path.join(root, 'supabase/admin_internal_chat_message_actions_migration.sql'), 'utf8');
 const edgeFunction = fs.readFileSync(path.join(root, 'supabase/functions/admin-internal-chat/index.ts'), 'utf8');
 const supabaseConfig = fs.readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
 
@@ -58,6 +59,9 @@ test('chat Edge Function verifies active SPPG membership, SUPER SPAS1 MFA, and b
   assert.match(edgeFunction, /action === "unreadCount"/);
   assert.match(edgeFunction, /action === "list"/);
   assert.match(edgeFunction, /action === "send"/);
+  assert.match(edgeFunction, /action === "deleteForMe"/);
+  assert.match(edgeFunction, /action === "retractForEveryone"/);
+  assert.match(edgeFunction, /2 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(edgeFunction, /senderRole = actor\.kind === "sppg_admin" \? "sppg_admin" : "super_spas1"/);
   assert.match(edgeFunction, /`Super Admin SPPG \$\{thread\.sppgName\}`/);
   assert.match(edgeFunction, /readByRecipient:/);
@@ -145,12 +149,36 @@ test('chat Edge Function bounds and authorizes private media, archives, settings
   assert.match(edgeFunction, /action === "setArchived"/);
   assert.match(edgeFunction, /action === "saveSettings"/);
   assert.match(edgeFunction, /action === "exportPage"/);
-  assert.match(edgeFunction, /\.range\(page \* pageSize, page \* pageSize \+ pageSize\)/);
+  assert.match(edgeFunction, /spas1_admin_internal_chat_visible_messages/);
   assert.match(edgeFunction, /const hasMore = rows\.length > pageSize/);
   assert.match(edgeFunction, /duration > 1800/);
   assert.match(edgeFunction, /sender_id !== user\.id/);
   assert.match(edgeFunction, /expires_at/);
   assert.match(edgeFunction, /token cleanup tidak valid/i);
+});
+
+test('message-action migration scopes local deletes per user and preserves retraction tombstones', function() {
+  assert.match(messageActionsMigration, /add column if not exists retracted_at timestamptz/);
+  assert.match(messageActionsMigration, /spas1_admin_internal_chat_hidden_messages/);
+  assert.match(messageActionsMigration, /spas1_admin_internal_chat_hidden_message_idx/);
+  assert.match(messageActionsMigration, /primary key \(user_id, message_id\)/);
+  assert.match(messageActionsMigration, /on delete cascade/);
+  assert.match(messageActionsMigration, /spas1_admin_internal_chat_visible_messages/);
+  assert.match(messageActionsMigration, /spas1_admin_internal_chat_unread_count/);
+  assert.match(messageActionsMigration, /not exists[\s\S]*hidden\.user_id = p_user_id[\s\S]*hidden\.message_id = message\.id/);
+  assert.match(messageActionsMigration, /returns table \(\s*sppg_id uuid,\s*sppg_name text,\s*sppg_status text,\s*last_message_at timestamptz,\s*unread_count bigint/);
+  assert.doesNotMatch(messageActionsMigration, /last_content|last_message_id/);
+  assert.match(messageActionsMigration, /grant execute on function public\.spas1_admin_internal_chat_visible_messages[\s\S]*to service_role/);
+  const retractStart = edgeFunction.indexOf('if (action === "retractForEveryone")');
+  const retractEnd = edgeFunction.indexOf('if (action === "getSettings")', retractStart);
+  const retractHandler = edgeFunction.slice(retractStart, retractEnd);
+  assert.match(retractHandler, /message\.sender_id !== user\.id/);
+  assert.match(retractHandler, /message\.retracted_at/);
+  assert.match(retractHandler, /\.eq\("sender_id", user\.id\)[\s\S]*\.is\("retracted_at", null\)[\s\S]*\.gte\("created_at"/);
+  assert.match(retractHandler, /validChatMediaPath\(attachmentPath, thread\.sppgId, user\.id\)/);
+  assert.match(edgeFunction, /\.remove\(\[attachmentPath as string\]\)/);
+  assert.match(edgeFunction, /action === "deleteForMe"/);
+  assert.match(edgeFunction, /hidden_at: new Date\(\)\.toISOString\(\)/);
 });
 
 test('Super Chat includes accessible media, live location, personal settings, archive, and ZIP export controls', function() {
@@ -173,7 +201,18 @@ test('Super Chat includes accessible media, live location, personal settings, ar
   appContains(/Hentikan lokasi live/);
   appContains(/toggleAdminInternalChatVoiceRecording\(\)/);
   appContains(/30:00/);
-  appContains(/toggleAdminInternalChatEmojiPicker\(\)/);
+  const composerStart = app.indexOf('<form id="adminInternalChatForm"');
+  const composerEnd = app.indexOf('</form>', composerStart);
+  const composer = app.slice(composerStart, composerEnd);
+  assert.doesNotMatch(composer, /Emoji|adminInternalChatEmojiPicker/);
+  appContains(/pasteAdminInternalChatClipboardText\(\)/);
+  appContains(/document\.addEventListener\('paste'/);
+  appContains(/stageAdminInternalChatPastedImage/);
+  appContains(/Gambar tempelan siap ditinjau sebelum dikirim/);
+  appContains(/Tarik untuk semua/);
+  appContains(/Hapus untuk saya/);
+  appContains(/super-chat-online-pulse/);
+  appContains(/prefers-reduced-motion: reduce\) \{ \.super-chat-presence\.is-online::before \{ animation: none;/);
   appContains(/toggleAdminInternalChatSettings\(\)/);
   appContains(/toggleAdminInternalChatArchive\(\)/);
   appContains(/exportAdminInternalChat\(\)/);

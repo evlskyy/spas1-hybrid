@@ -189,22 +189,17 @@ async function getUnreadCount(
   userId: string,
   sppgId: string,
 ) {
-  const { data: readState, error: readError } = await adminClient
-    .from("spas1_admin_internal_chat_reads")
-    .select("last_read_at")
-    .eq("user_id", userId)
-    .eq("sppg_id", sppgId)
-    .maybeSingle();
-  if (readError) throw new Error("Status Super Chat tidak dapat dimuat.");
-
-  const { count, error: countError } = await adminClient
-    .from("spas1_admin_internal_chat_messages")
-    .select("id", { count: "exact", head: true })
-    .eq("sppg_id", sppgId)
-    .neq("sender_id", userId)
-    .gt("created_at", readState?.last_read_at || "1970-01-01T00:00:00.000Z");
-  if (countError) throw new Error("Jumlah pesan baru tidak dapat dimuat.");
-  return count || 0;
+  const { data, error } = await adminClient.rpc("spas1_admin_internal_chat_unread_count", {
+    p_user_id: userId,
+    p_sppg_id: sppgId,
+  });
+  if (error) throw new Error("Jumlah pesan baru tidak dapat dimuat.");
+  if (data === null || data === undefined) throw new Error("Respons jumlah pesan baru tidak valid.");
+  const count = Number(data);
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new Error("Respons jumlah pesan baru tidak valid.");
+  }
+  return count;
 }
 
 async function getSuperSpas1Inbox(adminClient: SupabaseClientInstance, userId: string) {
@@ -484,6 +479,87 @@ Deno.serve(async (request) => {
       return jsonResponse({ status: "success", isArchived: input.archived }, 200, origin);
     }
 
+    if (action === "deleteForMe") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const messageId = text(input.messageId);
+      if (!uuidPattern.test(messageId)) throw new RequestError("ID pesan tidak valid.", 400);
+      const { data: message, error: messageError } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .select("id")
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .maybeSingle();
+      if (messageError) throw new Error("Pesan chat tidak dapat diperiksa.");
+      if (!message) throw new RequestError("Pesan chat tidak ditemukan.", 404);
+      const { error } = await adminClient
+        .from("spas1_admin_internal_chat_hidden_messages")
+        .upsert({
+          user_id: user.id,
+          message_id: messageId,
+          hidden_at: new Date().toISOString(),
+        }, { onConflict: "user_id,message_id" });
+      if (error) throw new Error("Pesan gagal dihapus dari tampilan akun ini.");
+      return jsonResponse({ status: "success", messageId }, 200, origin);
+    }
+
+    if (action === "retractForEveryone") {
+      const thread = await resolveThread(adminClient, actor, input.sppgId);
+      const messageId = text(input.messageId);
+      if (!uuidPattern.test(messageId)) throw new RequestError("ID pesan tidak valid.", 400);
+      const { data: message, error: messageError } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .select("id,sender_id,created_at,message_type,metadata,retracted_at")
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .maybeSingle();
+      if (messageError) throw new Error("Pesan chat tidak dapat dimuat untuk ditarik.");
+      if (!message) throw new RequestError("Pesan chat tidak ditemukan.", 404);
+      if (message.sender_id !== user.id) {
+        throw new RequestError("Anda hanya dapat menarik pesan yang Anda kirim.", 403);
+      }
+      if (message.retracted_at) throw new RequestError("Pesan ini sudah ditarik.", 409);
+      const createdAt = Date.parse(String(message.created_at || ""));
+      const retractCutoff = Date.now() - 2 * 24 * 60 * 60 * 1000;
+      if (!Number.isFinite(createdAt) || createdAt < retractCutoff) {
+        throw new RequestError("Pesan hanya dapat ditarik dalam 2 hari setelah dikirim.", 409);
+      }
+      const metadata = message.metadata && typeof message.metadata === "object"
+        ? message.metadata as Record<string, unknown>
+        : {};
+      const attachmentPath = metadata.attachment_path;
+      if (attachmentPath) {
+        if (!validChatMediaPath(attachmentPath, thread.sppgId, user.id)) {
+          throw new Error("Path lampiran pesan tidak valid; pesan tidak dapat ditarik.");
+        }
+        const { error: storageError } = await adminClient.storage
+          .from(chatMediaBucket)
+          .remove([attachmentPath as string]);
+        if (storageError) throw new Error("File gagal dihapus dari penyimpanan; pesan belum ditarik.");
+      }
+      const { data: retractedMessage, error: updateError } = await adminClient
+        .from("spas1_admin_internal_chat_messages")
+        .update({
+          content: "Pesan ini ditarik",
+          metadata: {},
+          retracted_at: new Date().toISOString(),
+          retracted_by: user.id,
+        })
+        .eq("id", messageId)
+        .eq("sppg_id", thread.sppgId)
+        .eq("sender_id", user.id)
+        .is("retracted_at", null)
+        .gte("created_at", new Date(retractCutoff).toISOString())
+        .select("id,retracted_at")
+        .maybeSingle();
+      if (updateError) throw new Error("Pesan gagal ditarik untuk semua peserta.");
+      if (!retractedMessage) throw new RequestError("Pesan sudah berubah atau melewati batas waktu tarik.", 409);
+      return jsonResponse({
+        status: "success",
+        messageId,
+        retractedAt: retractedMessage.retracted_at,
+      }, 200, origin);
+    }
+
     if (action === "getSettings") {
       const { data, error } = await adminClient
         .from("spas1_admin_internal_chat_settings")
@@ -552,7 +628,7 @@ Deno.serve(async (request) => {
       if (!uuidPattern.test(messageId)) throw new RequestError("ID pesan lampiran tidak valid.", 400);
       const { data: message, error } = await adminClient
         .from("spas1_admin_internal_chat_messages")
-        .select("sppg_id,message_type,metadata")
+        .select("sppg_id,message_type,metadata,retracted_at")
         .eq("id", messageId)
         .eq("sppg_id", thread.sppgId)
         .maybeSingle();
@@ -560,6 +636,7 @@ Deno.serve(async (request) => {
       if (!message || !["image", "file", "voice"].includes(String(message.message_type))) {
         throw new RequestError("Lampiran chat tidak ditemukan.", 404);
       }
+      if (message.retracted_at) throw new RequestError("File ini sudah ditarik.", 410);
       const metadata = message.metadata && typeof message.metadata === "object"
         ? message.metadata as Record<string, unknown>
         : {};
@@ -581,13 +658,13 @@ Deno.serve(async (request) => {
       const page = typeof input.page === "number" && Number.isInteger(input.page) ? input.page : 0;
       if (page < 0 || page > 1000) throw new RequestError("Halaman ekspor tidak valid.", 400);
       const pageSize = 500;
-      const { data, error } = await adminClient
-        .from("spas1_admin_internal_chat_messages")
-        .select("id,sppg_id,sender_role,sender_name,content,message_type,metadata,created_at")
-        .eq("sppg_id", thread.sppgId)
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true })
-        .range(page * pageSize, page * pageSize + pageSize);
+      const { data, error } = await adminClient.rpc("spas1_admin_internal_chat_visible_messages", {
+        p_user_id: user.id,
+        p_sppg_id: thread.sppgId,
+        p_offset: page * (pageSize + 1),
+        p_limit: pageSize + 1,
+        p_newest_first: false,
+      });
       if (error) throw new Error("Riwayat untuk ekspor chat tidak dapat dimuat.");
       const rows = data || [];
       const hasMore = rows.length > pageSize;
@@ -645,12 +722,13 @@ Deno.serve(async (request) => {
         otherRole,
         actor.kind === "super_spas1" ? thread.sppgId : undefined,
       );
-      const { data, error } = await adminClient
-        .from("spas1_admin_internal_chat_messages")
-        .select("id,sppg_id,sender_id,sender_role,sender_name,content,message_type,metadata,created_at")
-        .eq("sppg_id", thread.sppgId)
-        .order("created_at", { ascending: false })
-        .limit(100);
+      const { data, error } = await adminClient.rpc("spas1_admin_internal_chat_visible_messages", {
+        p_user_id: user.id,
+        p_sppg_id: thread.sppgId,
+        p_offset: 0,
+        p_limit: 101,
+        p_newest_first: true,
+      });
       if (error) throw new Error("Riwayat Super Chat tidak dapat dimuat.");
       const { data: readState, error: readError } = await adminClient
         .from("spas1_admin_internal_chat_reads")
@@ -666,7 +744,7 @@ Deno.serve(async (request) => {
       };
       await markChatRead(adminClient, user.id, thread.sppgId, actor.kind);
       const otherRoleReadAt = await getOtherRoleReadAt(adminClient, thread.sppgId, otherRole);
-      const messages = (data || []).reverse().map((message) => ({
+      const messages = (data || []).slice(0, 100).reverse().map((message: Record<string, unknown>) => ({
         ...message,
         isMine: message.sender_id === user.id,
         readByRecipient: message.sender_id === user.id &&
