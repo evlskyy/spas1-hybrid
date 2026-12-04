@@ -85,6 +85,61 @@ test('public homepage presents the product and routes users to registration or t
   assert.doesNotMatch(homepage, /id="spas1-webapp-root"/);
 });
 
+test('version welcome actions show the nudge dialog, link to GitHub actions, and list the requested features', function() {
+  for (const file of ['app/index.html', 'dist/app/index.html']) {
+    const app = read(file);
+    const welcome = app.slice(app.indexOf('<div class="version-welcome-overlay"'), app.indexOf('</div>\n<script>\n(function() {\n  const overlay = document.getElementById(\'versionWelcomeOverlay\')'));
+    assert.match(welcome, /<button class="version-welcome-link[^"]*" type="button" data-version-welcome-nudge>[\s\S]*?LIVE APP/);
+    assert.match(welcome, /<button class="version-welcome-link[^"]*" type="button" data-version-welcome-nudge>[\s\S]*?DEMO/);
+    assert.match(app, /<div id="versionWelcomeNudge" class="version-welcome-nudge" role="dialog" aria-modal="true" aria-hidden="true"[\s\S]*?<button id="versionWelcomeNudgeClose"[^>]*aria-label="Tutup pop-up"[\s\S]*?Nyasar ya\? Balik gih 😏/);
+    assert.match(app, /nudgeDialog\.classList\.add\('show'\)/);
+    assert.match(app, /nudgeCloseButton\.addEventListener\('click', function\(\) \{\s*nudgeDialog\.classList\.remove\('show'\)/);
+    assert.match(app, /\.version-welcome-nudge\s*\{[^}]*display: none;[^}]*position: fixed;[^}]*inset: 0;[^}]*z-index: 2147483647;[^}]*place-items: center;[^}]*background: rgba\(2, 6, 23, 0\.72\);[^}]*backdrop-filter: blur\(6px\);/);
+    assert.match(app, /\.version-welcome-nudge\.show \{ display: grid; \}/);
+    assert.match(app, /\.version-welcome-nudge-panel\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;[^}]*overflow: visible;[^}]*width: min\(360px, calc\(100vw - 32px\)\);/);
+    assert.match(app, /\.version-welcome-nudge p\s*\{[^}]*text-align: center;/);
+    assert.match(app, /\.version-welcome-nudge-close\s*\{[^}]*z-index: 1;[^}]*top: -2px;[^}]*right: 2px;[^}]*transform: translate\(50%, -50%\);[^}]*width: 24px;[^}]*height: 24px;[^}]*background: #111827;/);
+    assert.match(app, /nudgeDialog\.addEventListener\('keydown', function\(event\) \{\s*if \(event\.key === 'Escape'\) event\.preventDefault\(\)/);
+    assert.doesNotMatch(app, /nudgeDialog\.addEventListener\('click'/);
+    assert.match(welcome, /href="https:\/\/github\.com\/evlskyy\/spas1-v2" target="_self">GitHub Stars/);
+    assert.match(welcome, /href="https:\/\/github\.com\/evlskyy\/spas1-v2\/fork" target="_self">GitHub Forks/);
+    for (const [icon, feature] of [
+      ['fa-utensils', 'Perencanaan menu dan informasi gizi.'],
+      ['fa-user-check', 'Absensi dan administrasi relawan.'],
+      ['fa-boxes-stacked', 'Pengelolaan stok serta logistik dapur.'],
+      ['fa-truck-fast', 'Persiapan, distribusi, anggaran, dan HACCP.'],
+      ['fa-file-lines', 'Pelaporan LPDH dan LPJ.'],
+      ['fa-robot', 'Assistant Sky (Generative Ai).'],
+      ['fa-comments', 'Super Chat (Private).']
+    ]) {
+      assert.ok(welcome.includes('<li><i class="fa-solid ' + icon + '" aria-hidden="true"></i><span>' + feature + '</span></li>'), file + ' is missing icon or feature ' + feature);
+    }
+  }
+});
+
+test('project information, tutorial, and README document the recent Assistant Sky and Super Chat updates', function() {
+  const readme = read('README.md');
+  assert.match(readme, /Super Chat \(Private\)[\s\S]*panel mengambang/);
+  assert.match(readme, /pratinjau peta sebelum lokasi dibagikan/);
+  assert.match(readme, /pratinjau nada melalui \*\*Coba suara\*\*/);
+
+  for (const file of ['app/index.html', 'dist/app/index.html']) {
+    const app = read(file);
+    const projectInfoStart = app.indexOf('<div id="view-project-info"');
+    const tutorialStart = app.indexOf('<div id="view-tutorial"');
+    const sponsorStart = app.indexOf('<div id="view-sponsor"');
+    const projectInfo = app.slice(projectInfoStart, tutorialStart);
+    const tutorial = app.slice(tutorialStart, sponsorStart);
+    assert.match(projectInfo, /Assistant Sky \(Generative AI\)/);
+    assert.match(projectInfo, /Super Chat \(Private\)/);
+    assert.match(projectInfo, /panel mengambang/);
+    assert.match(tutorial, /9\. Assistant Sky dan Super Chat \(Private\)/);
+    assert.match(tutorial, /Coba suara/);
+    assert.match(tutorial, /Lihat Google Maps/);
+    assert.match(tutorial, /Mulai bagikan live/);
+  }
+});
+
 test('registration page follows the shared light/dark theme while retaining its dark Terminal default', function() {
   const registration = read('daftar-sppg/index.html');
   assert.match(registration, /color-scheme: dark/);

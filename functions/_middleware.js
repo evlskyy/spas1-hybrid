@@ -8,8 +8,9 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com",
   "font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://blogger.googleusercontent.com https://edge-cdn.trakteer.id https://www.google-analytics.com https://stats.g.doubleclick.net",
+  "media-src 'self' blob: https://kgmmbjcpztioelowwdra.supabase.co",
   "connect-src 'self' https://kgmmbjcpztioelowwdra.supabase.co https://challenges.cloudflare.com https://xss.spas1.my.id https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com",
-  "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com",
+  "frame-src 'self' https://challenges.cloudflare.com https://accounts.google.com https://www.openstreetmap.org",
   "upgrade-insecure-requests"
 ].join("; ");
 
@@ -53,7 +54,7 @@ function addSecurityHeaders(response) {
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   headers.set("X-Frame-Options", "DENY");
-  headers.set("Permissions-Policy", "camera=(self), geolocation=(), microphone=(), payment=(), usb=()");
+  headers.set("Permissions-Policy", "camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()");
   headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   headers.set("Cross-Origin-Embedder-Policy", "credentialless");
   headers.set("Cross-Origin-Resource-Policy", "same-origin");

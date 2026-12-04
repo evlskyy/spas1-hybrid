@@ -1804,6 +1804,19 @@ body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offli
 .super-chat-presence.is-online::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 9999px; background: #22C55E; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); animation: super-chat-online-pulse 1.6s ease-out infinite; vertical-align: 1px; }
 @keyframes super-chat-online-pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 75%, 100% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } }
 @media (prefers-reduced-motion: reduce) { .super-chat-presence.is-online::before { animation: none; } }
+.super-chat-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
+.super-chat-overlay.hidden { display: none; }
+.super-chat-dialog { display: flex; width: min(1120px, 100%); max-height: min(92dvh, 900px); flex-direction: column; }
+#adminInternalChatMessages { flex: 1 1 auto; min-height: 12rem; max-height: 55dvh; }
+.super-chat-message-actions summary::-webkit-details-marker { display: none; }
+.super-chat-map-preview { display: block; width: min(100%, 360px); height: 190px; border: 0; border-radius: 10px; background: #e2e8f0; }
+.super-chat-location-preview { width: 100%; max-width: 560px; }
+@media (max-width: 640px) {
+  .super-chat-overlay { align-items: flex-end; padding: 0; }
+  .super-chat-dialog { width: 100%; max-height: 96dvh; min-height: min(78dvh, 620px); border-radius: 18px 18px 0 0; }
+  #adminInternalChatMessages { max-height: 42dvh; }
+  .super-chat-location-preview iframe { height: 220px; }
+}
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-read-receipt { color: #A5B4FC !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-read-receipt { color: #4338CA !important; }
 body.app-light-mode #view-admin #tab-internal-chat .super-chat-refresh-button { background: #FFFFFF !important; border-color: #9CA3AF !important; color: #1F2937 !important; }
@@ -2998,6 +3011,57 @@ body.app-light-mode .version-welcome-card p { color: #475569; }
 }
 .version-welcome-community a:hover,
 .version-welcome-community a:focus-visible { background: #FFFFFF; outline: 2px solid #34D399; outline-offset: 1px; }
+.version-welcome-link-action { padding: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.version-welcome-nudge {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  place-items: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.version-welcome-nudge.show { display: grid; }
+.version-welcome-nudge-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px;
+  overflow: visible;
+  width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px 16px 18px;
+  border: 1px solid rgba(52, 211, 153, 0.65);
+  border-radius: 18px;
+  background: #111827;
+  color: #F8FAFC;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(2, 6, 23, 0.52);
+}
+.version-welcome-nudge p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 20px; font-weight: 900; text-align: center; }
+.version-welcome-nudge-close {
+  position: absolute;
+  z-index: 1;
+  top: -2px;
+  right: 2px;
+  transform: translate(50%, -50%);
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #111827;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.version-welcome-nudge-close:hover,
+.version-welcome-nudge-close:focus-visible { background: #1F2937; outline: 2px solid #34D399; }
 #versionWelcomeOverlay .version-welcome-stack {
   margin: 8px 0 16px;
   color: #9CA3AF;
@@ -3007,11 +3071,14 @@ body.app-light-mode .version-welcome-card p { color: #475569; }
 .version-welcome-about { padding-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.24); text-align: left; }
 #versionWelcomeOverlay .version-welcome-about > p { margin: 0 0 14px; color: #CBD5E1; font-size: 14px; line-height: 1.65; }
 #versionWelcomeOverlay .version-welcome-about h3 { margin: 10px 0 8px; color: #A7F3D0; font-size: 18px; font-weight: 800; }
-#versionWelcomeOverlay .version-welcome-features { margin: 0 0 18px; padding-left: 20px; color: #D1D5DB; font-size: 13px; line-height: 1.65; }
+#versionWelcomeOverlay .version-welcome-features { display: grid; gap: 5px; margin: 0 0 18px; padding: 0; color: #D1D5DB; font-size: 13px; line-height: 1.55; list-style: none; }
+.version-welcome-features li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: 8px; }
+#versionWelcomeOverlay .version-welcome-features li i { margin-top: .2em; color: #34D399; text-align: center; }
 body.app-light-mode #versionWelcomeOverlay .version-welcome-about { border-color: #E5E7EB; }
 body.app-light-mode #versionWelcomeOverlay .version-welcome-about > p { color: #475569; }
 body.app-light-mode #versionWelcomeOverlay .version-welcome-about h3 { color: #047857; }
 body.app-light-mode #versionWelcomeOverlay .version-welcome-features { color: #334155; }
+body.app-light-mode #versionWelcomeOverlay .version-welcome-features li i { color: #047857; }
 #versionWelcomeOverlay .version-welcome-button { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; }
 .admin-welcome-role-list { display: grid; gap: 8px; margin: 16px 0; text-align: left; }
 .admin-welcome-role { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #334155; border-radius: 10px; background: rgba(15, 23, 42, .55); }
@@ -4641,31 +4708,39 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
     <div class="version-welcome-icon" aria-hidden="true"><img src="/assets/spas1-mark.png" alt=""></div>
     <h2 id="versionWelcomeTitle">SPAS1 Version 2.2.2 Hybrid</h2>
     <p>Aplikasi operasional harian dapur Makan Bergizi Gratis. Crafted Sky with ❤️</p>
-    <div class="version-welcome-actions" aria-label="Tautan aplikasi">
-      <a class="version-welcome-link" href="https://spas1.my.id/" target="_blank" rel="noopener noreferrer">
+    <div class="version-welcome-actions" aria-label="Aksi aplikasi">
+      <button class="version-welcome-link version-welcome-link-action" type="button" data-version-welcome-nudge>
         <span class="version-welcome-link-label">LIVE APP</span><strong class="version-welcome-link-value">SPAS1.MY.ID</strong>
-      </a>
-      <a class="version-welcome-link version-welcome-link-demo" href="https://spas1.my.id/demo.html" target="_blank" rel="noopener noreferrer">
+      </button>
+      <button class="version-welcome-link version-welcome-link-demo version-welcome-link-action" type="button" data-version-welcome-nudge>
         <span class="version-welcome-link-label">DEMO</span><strong class="version-welcome-link-value">DATA SIMULASI</strong>
-      </a>
+      </button>
     </div>
     <div class="version-welcome-community" aria-label="Repository GitHub">
-      <a href="https://github.com/evlskyy/spas1-v2/stargazers" target="_blank" rel="noopener noreferrer">GitHub Stars</a>
-      <a href="https://github.com/evlskyy/spas1-v2/network/members" target="_blank" rel="noopener noreferrer">GitHub Forks</a>
+      <a href="https://github.com/evlskyy/spas1-v2" target="_self">GitHub Stars</a>
+      <a href="https://github.com/evlskyy/spas1-v2/fork" target="_self">GitHub Forks</a>
     </div>
     <p class="version-welcome-stack">Cloudflare Pages · Supabase · HTML, CSS &amp; JavaScript</p>
     <div class="version-welcome-about">
       <p>SPAS1 menyatukan alur menu dan gizi, stok logistik, absensi relawan, persiapan, distribusi, serta administrasi dalam satu aplikasi web.</p>
       <h3>Fitur utama</h3>
       <ul class="version-welcome-features">
-        <li>Perencanaan menu dan informasi gizi.</li>
-        <li>Absensi dan administrasi relawan.</li>
-        <li>Pengelolaan stok serta logistik dapur.</li>
-        <li>Persiapan, distribusi, anggaran, dan HACCP.</li>
-        <li>Pelaporan LPDH dan LPJ.</li>
+        <li><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Perencanaan menu dan informasi gizi.</span></li>
+        <li><i class="fa-solid fa-user-check" aria-hidden="true"></i><span>Absensi dan administrasi relawan.</span></li>
+        <li><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Pengelolaan stok serta logistik dapur.</span></li>
+        <li><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Persiapan, distribusi, anggaran, dan HACCP.</span></li>
+        <li><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Pelaporan LPDH dan LPJ.</span></li>
+        <li><i class="fa-solid fa-robot" aria-hidden="true"></i><span>Assistant Sky (Generative Ai).</span></li>
+        <li><i class="fa-solid fa-comments" aria-hidden="true"></i><span>Super Chat (Private).</span></li>
       </ul>
     </div>
     <button class="version-welcome-button" id="versionWelcomeButton" type="button">Selamat Bekerja 😊❤️</button>
+  </div>
+</div>
+<div id="versionWelcomeNudge" class="version-welcome-nudge" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="versionWelcomeNudgeMessage">
+  <div class="version-welcome-nudge-panel">
+    <button id="versionWelcomeNudgeClose" class="version-welcome-nudge-close" type="button" aria-label="Tutup pop-up">×</button>
+    <p id="versionWelcomeNudgeMessage">Nyasar ya? Balik gih 😏</p>
   </div>
 </div>
 <script>
@@ -4673,12 +4748,40 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
   const overlay = document.getElementById('versionWelcomeOverlay');
   const button = document.getElementById('versionWelcomeButton');
   if (!overlay || !button) return;
+  const nudgeDialog = document.getElementById('versionWelcomeNudge');
+  const nudgeCloseButton = document.getElementById('versionWelcomeNudgeClose');
   const welcomeStorageKey = 'spas1-version-welcome-2.2.2-hybrid-seen';
+  let nudgeOpener = null;
 
   function closeVersionWelcome() {
     overlay.classList.remove('show');
     overlay.setAttribute('aria-hidden', 'true');
     try { localStorage.setItem(welcomeStorageKey, 'true'); } catch (error) {}
+  }
+
+  overlay.querySelectorAll('[data-version-welcome-nudge]').forEach(function(trigger) {
+    trigger.addEventListener('click', function() {
+      if (!nudgeDialog || nudgeDialog.classList.contains('show')) return;
+      nudgeOpener = trigger;
+      nudgeDialog.classList.add('show');
+      nudgeDialog.setAttribute('aria-hidden', 'false');
+      nudgeCloseButton.focus({ preventScroll: true });
+    });
+  });
+  if (nudgeDialog && nudgeCloseButton) {
+    nudgeCloseButton.addEventListener('click', function() {
+      nudgeDialog.classList.remove('show');
+      nudgeDialog.setAttribute('aria-hidden', 'true');
+      if (nudgeOpener) nudgeOpener.focus({ preventScroll: true });
+      nudgeOpener = null;
+    });
+    nudgeDialog.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') event.preventDefault();
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        nudgeCloseButton.focus();
+      }
+    });
   }
 
   button.addEventListener('click', closeVersionWelcome);
@@ -4970,7 +5073,7 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <div class="w-full mb-3 flex justify-start"><button type="button" onclick="kembaliKeHomeDariHalamanPublik('#info-proyek')" class="btn-kembali-animated px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Kembali</button></div>
 <div class="home-project-info-content">
 <div class="home-project-info-heading"><img data-spas1-logo="true" src="/assets/spas1-mark.png" alt="Logo SPAS1" class="home-project-info-mark"><h2 id="projectInfoTitle" data-content-key="projectTitle">SPAS1 Version 2.2.2 Hybrid</h2></div>
-<p id="projectInfoSummary" data-content-key="projectSummary">SPAS1 membantu tim SPPG mengelola menu dan gizi, absensi relawan, persediaan, persiapan, distribusi, serta administrasi operasional MBG. Fitur yang tersedia mengikuti hak akses akun.</p>
+<p id="projectInfoSummary" data-content-key="projectSummary">SPAS1 membantu tim SPPG mengelola menu dan gizi, absensi relawan, persediaan, persiapan, distribusi, serta administrasi operasional MBG. Assistant Sky memberi panduan berbasis AI, sementara Super Chat menyediakan koordinasi privat sesuai hak akses akun.</p>
 <section class="home-project-info-section" aria-labelledby="projectOverviewTitle">
 <h3 id="projectOverviewTitle"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Apa yang dikerjakan dengan SPAS1?</h3>
 <p>SPAS1 menyatukan pencatatan dan alur kerja dapur SPPG: merencanakan menu, memeriksa kebutuhan bahan, mencatat kehadiran, menjalankan persiapan dan distribusi, serta menyusun laporan operasional.</p>
@@ -5012,6 +5115,9 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <li><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i><span><strong>Pembaruan LPDH:</strong> total tiap baris adalah volume dikali harga satuan, dibulatkan ke Rupiah. Total pengeluaran, saldo tersedia (saldo awal + top-up), saldo akhir, rincian kategori, dan pemakaian plafon operasional diperbarui otomatis.</span></li>
 <li><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span><strong>Pembaruan LPJ:</strong> saldo BKU berjalan dihitung dari penerimaan dikurangi pengeluaran. Realisasi anggaran mengikuti kategori akun pengeluaran; sisa dan persentase serapan dihitung terhadap pagu. Kartu stok, total pangan, distribusi porsi, dan insentif juga memiliki perhitungan otomatis.</span></li>
 <li><i class="fa-solid fa-apple-whole" aria-hidden="true"></i><span><strong>Pembaruan Kalkulator AKG:</strong> zat gizi per porsi dihitung dari nilai per 100 g dikali gramasi dibagi 100. Total dan persentase terhadap target hanya ditampilkan jika target AKG lebih dari nol.</span></li>
+<li><i class="fa-solid fa-robot" aria-hidden="true"></i><span><strong>Assistant Sky (Generative AI):</strong> asisten dapat dibuka dari tombol robot, menjawab berdasarkan panduan publik SPAS1, dan menggunakan pencarian web dengan tautan sumber. Assistant tidak mengakses database akun; jangan masukkan kredensial atau data pribadi.</span></li>
+<li><i class="fa-solid fa-comments" aria-hidden="true"></i><span><strong>Super Chat (Private):</strong> percakapan privat per SPPG untuk admin aktif dan SUPER SPAS1, dengan panel mengambang, lampiran, voice note, pratinjau peta, dan tautan Google Maps sebelum lokasi dikirim.</span></li>
+<li><i class="fa-solid fa-list-check" aria-hidden="true"></i><span><strong>Penyegaran halaman sambutan:</strong> tujuh fitur utama ditampilkan dengan ikon. Tombol LIVE APP dan DEMO menampilkan pop-up informasi yang hanya dapat ditutup dengan tombol X.</span></li>
 </ul>
 <p class="home-project-info-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Pendaftaran tidak mengirim OTP. Email yang dimasukkan belum otomatis diverifikasi; SUPER ADMIN perlu memeriksa permohonan secara manual sebelum menyetujui. Registrasi dan data operasional tersimpan melalui Supabase. Foto publik dapat dilihat oleh siapa pun yang memiliki tautannya.</p>
 </section>
@@ -5041,6 +5147,8 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <li><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span><strong>Stok Logistik:</strong> pantau persediaan, catat pemakaian dapur, dan gunakan bukti transaksi untuk pembelian atau perubahan stok.</span></li>
 <li><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><span><strong>Persiapan &amp; Distribusi:</strong> ikuti joblist, resep, target porsi, jadwal distribusi, PO, dan checklist HACCP.</span></li>
 <li><i class="fa-solid fa-calculator" aria-hidden="true"></i><span><strong>Akuntan:</strong> kelola audit stok, transaksi, Hutang &amp; Piutang, LPDH, LPJ, dan arsip laporan sesuai hak akses.</span></li>
+<li><i class="fa-solid fa-robot" aria-hidden="true"></i><span><strong>Assistant Sky:</strong> minta panduan penggunaan SPAS1 melalui asisten AI pada tombol robot.</span></li>
+<li><i class="fa-solid fa-comments" aria-hidden="true"></i><span><strong>Super Chat (Private):</strong> koordinasi privat melalui pesan dan media, hanya tersedia bagi admin SPPG aktif dan SUPER SPAS1.</span></li>
 <li><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span><strong>SUPER ADMIN:</strong> kelola akun, persetujuan, pengaturan, dan informasi SPPG yang ditampilkan kepada publik.</span></li>
 </ul>
 </section>
@@ -5189,6 +5297,17 @@ console.error('Preferensi tema SPAS1 tidak dapat dibaca:', error);
 <li>Data operasional tersimpan di Supabase, sedangkan draf/backup lokal dan data Kalkulator AKG mengikuti keterangan masing-masing modul dan dapat terikat ke browser/perangkat. Pastikan migrasi database dan fungsi terkait sudah diterapkan jika fitur baru belum tersedia.</li>
 <li>Jika unggahan nota, sinkronisasi, atau penyimpanan gagal, periksa koneksi dan izin akses akun. Hubungi admin bila pesan gagal berulang; jangan membagikan kata sandi, PIN, token login, atau tautan bukti pribadi. Foto publik dapat dilihat siapa pun yang memiliki tautannya.</li>
 </ol>
+</section>
+<section class="home-project-info-section" aria-labelledby="tutorialAssistantChatTitle">
+<h3 id="tutorialAssistantChatTitle"><i class="fa-solid fa-comments" aria-hidden="true"></i> 9. Assistant Sky dan Super Chat (Private)</h3>
+<ol class="project-tutorial-list">
+<li><strong>Assistant Sky:</strong> tekan tombol robot mengambang, tulis pertanyaan tentang penggunaan SPAS1, lalu kirim. Jawaban dapat merujuk panduan publik atau pencarian web dengan tautan sumber. Jangan kirim kata sandi, PIN, OTP, email, nomor telepon, atau informasi pribadi.</li>
+<li><strong>Buka Super Chat:</strong> masuk ke <strong>SUPER ADMIN → Super Chat</strong> dengan akun admin SPPG aktif atau SUPER SPAS1, pilih percakapan yang sesuai, lalu tekan <strong>Buka Chat</strong>. Panel percakapan tampil mengambang; gunakan <strong>Tutup Chat</strong> setelah selesai. Isi percakapan hanya terlihat oleh peserta yang berwenang.</li>
+<li><strong>Kirim pesan dan media:</strong> tulis pesan lalu tekan <strong>Kirim</strong>; gunakan tombol <strong>Foto</strong>, <strong>File</strong>, atau <strong>Voice note</strong> untuk lampiran. Izinkan mikrofon pada browser saat merekam. Voice note dapat diputar dari kontrol audio pada pesan; jika browser tidak mendukung pemutaran, gunakan tautan unduh yang tersedia.</li>
+<li><strong>Atur dan coba suara notifikasi:</strong> buka <strong>Pengaturan</strong>, pilih nada bawaan atau <strong>File pilihan perangkat</strong>, lalu tekan <strong>Coba suara</strong>. File pilihan dibatasi 5 MB dan 30 detik serta tersimpan hanya di browser/perangkat ini.</li>
+<li><strong>Bagikan lokasi:</strong> tekan <strong>Lokasi</strong> atau <strong>Bagikan lokasi live</strong>, lalu izinkan akses lokasi di browser. Periksa pratinjau peta dan koordinat; <strong>Lihat Google Maps</strong> membuka tautan peta. Tekan <strong>Bagikan lokasi</strong> atau <strong>Mulai bagikan live</strong> hanya jika lokasinya benar, atau tekan <strong>Batal</strong>. Lokasi live dapat dihentikan dengan tombol <strong>Hentikan lokasi live</strong> dan berhenti otomatis setelah 24 jam.</li>
+</ol>
+<p class="home-project-info-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Gunakan percakapan yang tepat dan jangan mengirim kata sandi, PIN, OTP, atau data sensitif. Izin mikrofon dan lokasi dikendalikan browser/perangkat.</p>
 </section>
 </article>
 </main>
@@ -6579,7 +6698,8 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="superChatArchiveFilterButton" type="button" onclick="toggleAdminInternalChatArchiveFilter()" class="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Tampilkan arsip pribadi</button>
 <div id="superChatThreads" class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3" aria-live="polite"><p class="text-xs text-gray-500">Memuat inbox...</p></div>
 </div>
-<div id="adminInternalChatPanel" class="light-card overflow-hidden rounded-xl border border-gray-200">
+<div id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="superChatThreadTitle" onclick="if (event.target === this) closeAdminInternalChatPanel()">
+<div id="adminInternalChatPanel" class="super-chat-dialog light-card hidden overflow-hidden rounded-xl border border-gray-200" onclick="event.stopPropagation()">
 <div id="adminInternalChatStatus" class="border-b border-gray-200 px-4 py-3 text-xs text-gray-600" role="status" aria-live="polite">Memuat Super Chat...</div>
 <div class="flex flex-col gap-3 border-b border-gray-200 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
 <div class="min-w-0">
@@ -6639,13 +6759,26 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <button id="adminInternalChatPasteSendButton" type="button" onclick="sendAdminInternalChatPastedImage()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Kirim foto</button>
 <button type="button" onclick="clearAdminInternalChatPastedImage()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Batal</button>
 </div>
+<div id="adminInternalChatLocationPreview" class="super-chat-location-preview hidden mt-3 rounded-xl border border-indigo-200 bg-white p-3" aria-label="Pratinjau lokasi sebelum dibagikan">
+<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+<strong id="adminInternalChatLocationPreviewTitle" class="text-xs font-bold text-gray-800">Pratinjau lokasi</strong>
+<a id="adminInternalChatGoogleMapsPreviewLink" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 underline">Lihat Google Maps</a>
+</div>
+<iframe id="adminInternalChatLocationPreviewMap" class="super-chat-map-preview" title="Pratinjau peta lokasi yang akan dibagikan" loading="lazy" referrerpolicy="no-referrer"></iframe>
+<p id="adminInternalChatLocationPreviewCoordinates" class="mt-2 text-[10px] text-gray-600"></p>
+<div class="mt-2 flex flex-wrap gap-2">
+<button id="adminInternalChatLocationConfirmButton" type="button" onclick="confirmAdminInternalChatLocation()" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Bagikan lokasi</button>
+<button type="button" onclick="cancelAdminInternalChatLocationPreview()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700">Batal</button>
+</div>
+</div>
 <p id="adminInternalChatMediaStatus" class="mt-2 min-h-4 text-[11px] text-gray-500" role="status" aria-live="polite"></p>
 <p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Tempel teks dengan Ctrl+V atau tombol Tempel; gambar yang ditempel dapat diperiksa sebelum dikirim. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
 </div>
-<div id="adminInternalChatClosedPanel" class="hidden light-card rounded-xl border border-gray-200 p-4">
+</div>
+<div id="adminInternalChatClosedPanel" class="light-card rounded-xl border border-gray-200 p-4">
 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-<div><h3 class="text-sm font-bold text-gray-900">Chat ditutup</h3><p class="mt-1 text-xs text-gray-500">Riwayat pesan tetap tersimpan. Notifikasi pesan baru tetap diperbarui.</p></div>
+<div><h3 class="text-sm font-bold text-gray-900">Chat siap dibuka</h3><p class="mt-1 text-xs text-gray-500">Percakapan akan tampil sebagai panel mengambang. Notifikasi pesan baru tetap diperbarui.</p></div>
 <button id="adminInternalChatOpenButton" type="button" onclick="openAdminInternalChatPanel()" aria-controls="adminInternalChatPanel" class="super-chat-refresh-button shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-comments" aria-hidden="true"></i> Buka Chat</button>
 </div>
 </div>
@@ -7200,7 +7333,7 @@ let adminInternalChatLoading = false;
 let adminInternalChatSending = false;
 let adminInternalChatSelectedSppgId = '';
 let adminInternalChatPendingSppgId = '';
-let adminInternalChatPanelClosed = false;
+let adminInternalChatPanelClosed = true;
 let adminInternalChatArchivedFilter = false;
 let adminInternalChatThreadsCache = [];
 let adminInternalChatLoadedThreadId = '';
@@ -7217,6 +7350,8 @@ let adminInternalChatRenderedMessages = '';
 let adminInternalChatMediaUrlCache = new Map();
 let adminInternalChatPastedImageFile = null;
 let adminInternalChatPastedImageUrl = '';
+let adminInternalChatPendingLocation = null;
+let adminInternalChatPendingLocationMode = '';
 let adminInternalChatLiveLocationMessageId = '';
 let adminInternalChatLiveLocationSppgId = '';
 let adminInternalChatCurrentThread = null;
@@ -7620,14 +7755,16 @@ if (settingsStatus) settingsStatus.textContent = 'File suara gagal dihapus: ' + 
 console.error('Super Chat custom sound delete failed:', error);
 }
 }
-function previewAdminInternalChatNotificationSound() {
-playAdminInternalChatNotification(true);
+async function previewAdminInternalChatNotificationSound() {
+await playAdminInternalChatNotification(true);
 }
-function playAdminInternalChatNotification(preview) {
+async function playAdminInternalChatNotification(preview) {
 if (adminInternalChatNotificationSound === 'custom' && adminInternalChatCustomSound) {
 const objectUrl = URL.createObjectURL(adminInternalChatCustomSound);
 const audio = new Audio(objectUrl);
 audio.volume = 0.65;
+audio.preload = 'auto';
+audio.playsInline = true;
 const stopAfter = preview ? 30000 : 5000;
 const timer = window.setTimeout(function() {
 audio.pause();
@@ -7637,19 +7774,40 @@ audio.addEventListener('ended', function() {
 window.clearTimeout(timer);
 URL.revokeObjectURL(objectUrl);
 }, { once: true });
-audio.play().catch(function(error) {
+audio.addEventListener('error', function() {
+window.clearTimeout(timer);
+URL.revokeObjectURL(objectUrl);
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'File nada tidak dapat dimuat atau formatnya tidak didukung browser.';
+}, { once: true });
+try {
+await audio.play();
+if (preview) {
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'Memutar pratinjau nada pilihan perangkat.';
+}
+} catch (error) {
 window.clearTimeout(timer);
 URL.revokeObjectURL(objectUrl);
 const status = document.getElementById('adminInternalChatSettingsStatus');
 if (status) status.textContent = 'Browser tidak dapat memutar nada kustom: ' + error.message;
 console.warn('Super Chat custom notification sound could not play:', error);
-});
+}
 return;
 }
-if (!window.AudioContext && !window.webkitAudioContext) return;
+if (!window.AudioContext && !window.webkitAudioContext) {
+if (preview) {
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'Browser ini tidak mendukung pemutaran pratinjau nada.';
+}
+return;
+}
+let context;
 try {
 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-const context = new AudioContextConstructor();
+context = new AudioContextConstructor();
+if (context.state !== 'running') await context.resume();
+if (context.state !== 'running') throw new Error('Audio browser masih dijeda.');
 const patterns = {
 classic: [880, 660],
 soft: [659],
@@ -7671,7 +7829,16 @@ oscillator.start(startAt);
 oscillator.stop(startAt + 0.14);
 if (index === frequencies.length - 1) oscillator.onended = function() { context.close(); };
 });
+if (preview) {
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'Memutar pratinjau nada notifikasi.';
+}
 } catch (error) {
+if (context && context.state !== 'closed') context.close();
+if (preview) {
+const status = document.getElementById('adminInternalChatSettingsStatus');
+if (status) status.textContent = 'Pratinjau nada gagal diputar: ' + error.message;
+}
 console.warn('Bunyi notifikasi Super Chat tidak dapat diputar:', error);
 }
 }
@@ -7722,8 +7889,26 @@ else container.appendChild(image);
 const audio = document.createElement('audio');
 audio.className = 'mt-2 w-full max-w-sm';
 audio.controls = true;
-audio.preload = 'none';
+audio.preload = automatic ? 'none' : 'metadata';
+audio.playsInline = true;
+audio.setAttribute('aria-label', 'Putar pesan suara');
 audio.src = signedUrl;
+audio.addEventListener('loadedmetadata', function() {
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status && Number.isFinite(audio.duration)) {
+status.textContent = 'Voice note siap diputar · ' + Math.ceil(audio.duration) + ' detik.';
+}
+}, { once: true });
+audio.addEventListener('error', function() {
+const status = document.getElementById('adminInternalChatMediaStatus');
+if (status) status.textContent = 'Voice note tidak dapat diputar. Periksa koneksi atau unduh file untuk mencoba pemutar lain.';
+const fallback = document.createElement('a');
+fallback.className = 'ml-2 text-xs font-semibold text-indigo-600 underline';
+fallback.href = signedUrl;
+fallback.download = String(message.metadata && message.metadata.file_name || 'Voice-note');
+fallback.textContent = 'Unduh voice note';
+if (audio.isConnected) audio.insertAdjacentElement('afterend', fallback);
+}, { once: true });
 if (button) button.replaceWith(audio);
 else container.appendChild(audio);
 } else {
@@ -7806,7 +7991,7 @@ if (Number.isFinite(latitude) && Number.isFinite(longitude) &&
 latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180) {
 const mapLink = document.createElement('a');
 mapLink.className = 'mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 underline';
-mapLink.href = 'https://maps.google.com/?q=' + encodeURIComponent(latitude + ',' + longitude);
+mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(latitude + ',' + longitude);
 mapLink.target = '_blank';
 mapLink.rel = 'noopener noreferrer';
 const locationExpired = typeof metadata.expires_at === 'string' &&
@@ -7815,7 +8000,19 @@ const locationIsLive = messageType === 'live_location' && metadata.is_live === t
 mapLink.textContent = messageType === 'live_location'
 ? (locationIsLive ? 'Lihat lokasi live' : 'Lihat lokasi terakhir')
 : 'Lihat lokasi di peta';
-bubble.append(header, content, mapLink);
+bubble.append(header, content);
+const latitudeDelta = 0.008;
+const longitudeDelta = 0.008;
+const mapFrame = document.createElement('iframe');
+mapFrame.className = 'super-chat-map-preview mt-2';
+mapFrame.title = 'Peta lokasi yang dibagikan';
+mapFrame.loading = 'lazy';
+mapFrame.referrerPolicy = 'no-referrer';
+mapFrame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
+encodeURIComponent((longitude - longitudeDelta) + ',' + (latitude - latitudeDelta) + ',' +
+(longitude + longitudeDelta) + ',' + (latitude + latitudeDelta)) +
+'&layer=mapnik&marker=' + encodeURIComponent(latitude + ',' + longitude);
+bubble.append(mapFrame, mapLink);
 if (messageType === 'live_location') {
 const liveStatus = document.createElement('span');
 liveStatus.className = 'mt-1 block text-[10px] text-gray-500';
@@ -7995,6 +8192,10 @@ if (adminInternalChatPastedImageFile &&
 (!thread || !previousThread || previousThread.sppgId !== thread.sppgId)) {
 clearAdminInternalChatPastedImage();
 }
+if (adminInternalChatPendingLocation &&
+(!thread || !previousThread || previousThread.sppgId !== thread.sppgId)) {
+cancelAdminInternalChatLocationPreview();
+}
 adminInternalChatCurrentThread = thread || null;
 const title = document.getElementById('superChatThreadTitle');
 const subtitle = document.getElementById('superChatThreadSubtitle');
@@ -8031,8 +8232,10 @@ if (exportButton) exportButton.disabled = !thread;
 function closeAdminInternalChatPanel() {
 adminInternalChatPanelClosed = true;
 const panel = document.getElementById('adminInternalChatPanel');
+const overlay = document.getElementById('adminInternalChatOverlay');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
 if (panel) panel.classList.add('hidden');
+if (overlay) overlay.classList.add('hidden');
 if (closedPanel) closedPanel.classList.remove('hidden');
 const openButton = document.getElementById('adminInternalChatOpenButton');
 if (openButton) openButton.focus();
@@ -8040,13 +8243,18 @@ if (openButton) openButton.focus();
 function openAdminInternalChatPanel() {
 adminInternalChatPanelClosed = false;
 const panel = document.getElementById('adminInternalChatPanel');
+const overlay = document.getElementById('adminInternalChatOverlay');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
 if (panel) panel.classList.remove('hidden');
+if (overlay) overlay.classList.remove('hidden');
 if (closedPanel) closedPanel.classList.add('hidden');
 const closeButton = document.getElementById('adminInternalChatCloseButton');
 if (closeButton) closeButton.focus();
 loadAdminInternalChat(false, adminInternalChatSelectedSppgId);
 }
+document.addEventListener('keydown', function(event) {
+if (event.key === 'Escape' && !adminInternalChatPanelClosed) closeAdminInternalChatPanel();
+});
 async function loadAdminInternalChat(quiet, requestedSppgId) {
 const status = document.getElementById('adminInternalChatStatus');
 const isSuperSpas1 = isSuperSpas1ChatSession();
@@ -8324,43 +8532,12 @@ if (pastedText) insertAdminInternalChatPastedText(input, pastedText);
 const file = imageItem.getAsFile();
 if (file) stageAdminInternalChatPastedImage(file);
 });
-async function sendAdminInternalChatLocation() {
+function requestAdminInternalChatLocationPreview(mode) {
 if (!navigator.geolocation) {
 setAdminInternalChatMediaStatus('Perangkat ini tidak menyediakan layanan lokasi.');
 return;
 }
-const threadId = adminInternalChatSelectedSppgId;
-if (isSuperSpas1ChatSession() && !threadId) {
-setAdminInternalChatMediaStatus('Pilih percakapan SPPG terlebih dahulu.');
-return;
-}
-setAdminInternalChatMediaStatus('Meminta izin lokasi perangkat...');
-navigator.geolocation.getCurrentPosition(async function(position) {
-try {
-const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
-action: 'send',
-messageType: 'location',
-latitude: position.coords.latitude,
-longitude: position.coords.longitude,
-accuracy: position.coords.accuracy
-}, threadId));
-if (!result || result.status !== 'success') throw new Error('Lokasi belum berhasil dikirim.');
-setAdminInternalChatMediaStatus('Lokasi berhasil dibagikan.');
-await loadAdminInternalChat(true, threadId);
-} catch (error) {
-setAdminInternalChatMediaStatus('Lokasi gagal dikirim: ' + error.message);
-console.error('Super Chat location send failed:', error);
-}
-}, function(error) {
-setAdminInternalChatMediaStatus('Lokasi tidak dapat diakses: ' + error.message);
-}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-}
-async function startAdminInternalChatLiveLocation() {
-if (!navigator.geolocation) {
-setAdminInternalChatMediaStatus('Perangkat ini tidak menyediakan layanan lokasi.');
-return;
-}
-if (adminInternalChatLiveLocationMessageId) {
+if (mode === 'live' && adminInternalChatLiveLocationMessageId) {
 setAdminInternalChatMediaStatus('Berbagi lokasi live sudah aktif. Hentikan sesi itu sebelum memulai yang baru.');
 return;
 }
@@ -8369,22 +8546,106 @@ if (isSuperSpas1ChatSession() && !threadId) {
 setAdminInternalChatMediaStatus('Pilih percakapan SPPG terlebih dahulu.');
 return;
 }
-setAdminInternalChatMediaStatus('Meminta izin lokasi untuk mulai berbagi live...');
-navigator.geolocation.getCurrentPosition(async function(position) {
-try {
-const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
-action: 'send',
-messageType: 'live_location',
+setAdminInternalChatMediaStatus('Meminta izin lokasi perangkat untuk menampilkan pratinjau...');
+navigator.geolocation.getCurrentPosition(function(position) {
+adminInternalChatPendingLocation = {
 latitude: position.coords.latitude,
 longitude: position.coords.longitude,
 accuracy: position.coords.accuracy
+};
+adminInternalChatPendingLocationMode = mode;
+const preview = document.getElementById('adminInternalChatLocationPreview');
+const frame = document.getElementById('adminInternalChatLocationPreviewMap');
+const title = document.getElementById('adminInternalChatLocationPreviewTitle');
+const coordinates = document.getElementById('adminInternalChatLocationPreviewCoordinates');
+const confirmButton = document.getElementById('adminInternalChatLocationConfirmButton');
+const googleMapsLink = document.getElementById('adminInternalChatGoogleMapsPreviewLink');
+const point = adminInternalChatPendingLocation;
+const longitudeDelta = 0.008;
+const latitudeDelta = 0.008;
+if (frame) {
+const bounds = [
+point.longitude - longitudeDelta,
+point.latitude - latitudeDelta,
+point.longitude + longitudeDelta,
+point.latitude + latitudeDelta
+].join(',');
+frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' +
+encodeURIComponent(bounds) + '&layer=mapnik&marker=' +
+encodeURIComponent(point.latitude + ',' + point.longitude);
+}
+if (title) title.textContent = mode === 'live'
+? 'Periksa lokasi awal sebelum membagikan lokasi live'
+: 'Periksa lokasi sebelum dikirim';
+if (coordinates) coordinates.textContent = 'Titik awal: ' + point.latitude.toFixed(6) +
+', ' + point.longitude.toFixed(6) + ' · akurasi sekitar ' + Math.round(point.accuracy) + ' meter';
+if (googleMapsLink) {
+googleMapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' +
+encodeURIComponent(point.latitude + ',' + point.longitude);
+}
+if (confirmButton) confirmButton.textContent = mode === 'live' ? 'Mulai bagikan live' : 'Bagikan lokasi';
+if (preview) {
+preview.classList.remove('hidden');
+preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+setAdminInternalChatMediaStatus('Tinjau peta terlebih dahulu. Lokasi belum dibagikan.');
+}, function(error) {
+setAdminInternalChatMediaStatus('Izin lokasi ditolak atau lokasi tidak tersedia: ' + error.message);
+}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+function sendAdminInternalChatLocation() {
+requestAdminInternalChatLocationPreview('once');
+}
+function startAdminInternalChatLiveLocation() {
+requestAdminInternalChatLocationPreview('live');
+}
+function cancelAdminInternalChatLocationPreview() {
+adminInternalChatPendingLocation = null;
+adminInternalChatPendingLocationMode = '';
+const preview = document.getElementById('adminInternalChatLocationPreview');
+const frame = document.getElementById('adminInternalChatLocationPreviewMap');
+if (preview) preview.classList.add('hidden');
+if (frame) frame.removeAttribute('src');
+}
+async function confirmAdminInternalChatLocation() {
+const point = adminInternalChatPendingLocation;
+const mode = adminInternalChatPendingLocationMode;
+if (!point || !['once', 'live'].includes(mode)) {
+setAdminInternalChatMediaStatus('Pratinjau lokasi sudah tidak tersedia. Pilih lokasi lagi.');
+return;
+}
+const threadId = adminInternalChatSelectedSppgId;
+const confirmButton = document.getElementById('adminInternalChatLocationConfirmButton');
+if (confirmButton) confirmButton.disabled = true;
+try {
+if (mode === 'once') {
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'send',
+messageType: 'location',
+latitude: point.latitude,
+longitude: point.longitude,
+accuracy: point.accuracy
+}, threadId));
+if (!result || result.status !== 'success') throw new Error('Lokasi belum berhasil dikirim.');
+cancelAdminInternalChatLocationPreview();
+setAdminInternalChatMediaStatus('Lokasi berhasil dibagikan.');
+await loadAdminInternalChat(true, threadId);
+return;
+}
+const result = await callSupabaseFunction('admin-internal-chat', adminInternalChatPayload({
+action: 'send',
+messageType: 'live_location',
+latitude: point.latitude,
+longitude: point.longitude,
+accuracy: point.accuracy
 }, threadId));
 if (!result || result.status !== 'success' || !result.message || !result.message.id) {
 throw new Error('Sesi lokasi live belum berhasil dibuat.');
 }
+cancelAdminInternalChatLocationPreview();
 adminInternalChatLiveLocationMessageId = result.message.id;
 adminInternalChatLiveLocationSppgId = threadId;
-adminInternalChatLastPosition = position.coords;
+adminInternalChatLastPosition = point;
 adminInternalChatLastLocationSentAt = Date.now();
 const stopButton = document.getElementById('adminInternalChatStopLiveLocationButton');
 if (stopButton) stopButton.classList.remove('hidden');
@@ -8419,12 +8680,11 @@ adminInternalChatLiveLocationUpdating = false;
 setAdminInternalChatMediaStatus('Lokasi live aktif. Hentikan berbagi setelah selesai.');
 await loadAdminInternalChat(true, threadId);
 } catch (error) {
-setAdminInternalChatMediaStatus('Lokasi live gagal dimulai: ' + error.message);
-console.error('Super Chat live location start failed:', error);
+setAdminInternalChatMediaStatus('Lokasi gagal dibagikan: ' + error.message);
+console.error('Super Chat location confirmation failed:', error);
+} finally {
+if (confirmButton) confirmButton.disabled = false;
 }
-}, function(error) {
-setAdminInternalChatMediaStatus('Izin lokasi ditolak atau lokasi tidak tersedia: ' + error.message);
-}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 }
 function clearAdminInternalChatLiveLocationTracking() {
 if (adminInternalChatLiveLocationWatchId !== null) {
@@ -8906,7 +9166,7 @@ adminInternalChatPollTimer = null;
 }
 adminInternalChatSelectedSppgId = '';
 adminInternalChatPendingSppgId = '';
-adminInternalChatPanelClosed = false;
+adminInternalChatPanelClosed = true;
 adminInternalChatLoadedThreadId = '';
 adminInternalChatRenderedMessages = '';
 adminInternalChatMessageIds = new Set();
@@ -8916,9 +9176,11 @@ adminInternalChatMediaUrlCache.clear();
 adminInternalChatSettingsLoaded = false;
 adminInternalChatSettings = { sound_notifications: true, auto_download_media: true };
 const panel = document.getElementById('adminInternalChatPanel');
+const overlay = document.getElementById('adminInternalChatOverlay');
 const closedPanel = document.getElementById('adminInternalChatClosedPanel');
-if (panel) panel.classList.remove('hidden');
-if (closedPanel) closedPanel.classList.add('hidden');
+if (panel) panel.classList.add('hidden');
+if (overlay) overlay.classList.add('hidden');
+if (closedPanel) closedPanel.classList.remove('hidden');
 updateAdminInternalChatBadges(0);
 const threads = document.getElementById('superChatThreads');
 if (threads) threads.replaceChildren();

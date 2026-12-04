@@ -86,6 +86,8 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/body\.super-spas1-session #view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ display: none !important; \}/);
   appContains(/#view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ font-size: 11px !important; \}/);
   appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
+  appContains(/id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true"/);
+  appContains(/\.super-chat-dialog \{ display: flex; width: min\(1120px, 100%\); max-height: min\(92dvh, 900px\)/);
   appContains(/id="adminInternalChatClosedPanel"/);
   appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
   appContains(/function closeAdminInternalChatPanel\(\)/);
@@ -194,10 +196,16 @@ test('Super Chat includes accessible media, live location, personal settings, ar
   appContains(/soundType: 'custom'/);
   appContains(/File audio hingga 5 MB dan 30 detik disimpan hanya di browser\/perangkat ini/);
   appContains(/function playAdminInternalChatNotification\(preview\)/);
+  appContains(/await context\.resume\(\)/);
+  appContains(/audio\.addEventListener\('error'/);
   appContains(/Durasi file suara maksimal 30 detik/);
   appContains(/Ukuran file suara maksimal 5 MB/);
   appContains(/sendAdminInternalChatLocation\(\)/);
   appContains(/startAdminInternalChatLiveLocation\(\)/);
+  appContains(/adminInternalChatLocationPreviewMap/);
+  appContains(/https:\/\/www\.openstreetmap\.org\/export\/embed\.html/);
+  appContains(/https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+  appContains(/Periksa lokasi awal sebelum membagikan lokasi live/);
   appContains(/Hentikan lokasi live/);
   appContains(/toggleAdminInternalChatVoiceRecording\(\)/);
   appContains(/30:00/);
