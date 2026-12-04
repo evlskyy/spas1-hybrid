@@ -1804,15 +1804,18 @@ body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offli
 .super-chat-presence.is-online::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 9999px; background: #22C55E; box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); animation: super-chat-online-pulse 1.6s ease-out infinite; vertical-align: 1px; }
 @keyframes super-chat-online-pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); } 75%, 100% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); } }
 @media (prefers-reduced-motion: reduce) { .super-chat-presence.is-online::before { animation: none; } }
-.super-chat-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.super-chat-overlay { position: fixed; inset: 0; z-index: 2147483647; display: flex; box-sizing: border-box; margin: 0; width: 100vw; height: 100vh; height: 100dvh; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .super-chat-overlay.hidden { display: none; }
+#tab-internal-chat .super-chat-overlay { margin: 0; }
 .super-chat-dialog { position: relative; display: flex; width: min(1120px, 100%); max-height: min(92dvh, 900px); flex-direction: column; }
-.super-chat-panel-header { position: relative; flex: 0 0 auto; overflow: visible; }
+.super-chat-panel-header { position: relative; z-index: 5; flex: 0 0 auto; overflow: visible; }
 .super-chat-actions-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: min(360px, calc(100vw - 48px)); max-height: min(68dvh, 560px); overflow-y: auto; box-shadow: 0 18px 42px rgba(15, 23, 42, .28); }
 .super-chat-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .super-chat-actions-grid > button { display: flex; width: 100%; min-width: 0; min-height: 44px; align-items: center; justify-content: flex-start; gap: 8px; white-space: normal; text-align: left; line-height: 1.35; }
 #adminInternalChatMessages { flex: 1 1 0%; min-height: 0; max-height: none; overscroll-behavior: contain; }
 #adminInternalChatForm { flex: 0 0 auto; }
+#adminInternalChatStatus:empty { display: none; }
+.super-chat-composer-tools .super-chat-tool-button { min-height: 32px; padding: 5px 8px; font-size: 11px; line-height: 1.2; }
 .super-chat-message-actions summary::-webkit-details-marker { display: none; }
 .super-chat-map-preview { display: block; width: min(100%, 360px); height: 190px; border: 0; border-radius: 10px; background: #e2e8f0; }
 .super-chat-location-preview { width: 100%; max-width: 560px; }
@@ -1820,6 +1823,7 @@ body.app-light-mode #view-admin #tab-internal-chat .super-chat-presence.is-offli
   .super-chat-overlay { align-items: flex-end; padding: 0; }
   .super-chat-dialog { width: 100%; max-height: 96dvh; min-height: min(78dvh, 620px); border-radius: 18px 18px 0 0; }
   .super-chat-actions-menu { width: min(360px, calc(100vw - 24px)); max-height: min(68dvh, 560px); }
+  .super-chat-composer-tools .super-chat-tool-button { min-height: 30px; padding: 4px 7px; font-size: 10px; }
   .super-chat-location-preview iframe { height: 220px; }
 }
 body:not(.app-light-mode) #view-admin #tab-internal-chat .super-chat-read-receipt { color: #A5B4FC !important; }
@@ -6713,7 +6717,6 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <p id="superChatThreadSubtitle" class="mt-1 text-xs text-gray-500">Pesan hanya terlihat oleh admin SPPG ini dan SUPER SPAS1.</p>
 </div>
 <button id="adminInternalChatMenuToggle" type="button" onclick="toggleAdminInternalChatMenu()" aria-expanded="false" aria-controls="adminInternalChatMenu" aria-label="Buka menu chat" class="super-chat-refresh-button inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-</div>
 <div id="adminInternalChatMenu" class="super-chat-actions-menu light-card hidden rounded-xl border border-gray-200 p-3" aria-label="Menu tindakan Super Chat">
 <div class="super-chat-actions-grid">
 <button id="adminInternalChatArchiveButton" type="button" onclick="closeAdminInternalChatMenu(); toggleAdminInternalChatArchive()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">Arsipkan chat</button>
@@ -6744,6 +6747,7 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <p id="adminInternalChatSettingsStatus" class="mt-2 text-[11px] text-gray-500" role="status"></p>
 </div>
 </div>
+</div>
 <ol id="adminInternalChatMessages" class="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text"><li class="text-center text-xs text-gray-500">Pilih percakapan untuk melihat pesan.</li></ol>
 <form id="adminInternalChatForm" class="border-t border-gray-200 p-3 sm:p-4" onsubmit="sendAdminInternalChatMessage(event)">
 <label for="adminInternalChatInput" class="sr-only">Tulis pesan di Super Chat</label>
@@ -6751,16 +6755,16 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 <textarea id="adminInternalChatInput" rows="2" maxlength="2000" required placeholder="Tulis pesan ke SUPER SPAS1..." class="min-h-12 flex-1 resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
 <button id="adminInternalChatSendButton" type="submit" class="rounded-lg bg-indigo-600 px-4 py-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
 </div>
-<div class="mt-2 flex flex-wrap items-center gap-2">
+<div class="super-chat-composer-tools mt-2 flex flex-wrap items-center gap-2">
 <input id="adminInternalChatPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'image')">
 <input id="adminInternalChatFileInput" type="file" accept=".pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple class="hidden" onchange="sendAdminInternalChatFiles(this, 'file')">
-<button type="button" onclick="document.getElementById('adminInternalChatPhotoInput').click()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-regular fa-image" aria-hidden="true"></i> Foto</button>
-<button type="button" onclick="document.getElementById('adminInternalChatFileInput').click()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> File</button>
-<button type="button" onclick="sendAdminInternalChatLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lokasi</button>
-<button type="button" onclick="startAdminInternalChatLiveLocation()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Bagikan lokasi live</button>
-<button id="adminInternalChatStopLiveLocationButton" type="button" onclick="stopAdminInternalChatLiveLocation()" class="hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Hentikan lokasi live</button>
-<button type="button" onclick="pasteAdminInternalChatClipboardText()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paste" aria-hidden="true"></i> Tempel teks</button>
-<button id="adminInternalChatVoiceButton" type="button" onclick="toggleAdminInternalChatVoiceRecording()" class="super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice note</button>
+<button type="button" onclick="document.getElementById('adminInternalChatPhotoInput').click()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-regular fa-image" aria-hidden="true"></i> Foto</button>
+<button type="button" onclick="document.getElementById('adminInternalChatFileInput').click()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> File</button>
+<button type="button" onclick="sendAdminInternalChatLocation()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Lokasi</button>
+<button type="button" onclick="startAdminInternalChatLiveLocation()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Bagikan lokasi live</button>
+<button id="adminInternalChatStopLiveLocationButton" type="button" onclick="stopAdminInternalChatLiveLocation()" class="super-chat-tool-button hidden rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Hentikan lokasi live</button>
+<button type="button" onclick="pasteAdminInternalChatClipboardText()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-paste" aria-hidden="true"></i> Tempel teks</button>
+<button id="adminInternalChatVoiceButton" type="button" onclick="toggleAdminInternalChatVoiceRecording()" class="super-chat-tool-button super-chat-refresh-button rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice note</button>
 </div>
 <div id="adminInternalChatPastePreview" class="hidden mt-2 items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-2">
 <img id="adminInternalChatPastePreviewImage" class="hidden h-16 w-16 rounded object-cover" alt="Pratinjau gambar yang ditempel">
@@ -6781,7 +6785,6 @@ $$ |  $$ |\$$$$$$  | \$$$$  |      $$ |     \$$$$$$  |\$$$$$$  |$$ |  $$ |\$$$$$
 </div>
 </div>
 <p id="adminInternalChatMediaStatus" class="mt-2 min-h-4 text-[11px] text-gray-500" role="status" aria-live="polite"></p>
-<p class="mt-2 text-[11px] text-gray-500">Maksimal 2.000 karakter. Tempel teks dengan Ctrl+V atau tombol Tempel; gambar yang ditempel dapat diperiksa sebelum dikirim. Pesan baru dan badge diperbarui setiap 15 detik.</p>
 </form>
 </div>
 </div>
@@ -8354,7 +8357,7 @@ updateAdminInternalChatBadges(totalUnread);
 } else {
 updateAdminInternalChatBadges(0);
 }
-if (status) status.textContent = 'Pesan diperbarui otomatis setiap 15 detik saat Super Chat terbuka.';
+if (status) status.textContent = '';
 } catch (error) {
 if (status) status.textContent = 'Super Chat gagal dimuat: ' + error.message;
 console.error('Super Chat load failed:', error);

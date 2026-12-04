@@ -87,12 +87,17 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/#view-admin :is\(#nav-tab-support-report, #nav-tab-internal-chat\) \{ font-size: 11px !important; \}/);
   appContains(/id="adminInternalChatCloseButton"[^>]*onclick="closeAdminInternalChatMenu\(\); closeAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Tutup Chat/);
   appContains(/id="adminInternalChatOverlay" class="super-chat-overlay hidden" role="dialog" aria-modal="true"/);
-  appContains(/\.super-chat-overlay \{ position: fixed; inset: 0; z-index: 10000; display: flex;[^}]*background: rgba\(2, 6, 23, 0\.94\); backdrop-filter: blur\(12px\); -webkit-backdrop-filter: blur\(12px\); \}/);
+  appContains(/\.super-chat-overlay \{ position: fixed; inset: 0; z-index: 2147483647; display: flex; box-sizing: border-box; margin: 0; width: 100vw; height: 100vh; height: 100dvh;[^}]*background: rgba\(2, 6, 23, 0\.94\); backdrop-filter: blur\(12px\); -webkit-backdrop-filter: blur\(12px\); \}/);
+  appContains(/#tab-internal-chat \.super-chat-overlay \{ margin: 0; \}/);
   appContains(/\.super-chat-dialog \{ position: relative; display: flex; width: min\(1120px, 100%\); max-height: min\(92dvh, 900px\)/);
   appContains(/id="adminInternalChatClosedPanel"/);
   appContains(/id="adminInternalChatOpenButton"[^>]*onclick="openAdminInternalChatPanel\(\)"[^>]*>[\s\S]*?Buka Chat/);
   appContains(/id="adminInternalChatMenuToggle"[^>]*aria-controls="adminInternalChatMenu"/);
   appContains(/id="adminInternalChatMenu" class="super-chat-actions-menu light-card hidden/);
+  const chatHeaderStart = app.indexOf('<div class="super-chat-panel-header');
+  const chatHeaderEnd = app.indexOf('</div>\n<ol id="adminInternalChatMessages"', chatHeaderStart);
+  assert.ok(chatHeaderStart >= 0 && chatHeaderEnd > chatHeaderStart, 'Chat menu must be inside the positioned header');
+  assert.match(app.slice(chatHeaderStart, chatHeaderEnd), /id="adminInternalChatMenu"/);
   appContains(/id="adminInternalChatSettings" class="hidden mt-3 border-t/);
   const chatMenuStart = app.indexOf('<div id="adminInternalChatMenu"');
   const chatMenuEnd = app.indexOf('</div>\n<ol id="adminInternalChatMessages"', chatMenuStart);
@@ -118,6 +123,7 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
     app.indexOf('function selectAdminInternalChatThread')
   );
   assert.match(loadChat, /let inbox = null;\s*if \(isSuperSpas1\) \{\s*inbox = await/);
+  assert.match(loadChat, /if \(status\) status\.textContent = '';/);
   assert.match(loadChat, /targetSppgId = '';/);
   assert.ok(!app.includes('thread.lastContent'), 'Super SPAS1 inbox cards must hide message text');
   appContains(/'Message from Super Admin'/);
@@ -133,6 +139,7 @@ test('both portals expose the private Super Chat inbox, scoped notifications, re
   appContains(/text-gray-500, \.text-gray-600, \.text-gray-700, \.text-gray-900/);
   appContains(/window\.setInterval\(pollAdminInternalChat, 15000\)/);
   appContains(/callSupabaseFunction\('admin-internal-chat', \{ action: 'unreadCount' \}\)/);
+  assert.doesNotMatch(app, /Pesan diperbarui otomatis setiap 15 detik saat Super Chat terbuka/);
   appContains(/!tab\.classList\.contains\('hidden'\) && !adminInternalChatPanelClosed/);
   const selectThread = app.slice(
     app.indexOf('function selectAdminInternalChatThread'),
@@ -230,6 +237,10 @@ test('Super Chat includes accessible media, live location, personal settings, ar
   const composerEnd = app.indexOf('</form>', composerStart);
   const composer = app.slice(composerStart, composerEnd);
   assert.doesNotMatch(composer, /Emoji|adminInternalChatEmojiPicker/);
+  assert.doesNotMatch(composer, /Maksimal 2\.000 karakter\. Tempel teks/);
+  assert.match(composer, /class="super-chat-composer-tools mt-2/);
+  appContains(/\.super-chat-composer-tools \.super-chat-tool-button \{ min-height: 32px; padding: 5px 8px; font-size: 11px;/);
+  assert.match(composer, /id="adminInternalChatVoiceButton"[^>]*class="super-chat-tool-button/);
   appContains(/pasteAdminInternalChatClipboardText\(\)/);
   appContains(/document\.addEventListener\('paste'/);
   appContains(/stageAdminInternalChatPastedImage/);
